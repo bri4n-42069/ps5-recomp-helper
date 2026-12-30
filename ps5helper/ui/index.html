@@ -347,6 +347,13 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
 .gp.ok{background:rgba(52,211,153,.16);color:#6ee7b7;box-shadow:inset 0 0 0 1px rgba(52,211,153,.35)}
 .gp.part{background:rgba(251,191,36,.14);color:#fcd34d;box-shadow:inset 0 0 0 1px rgba(251,191,36,.3)}
 .gp.plain{letter-spacing:1px;text-transform:uppercase;font-size:11px}
+
+/* box-art is portrait: show it whole instead of cropping a wide strip out of it */
+.game .art,.bc .bart{height:auto!important;aspect-ratio:3/4}
+.game .art img,.bc .bart img{object-position:50% 50%!important}
+.grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))!important}.bgrid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))!important}
+.bf button{top:auto!important;bottom:10px;right:10px}
+.dh .bart{aspect-ratio:auto}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.xmb{gap:6px}.xmb .tab em{font-size:11px}.xmb .tab .ic{width:36px;height:36px}.top{padding:12px 14px 4px}}
 </style></head><body class="settled"><div id="bgart" aria-hidden="true"></div><canvas id="wave" aria-hidden="true"></canvas>
@@ -476,7 +483,7 @@ function statRow(g){
 function ttag(g){const t=(S.tested||{})[g.id];return t?`<span class="tt" title="Seen working on your PS5, last ${esc(t.last)}">&#10003; tested</span>`:""}
 function stateOf(g){const st=S.status[g.id];if(!S.installed[g.id])return"off";if(!st||!st.total)return"load";if(st.installed===st.total)return"full";if(st.waiting)return"wait";return st.installed?"part":"none"}
 function card(g){
-  const c=COL[g.id]||["#5aa9ff","#8b7bff",g.name[0]],on=!!S.installed[g.id],art=`<div class="art" style="background:linear-gradient(135deg,${c[0]},${c[1]})"><span>${c[2]}</span><img src="/art/${g.id}.jpg" alt="" onload="this.classList.add('ok');this.parentNode.firstChild.style.display='none'" onerror="this.remove()"></div>`;
+  const c=COL[g.id]||["#5aa9ff","#8b7bff",g.name[0]],on=!!S.installed[g.id],art=`<div class="art" style="background:linear-gradient(135deg,${c[0]},${c[1]})"><span>${c[2]}</span><img src="/art/${g.title}.jpg" alt="" onload="this.classList.add('ok');this.parentNode.firstChild.style.display='none'" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='/art/${g.id}.jpg'}else this.remove()"></div>`;
   if(!on)return `<div class="game miss" data-id="${g.id}">${art}<div class="gi"><b>${esc(g.name)}</b><small>${esc(g.blurb)}</small>${statRow(g)}
    <div class="inst"><button data-inst="${g.id}">Install app for me</button><small>Or install "${esc(g.store_name)}" from RecompStore on the console, then press Refresh.</small></div></div></div>`;
   const sc={full:"s-full",wait:"s-wait",part:"s-part",none:"s-none"}[stateOf(g)]||"";return `<div class="game ${sc}" data-id="${g.id}"><span class="more" data-more="${g.id}">Details</span>${art}<div class="gi"><b>${esc(g.name)}</b><small>${esc(g.blurb)}</small>${statRow(g)}</div></div>`}
