@@ -241,7 +241,7 @@ class H(BaseHTTPRequestHandler):
                     finally:
                         c.close()
                 except FTPError as e:
-                    return self._send(200, {"ok": True, "warnings": [], "note": "Could not check the console first (%s)." % e})
+                    return self._send(200, {"ok": True, "warnings": [], "unreachable": True, "note": str(e)})
                 if not app:
                     warns.append({"level": "block", "text": "%s is not installed on your PS5. Install \"%s\" from RecompStore first." % (g["name"], g["store_name"])})
                 elif st and d in g["discs"]:

@@ -561,7 +561,9 @@ $("goBtn").onclick=async()=>{
   S.sub[r.id]=body;toast(`Added ${S.game.name} to the queue`);show(2);refreshJobs()};
 const needApp=()=>!!(S.game&&S.apps&&S.game.title&&!S.apps[S.game.title]);
 async function precheck(){
-  const r=await api("/api/precheck",{...creds(),game:S.game.id,disc:S.disc});const w=r.warnings||[];S.blocked=w.some(x=>x.level==="block");
+  const r=await api("/api/precheck",{...creds(),game:S.game.id,disc:S.disc});
+  if(r.unreachable){S.blocked=true;$("goBtn").disabled=true;$("warn").innerHTML=`<div class="err"><b>I cannot reach your PS5 right now.</b><br>The FTP payload may have stopped, or the console went to sleep. Start the FTP payload again on the PS5, then press Check again.<br><small class="mut">${esc(r.note)}</small></div><div class="actions"><button id="chkAgain">Check again</button></div>`;$("chkAgain").onclick=()=>{$("warn").innerHTML='<p class="mut">Checking&hellip;</p>';precheck()};chip(false,"PS5 not answering");return}
+  if(S.connected&&$("ip").value)chip(true,"PS5 \u00b7 "+$("ip").value);const w=r.warnings||[];S.blocked=w.some(x=>x.level==="block");
   const cls={block:"err",installed:"note",waiting:"note",staged:"note"};
   $("warn").innerHTML=(r.note?`<div class="note">${esc(r.note)}</div>`:"")+w.map(x=>`<div class="${cls[x.level]||"note"}">${x.level==="installed"?"<b>Already installed.</b> ":x.level==="waiting"?"<b>Already waiting.</b> ":x.level==="staged"?"<b>Already on the console.</b> ":x.level==="loose"?"<b>Not checked.</b> ":""}${esc(x.text)}</div>`).join("");
   if(needApp())$("warn").innerHTML+=`<div class="note"><b>One step for you.</b> The ${esc(S.game.name)} app is not on your PS5 yet. I will install it first, then send your file.</div>`;
