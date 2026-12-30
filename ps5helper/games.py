@@ -1099,7 +1099,7 @@ from . import disc as _discmod
 _discmod.ARCADE_ZIPS = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "file" for i in _d.get("ids", []) if i.endswith(".zip")}
 _discmod.KNOWN_SWITCH.update({"01007EF00011E000": "Breath of the Wild", "01007EF00011E800": "Breath of the Wild update", "0100000000010000": "Super Mario Odyssey", "0100000000010800": "Super Mario Odyssey update", "010093801237C000": "Metroid Dread", "010093801237C800": "Metroid Dread update"})
 _discmod.FILE_GLOBS = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "file" for i in _d.get("ids", []) if "*" in i}
-_discmod.FILE_NAMES = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "file" for i in _d.get("ids", []) if i.endswith((".bin", ".cue", ".keys"))}
+_discmod.FILE_NAMES = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "file" for i in _d.get("ids", []) if i.endswith((".bin", ".cue", ".keys", ".pkg")) and "*" not in i}
 _discmod.MARKERS = {m for _g in GAMES for _d in _g["discs"] for m in _d.get("markers", [])} | {"ps3_disc.sfb"}
 _discmod.APK_PACKAGES = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "apk" for i in _d.get("ids", [])}
 BY_ID = {g["id"]: g for g in GAMES}
