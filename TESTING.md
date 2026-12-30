@@ -167,3 +167,8 @@ Every installable *game* in the catalog now has a recipe (checked against the sa
 - Dreamcast, BIN/CUE-only, CHD and multi-file disc images (Ecco, Soul Calibur, Shining Force III, Moto Racer GOG): not identifiable without unpacking or a new image reader.
 - Open-ended or unknown data (Bedlam 2, Raptor, Reskate, Class of '09, Cyberworld, MUGEN, Homebrew Mania, Forgotten Warrior, Hotel Suite 3, A2 Racer, The Bigs 2, MCM2): the project does not name exact files.
 - Nothing to send (37): app install only.
+
+## Disc sheets: Dreamcast, Saturn, CHD, PC CDs (new, untested on a real console)
+- New image kind `cdimage`: a `.gdi` (Dreamcast) or `.cue` (Saturn / PC CD) is read for the disc's own header (SEGA SEGAKATANA / SEGASATURN title and region), then the sheet and every track file it names are sent together into one folder. A `.chd` is only recognised by its file name (the helper cannot unpack CHD), and says so on screen.
+- Recipes: Ecco the Dolphin (European Dreamcast, needs region E), Shining Force III (Saturn, one folder per disc), A2 Racer II and Motocross Madness 2 (PC CDs matched by volume label + file name, flagged unverified). Check on a console: does ShadowMountPlus / the app find the files where they are sent?
+- Left as guides: Soul Calibur (Voldorium builds on a Windows/Linux PC from the .gdi), Mario Kart Wii (needs Dolphin to decrypt the data partition), The Bigs 2 (the PC app extracts the ISO), Blue Dragon.

@@ -200,6 +200,8 @@ def _run(job):
                 _copy_folder(job, dict(game, target=game["target"] + "/" + "disc-" + re.sub(r"[^A-Za-z0-9_-]", "", disc.get("id", "")), marker="PS3_DISC.SFB"), disc, con)
             elif game["method"] == "copy":
                 _copy(job, game, disc, extras, con)
+            elif game["method"] == "cdimage":
+                _copy_cdimage(job, game, disc, con)
             elif game["method"] == "isofiles":
                 _copy_iso_files(job, game, disc, con)
             elif game["method"] == "folder":
@@ -324,6 +326,18 @@ def _copy_iso_files(job, game, disc, con):
     con.makedirs(game["target"])
     job.step("Sending %d files from the disc" % len(items))
     _upload_files(job, con, items)
+
+
+def _copy_cdimage(job, game, disc, con):
+    """Send a disc sheet (.gdi / .cue) together with every track file it names, or a single .chd, into one folder."""
+    target = game["target"]
+    if game.get("subfolder"):
+        target += "/" + (re.sub(r"[^A-Za-z0-9 _-]+", "", disc.get("name", "disc").rsplit(".", 1)[0]).strip() or "disc")
+    files = disc.get("files") or [disc["path"]]
+    job.step("Creating the folder on the console")
+    con.makedirs(target)
+    job.step("Sending %d file%s of the disc image" % (len(files), "" if len(files) == 1 else "s"))
+    _upload_files(job, con, [(lambda p=p: open(p, "rb"), target + "/" + os.path.basename(p), os.path.getsize(p), os.path.basename(p)) for p in files])
 
 
 def _copy_folder(job, game, disc, con):

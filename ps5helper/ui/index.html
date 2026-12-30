@@ -466,7 +466,7 @@ $("fwSave").onclick=async()=>{const r=await api("/api/firmware",{firmware:$("fw"
 function setupFlow(rid){
   if(!S.connected){toast("Connect your PS5 first");$("browse").classList.add("hide");$("stepper").classList.remove("hide");show(1);return}
   $("modal").classList.add("hide");S.game=S.games.find(g=>g.id===rid);S.noauto=false;$("browse").classList.add("hide");$("stepper").classList.remove("hide");pickDisc()}
-const NOUN={xbox360:"disc",xbox:"disc",gamecube:"disc",wii:"disc",ps1:"disc",ps2:"disc",ps3:"disc",psp:"disc",n64:"ROM",snes:"ROM",gba:"ROM","3ds":"game file",folder:"game folder",file:"file",apk:"file",ipa:"file",jar:"file",xbox360pkg:"game package"};
+const NOUN={cdimage:"disc image",xbox360:"disc",xbox:"disc",gamecube:"disc",wii:"disc",ps1:"disc",ps2:"disc",ps3:"disc",psp:"disc",n64:"ROM",snes:"ROM",gba:"ROM","3ds":"game file",folder:"game folder",file:"file",apk:"file",ipa:"file",jar:"file",xbox360pkg:"game package"};
 async function itemData(id){return B.cache[id]||(B.cache[id]=await api("/api/store/item",{id}))}
 async function showItem(id){
   $("mbox").className="card box wide";$("mbox").innerHTML=`<div class="dh"><div class="bart" style="--h:${hue(id)}"></div><div style="flex:1"><span class="skel" style="width:60%;height:22px"></span><br><br><span class="skel" style="width:90%;height:12px"></span></div></div>`;$("modal").classList.remove("hide");

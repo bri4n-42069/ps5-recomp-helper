@@ -6,6 +6,8 @@ method: "copy"     put the disc image (and extras) into a folder on the console
         "delegate" hand the disc to the project's own PC tool
 """
 
+import re
+
 GAMES = [
     {
         "id": "saintsrow", "release": {"repo": "ChaosTheory1075/sr-ps5", "asset": r"SAINTS-ROW-ReInstated-.*\.zip"}, "name": "Saints Row: ReInstated", "blurb": "Saints Row (2006) and Saints Row 2, Xbox 360",
@@ -387,6 +389,19 @@ def _isofiles(gid, name, title, source, dest, serial, label, files, after=()):
     return g
 
 
+def _cdimage(gid, name, title, source, blurb, titles, dest, regions=(), subfolder=False, check_dir="", after=()):
+    """Dreamcast and Saturn discs (.gdi or .cue with their track files) or a .chd: every file of the image goes into one folder on the console."""
+    disc = {"kind": "cdimage", "titles": [t.upper() for t in titles], "label": "%s disc image" % name}
+    if regions:
+        disc["regions"] = list(regions)
+    g = _simple(gid, name, blurb, title, [disc], target_abs=dest, patterns=("*",), min_size=1, source=source, after=list(after))
+    g["method"] = "cdimage"
+    g["subfolder"] = subfolder
+    g["check"][0]["installed"] = [{"extra": check_dir or dest}]
+    g["check"][0]["done"] = "the disc image is on the console"
+    return g
+
+
 def _mobile(gid, name, title, source, kind="apk", package="", sub="game", dest="", rename="", note=""):
     """Android and iOS games the app wraps: your own APK/XAPK (or IPA) goes into the app's game folder."""
     exts = {"apk": ("*.apk", "*.xapk", "*.apks", "*.apkm"), "ipa": ("*.ipa",), "jar": ("*.jar",)}[kind]
@@ -545,8 +560,6 @@ GAMES += [
            ["Put your PES 2013 product code on one line in a file named code.txt next to pes2013.exe in your PES 2013 folder.", "Copy your PES 2013 folder to the PS5 and open FUTBOL13, then press Install.", "To bring saves and squads, first copy the PC's Documents\\KONAMI\\Pro Evolution Soccer 2013\\save folder to /data/futbol13/saves/PES2013/save/."]),
     _guide('naruto', 'Naruto: Rise of a Ninja', 'PPSA99680', 'mshivam019/naruto-ps5', 'Xbox 360 disc image (ISO) of Naruto: Rise of a Ninja',
            ["On a PC with Python, Git and about 20 GB free, run the setup from the project's GitHub release with your own Naruto: Rise of a Ninja ISO.", "It makes game/naruto.module. Copy that into the game's folder on your PS5. Redo it after each update."]),
-    _guide('ecco', 'Ecco the Dolphin: Defender of the Future', 'PPSA99350', 'cherryduck/PS5_EccoDefender', 'Dreamcast disc image (Europe)',
-           ["Copy your European Dreamcast disc image (.gdi with its track files, or .cue with its .bin files, or .chd) into /data/homebrew/PPSA99350/game/disc/. Any file name works.", "Rescan with ShadowMountPlus and open the game."]),
     _guide('openrct2', 'OpenRCT2', 'PPSA99728', 'lowbit/ps5-openrct2', 'RollerCoaster Tycoon 2 game files (GOG or Steam)',
            ["On the PS5 open OpenRCT2. On first start it takes your RollerCoaster Tycoon 2: the GOG offline installer (.exe and .bin), the installed game folder (with Data, ObjData, Scenarios, Tracks, Landscapes), or a ZIP of that folder.", "Choose the files in the app's own page from a phone or computer on the same network."]),
     _guide('rekhcom', 'ReKHCoM', 'PPSA98511', 'darkxex/ReKHCom-PS5', 'Chain of Memories ROM (GBA)',
@@ -585,8 +598,6 @@ GAMES += [
            ["Copy your arcade ROM set dayto2pe.zip, and the ui folder from DaytonaUSA2-0.0.18-PC.zip, into /data/homebrew/PPSA99811/pc, then start the game."]),
     _guide('scudrace', 'Scud Race', 'PPSA99816', 'tibelchior/ScudRace-PS5', 'scud.zip arcade ROM and the PC release',
            ["Copy scud.zip and the files from the Scud Race PC release (wanszai/Scud-Race on GitHub) into /data/homebrew/PPSA99816/pc. A text file in that folder lists what goes there."]),
-    _guide('mcm2', 'Motocross Madness 2 (OpenMCM2)', 'PPSA20002', 'Stormy-Dev/openmcm2-ps5', 'Motocross Madness 2 CD',
-           ["Copy your Motocross Madness 2 CD image, or the CD's files, into /data/homebrew/PPSA20002/GameData, then start the game."]),
     _guide('lcs', 'GTA: Liberty City Stories', 'PPSA99253', 'Press5elect/LCS', 'Liberty City Stories for Android (2.4) or iOS',
            ["Android: copy the 2.4 APK and its main and patch .obb files into /data/homebrew/PPSA99253/game, then start the game. The project's page lists the iOS files."]),
     _guide('fl27', 'FL 27 & PES 21', 'PPSA27027', 'youss17x/SP-FL-27-PS5', 'Football Life 2027 or PES 2021 for PC',
@@ -724,14 +735,10 @@ GAMES += [
            ["Put your DOS game files in /data/Bedlam2PS5/content/ (the app creates the folder)."]),
     _guide('appppsa98514', 'DevilutionX', 'PPSA98514', 'darkxex/DevilutionXPS5', 'Nothing to bring',
            ["Nothing to send: this one needs no files from you. Open it on the PS5."]),
-    _guide('a2racer', 'A2 Racer II', 'PPSA69428', 'Marice/a2-racer-2-ps5', 'Needs your own game files',
-           ["The title reads the game's files from your A2 Racer II disc image: place it as the project's page says."]),
     _guide('appppsa98513', 'Apotris', 'PPSA98513', 'darkxex/Apotris-PS5', 'Nothing to bring',
            ["Nothing to send: this one needs no files from you. Open it on the PS5."]),
     _guide('reskate', 'ReSkate', 'PPSA99223', 'Xnos666/ReSkate-PS5', 'Needs your own game files',
            ["Bring your own skate. game files and place them as the project's page says."]),
-    _guide('sf3', 'Shining Force III', 'PPSA93303', 'damiantw/sfiii-ps5', 'Needs your own game files',
-           ["Make /data/shiningforceiii/ on the PS5 and put your own Shining Force III disc images there (BIN/CUE with the Track 1 and Track 2 .bin files, or a single CHD), up to three folders deep. The app finds them by content."]),
     _guide('appppsa99006', 'ProsperoPuzzles', 'PPSA99006', 'BlackBearRevived/ProsperoPuzzles', 'Nothing to bring',
            ["Nothing to send: this one needs no files from you. Open it on the PS5."]),
     _guide('appppsa52210', 'Codename Engine (PS5 port)', 'PPSA52210', 'Richie133/Friday-Night-Funkin-Codename-Ps5-port', 'Nothing to bring',
@@ -840,6 +847,18 @@ GAMES += [
             [{"kind": "file", "exts": [".adf"], "size": 901120, "label": "James Pond 2 Amiga disk (.adf)"}],
             patterns=("*.adf",), min_size=800000, source="griches/JamesPond2RobocodRecomp",
             after=["Use the Kixx re-release or a common crack. Any file name works. On the PS5, open James Pond 2: it plays straight from the disk."]),
+    _cdimage("ecco", "Ecco the Dolphin: Defender of the Future", "PPSA99350", "cherryduck/PS5_EccoDefender", "European Dreamcast disc (.gdi with its tracks, .cue with its .bin files, or .chd)",
+             ["ECCOTHEDOLPHIN"], "/data/homebrew/PPSA99350/game/disc", regions=("E",),
+             after=["Rescan with ShadowMountPlus, then open Ecco the Dolphin on the PS5."]),
+    _cdimage("sf3", "Shining Force III", "PPSA93303", "damiantw/sfiii-ps5", "Saturn disc images (.cue with its .bin files, or .chd)",
+             ["SHININGFORCE"], "/data/shiningforceiii", subfolder=True,
+             after=["Shining Force III is three scenarios, so send each disc you have: send this again with the next one. The app finds them by content."]),
+    _cdimage("a2racer", "A2 Racer II", "PPSA69428", "Marice/a2-racer-2-ps5", "A2 Racer II (Netherlands v1.01) disc image (.bin and .cue)",
+             ["A2RACER"], "/data/homebrew/PPSA69428/dump",
+             after=["Start A2 Racer II on the PS5. The first start copies the game's files out of the disc image (once), after that the image can be removed."]),
+    _cdimage("mcm2", "Motocross Madness 2 (OpenMCM2)", "PPSA20002", "Stormy-Dev/openmcm2-ps5", "Motocross Madness 2 CD image (.cue and .bin)",
+             ["MOTOCROSSMADNESS2", "MCM2"], "/data/homebrew/PPSA20002/GameData",
+             after=["On the PS5, start Motocross Madness 2 (OpenMCM2)."]),
     _x360_assets("burnoutrevenge", "Burnout Revenge", "PPSA92006", "bystritskiy/xerenge-ps5", dest="/data/xerenge/game", skip=(),
                  unverified="the USA Xbox 360 release", after=["On the PS5, open Burnout Revenge. The disc's files are already in place."]),
     _x360_assets("nbajam", "NBA Jam: On Fire Edition", "PPSA91010", "elripalda/nbajam-ps5", unverified="the Xbox 360 release",
@@ -1024,6 +1043,8 @@ for _g in GAMES:
             _g["formats"] = " or ".join(_fm)
     if _g["id"] == "goldeneye":
         _g["unverified"] = "this GoldenEye ROM (it is recognised by its game code NGEE only)"
+    if _g["id"] in ("a2racer", "mcm2", "sf3"):
+        _g["unverified"] = "this exact image (it is recognised by its disc label and file name only)"
     if _g["id"] == "legaia":
         _g["unverified"] = "a USA disc (its instructions give no serial number)"
 from . import disc as _discmod
@@ -1061,6 +1082,12 @@ def disc_matches(d, disc):
     if d.get("decrypted") and not disc.get("decrypted"):
         return False
     if d.get("crc32s") and disc.get("crc32") not in d["crc32s"]:
+        return False
+    if d.get("titles"):
+        flat = re.sub(r"[^A-Z0-9]", "", str(disc.get("title", "")).upper())
+        if not any(t in flat for t in d["titles"]):
+            return False
+    if d.get("regions") and disc.get("system") != "chd" and not any(r in str(disc.get("region", "")) for r in d["regions"]):
         return False
     if d.get("exts") and not str(disc.get("name", "")).lower().endswith(tuple(d["exts"])):
         return False

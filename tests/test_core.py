@@ -371,7 +371,7 @@ class SelfMatchTest(unittest.TestCase):
         for g in games.GAMES:
             for d in g["discs"]:
                 disc = {"kind": d["kind"], "id": (d.get("ids") or [d.get("id_prefix", "") + ("00000" if d.get("id_prefix") else "")])[0], "size": d.get("size", 5 << 30), "name": "x" + (d.get("exts") or [".iso"])[0],
-                        "rev": d.get("rev", 0), "discno": d.get("discno", 0), "entries": list(d.get("markers", [])), "decrypted": True}
+                        "rev": d.get("rev", 0), "discno": d.get("discno", 0), "title": (d.get("titles") or [""])[0], "region": (d.get("regions") or [""])[0], "system": "chd", "entries": list(d.get("markers", [])), "decrypted": True}
                 for k in ("sha1", "sha256", "md5", "n64code", "crc32"):
                     pl = d.get(k + "s")
                     if pl:
@@ -493,6 +493,39 @@ class SliceAndFolderIncludeTest(unittest.TestCase):
         finally:
             engine._upload_files = real
         self.assertEqual(sorted(sent), ["/t/hl2/a.vpk", "/t/platform/b.vpk"])
+
+
+class CdImageTest(unittest.TestCase):
+    def _gdi(self, d, title, region, raw=True):
+        import os
+        ip = b"SEGA SEGAKATANA " + b" " * 32 + region.ljust(8).encode() + b" " * 8 + b"T-1234    " + b" " * 54 + title.ljust(128).encode()
+        sec = (b"\0" + b"\xff" * 10 + b"\0" + b"\0\0\0\1" + ip.ljust(2048, b" ")) if raw else ip.ljust(2048, b" ")
+        open(os.path.join(d, "track01.bin"), "wb").write(b"\0" * 4704)
+        open(os.path.join(d, "track03.bin"), "wb").write(sec + b"\0" * 4704)
+        open(os.path.join(d, "game.gdi"), "w").write('3\n1 0 4 2352 "track01.bin" 0\n2 450 0 2352 "track02.raw" 0\n3 45000 4 %d "track03.bin" 0\n' % (2352 if raw else 2048))
+        open(os.path.join(d, "track02.raw"), "wb").write(b"\0" * 4704)
+
+    def test_dreamcast_gdi_raw_and_cooked(self):
+        import tempfile
+        from ps5helper import disc, games
+        for raw in (True, False):
+            d = tempfile.mkdtemp()
+            self._gdi(d, "ECCO THE DOLPHIN - DEFENDER OF THE FUTURE", "E", raw)
+            r = disc.identify(d + "/game.gdi")
+            self.assertEqual((r["kind"], r["system"]), ("cdimage", "dreamcast"), r)
+            self.assertEqual(len(r["files"]), 4)
+            self.assertEqual([g["id"] for g in games.GAMES if games.match_disc(g, r)], ["ecco"])
+            d2 = tempfile.mkdtemp()
+            self._gdi(d2, "ECCO THE DOLPHIN - DEFENDER OF THE FUTURE", "JU", raw)
+            self.assertEqual([g["id"] for g in games.GAMES if games.match_disc(g, disc.identify(d2 + "/game.gdi"))], [])
+
+    def test_chd_is_named_by_file(self):
+        import tempfile
+        from ps5helper import disc, games
+        d = tempfile.mkdtemp()
+        open(d + "/Shining Force III (Scenario 1).chd", "wb").write(b"MComprHD" + b"\0" * 100)
+        r = disc.identify(d + "/Shining Force III (Scenario 1).chd")
+        self.assertEqual([g["id"] for g in games.GAMES if games.match_disc(g, r)], ["sf3"])
 
 if __name__ == "__main__":
     unittest.main()

@@ -264,6 +264,100 @@ def _sfo_file_value(game_dir, key):
     return ""
 
 
+CD_EXT = (".gdi", ".cue", ".chd")
+
+
+def _cd_read_sector(path, offset_in_file, mode_size):
+    """The first 2048 user bytes of a data track starting at offset_in_file, whether the track is raw (2352) or cooked (2048)."""
+    with open(path, "rb") as f:
+        f.seek(offset_in_file)
+        raw = f.read(2352)
+    if mode_size == 2352 or raw[:12] == b"\0" + b"\xff" * 10 + b"\0":
+        off = 24 if raw[15:16] == b"\x02" else 16
+        return raw[off:off + 2048]
+    return raw[:2048]
+
+
+def _cd_sheet_files(path, text):
+    """(descriptor kind, [track file names], data track (file, sector size)) from a .gdi or .cue sheet's text."""
+    import shlex
+    d = os.path.dirname(path)
+    files, data = [], None
+    if path.lower().endswith(".gdi"):
+        for ln in text.splitlines()[1:]:
+            try:
+                p = shlex.split(ln)
+            except ValueError:
+                continue
+            if len(p) >= 6:
+                files.append(p[4])
+                if p[2] == "4" and (data is None or int(p[1]) >= 45000):
+                    data = (p[4], int(p[3]))
+        return files, data
+    cur, mode = None, 0
+    for ln in text.splitlines():
+        p = ln.strip()
+        if p.upper().startswith("FILE"):
+            try:
+                cur = shlex.split(p)[1]
+            except (ValueError, IndexError):
+                cur = None
+            if cur and cur not in files:
+                files.append(cur)
+        elif p.upper().startswith("TRACK") and cur and data is None and "AUDIO" not in p.upper():
+            mode = 2048 if p.upper().endswith("2048") else 2352
+            data = (cur, mode)
+    return files, data
+
+
+def _identify_cdimage(path, base):
+    """A Dreamcast .gdi, a Saturn / Mega-CD / other .cue, or a .chd. Reads the disc's own header for its title; a .chd is named by file only."""
+    low = path.lower()
+    d = os.path.dirname(path)
+    if low.endswith(".chd"):
+        with open(path, "rb") as f:
+            if f.read(8) != b"MComprHD":
+                return dict(base, kind="unknown", id="", label="Not a valid CHD file")
+        stem = os.path.splitext(os.path.basename(path))[0]
+        return dict(base, kind="cdimage", system="chd", title=re.sub(r"[^A-Za-z0-9 ]+", " ", stem).upper(), region="", id="chd:" + stem.lower(),
+                    files=[path], label="CHD image: %s (named by its file name only, the contents are not checked)" % stem)
+    try:
+        with open(path, "r", errors="replace") as f:
+            text = f.read(65536)
+    except OSError:
+        return None
+    names, data = _cd_sheet_files(path, text)
+    files = [path] + [os.path.join(d, n) for n in names]
+    if not names or not all(os.path.isfile(x) for x in files[1:]):
+        return dict(base, kind="unknown", id="", label="This disc sheet points at track files that are not next to it")
+    total = sum(os.path.getsize(x) for x in files)
+    system, title, region, serial = "", "", "", ""
+    if data:
+        try:
+            sec = _cd_read_sector(os.path.join(d, data[0]), 0, data[1])
+        except OSError:
+            sec = b""
+        if sec[:15] == b"SEGA SEGAKATANA":
+            system, region, serial = "dreamcast", sec[0x30:0x38].decode("ascii", "replace").strip(), sec[0x40:0x4A].decode("ascii", "replace").strip()
+            title = sec[0x80:0x100].decode("ascii", "replace").strip()
+        elif sec[:15] == b"SEGA SEGASATURN":
+            system, region, serial = "saturn", sec[0x40:0x4A].decode("ascii", "replace").strip(), sec[0x20:0x2A].decode("ascii", "replace").strip()
+            title = sec[0x60:0xD0].decode("ascii", "replace").strip()
+    if not system and data:  # an ordinary PC CD: no console header, so name it by the disc's volume label plus the sheet's file name
+        try:
+            sec = _cd_read_sector(os.path.join(d, data[0]), 16 * (2352 if data[1] == 2352 else 2048), data[1])
+        except OSError:
+            sec = b""
+        if sec[1:6] == b"CD001":
+            system, serial = "cd", sec[40:72].decode("ascii", "replace").strip()
+            title = serial + " " + os.path.splitext(os.path.basename(path))[0]
+    if not system:
+        return dict(base, kind="unknown", id="", label="Not a disc I recognise (Dreamcast, Saturn or a data CD)")
+    title = re.sub(r"\s+", " ", title).upper()
+    return dict(base, kind="cdimage", system=system, title=title, region=region, id=system + ":" + serial, files=files, size=total,
+                label=("CD: %s (named by its volume label and file name)" % title.title()) if system == "cd" else "%s disc: %s" % (system.capitalize(), title.title() or serial))
+
+
 def _identify(path):
     """-> dict(kind, id, label, size) or dict(kind="unknown"). kind: xbox360, xbox (original), gamecube, ps2."""
     if os.path.isdir(path):
@@ -272,6 +366,8 @@ def _identify(path):
     base = {"path": path, "size": size, "name": os.path.basename(path)}
     if path.lower().endswith(FILE_EXT) or os.path.basename(path).lower() in FILE_NAMES:
         return dict(base, kind="file", id=os.path.basename(path).lower(), label=os.path.basename(path))
+    if path.lower().endswith(CD_EXT):
+        return _identify_cdimage(path, base) or dict(base, kind="unknown", id="", label="Not a readable disc sheet")
     if path.lower().endswith(APK_EXT + (".ipa", ".jar")):
         return _identify_mobile(path, base)
     if path.lower().endswith((".sfc", ".smc")):
@@ -529,10 +625,16 @@ def scan_for_isos(folders, limit=60):
                         seen.add(p)
                         out.append(identify(p))
                     continue
+                if fn.lower().endswith((".gdi", ".chd")) or (fn.lower().endswith(".cue") and fn.lower() not in FILE_NAMES):
+                    p = os.path.join(dirpath, fn)
+                    if p not in seen:
+                        seen.add(p)
+                        r = identify(p)
+                        if r["kind"] != "unknown" or fn.lower().endswith((".gdi", ".chd")):
+                            out.append(r)
+                    continue
                 if fn.lower().endswith((".iso", ".img", ".bin", ".rvz", ".wia", ".wbfs", ".ciso", ".gcm", ".gba", ".3ds", ".cci", ".mpq", ".pak", ".pk3", ".wad", ".o2r", ".apk", ".xapk", ".apks", ".apkm", ".ipa", ".jar", ".z64", ".v64", ".n64", ".sfc", ".smc", ".zip", ".cue")):
                     p = os.path.join(dirpath, fn)
-                    if fn.lower().endswith(".cue") and fn.lower() not in FILE_NAMES:
-                        continue
                     try:
                         if fn.lower().endswith(".zip"):
                             if p in seen or not (100 << 10) < os.path.getsize(p) < (400 << 20):
@@ -552,7 +654,8 @@ def scan_for_isos(folders, limit=60):
                     out.append(identify(p))
                     if len(out) >= limit:
                         return out
-    return out
+    covered = {x for r in out for x in r.get("files", [])[1:]}
+    return [r for r in out if r["path"] not in covered]
 
 
 def find_extras(folders, pattern):
