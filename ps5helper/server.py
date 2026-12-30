@@ -163,8 +163,8 @@ class H(BaseHTTPRequestHandler):
                         pinned = any(m.get(k) for k in ("ids", "id_prefix", "md5s", "sha1s", "sha256s", "n64codes", "crc32s", "titles", "markers", "regions"))
                         (ms if pinned else loose).append({"id": g["id"], "name": g["name"], "idx": g["discs"].index(m)})
                     # a disc the recipe names exactly (by id or hash) is the game it is; recipes that take any disc of a console are not listed per file
-                    addon = next((g["name"] for g in GAMES for e in g.get("extras", {}).get("*", []) if d.get("display") and e.get("display") == d["display"]), "")
-                    rows.append({"disc": d, "addon_for": addon, "games": ms or (loose if len(loose) <= 3 else []), "loose": len(loose) if not ms and len(loose) > 3 else 0})
+                    addon = next(((g["name"], g["id"]) for g in GAMES for e in g.get("extras", {}).get("*", []) if d.get("display") and e.get("display") == d["display"]), None)
+                    rows.append({"disc": d, "addon_for": addon[0] if addon else "", "addon_id": addon[1] if addon else "", "games": ms or (loose if len(loose) <= 3 else []), "loose": len(loose) if not ms and len(loose) > 3 else 0})
                 return self._send(200, {"rows": rows})
             if self.path == "/api/status":
                 g = BY_ID[body["game"]]
