@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Crect width='48' height='48' rx='12' fill='%230b1230'/%3E%3Cpath d='M38.5 17.5A15.5 15.5 0 1 0 39.5 28' stroke='%239fe0ff' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M40.5 8.5v10h-10' stroke='%239fe0ff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='21' y='14' width='6' height='20' rx='3' fill='%237a7dff'/%3E%3C/svg%3E">
 <title>PS5 Recomp Helper</title>
 <style>
 :root{--bg:#07090f;--panel:rgba(22,27,40,.72);--panel2:rgba(14,18,28,.8);--line:rgba(120,140,190,.18);--txt:#eaf0fb;--mut:#8b98b3;--acc:#5aa9ff;--acc2:#8b7bff;--ok:#38d9a0;--bad:#ff6b81;--warn:#ffc15a}
@@ -257,21 +258,57 @@ body:not(.settled) .game,body:not(.settled) .frow,body:not(.settled) .cr,body:no
 input:not([type=checkbox]):not([type=radio]),select,textarea{font:inherit;color:var(--txt);background:rgba(5,12,34,.45);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 13px;transition:border-color .25s,box-shadow .25s,background .25s}
 input::placeholder{color:rgba(200,215,245,.45)}select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23cfe0ff' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;cursor:pointer}
 select option{background:#0c1634;color:#eaf1ff}
+
+/* ===== snappier pass: no backdrop blur, no pulsing, compact header with the cross-bar inside it ===== */
+.card,.chip,.dockbtn,.badge2,.top,.game .art span,.toast,.modal{backdrop-filter:none!important}
+.card{background:linear-gradient(180deg,rgba(18,28,62,.66),rgba(10,18,44,.6))!important;box-shadow:0 12px 40px rgba(0,0,12,.3),inset 0 1px 0 rgba(255,255,255,.12)!important}
+.side .card{background:rgba(10,16,40,.72)!important}
+.chip,.dockbtn{background:rgba(255,255,255,.09)!important}
+.top{padding:10px 26px;gap:18px;min-height:64px}
+.top .xmb{margin:0 auto;padding:0;gap:clamp(6px,1.6vw,26px);align-items:center}.top .xmb:after{display:none}
+.xmb{margin:0}
+.xmb .tab{flex-direction:row;gap:9px;padding:7px 14px;border-radius:99px;opacity:.66;transform:none!important;transition:background .18s,opacity .18s,color .18s}
+.xmb .tab .ic{width:24px;height:24px;filter:none!important;animation:none!important}
+.xmb .tab em{font-size:13.5px;letter-spacing:.3px;opacity:1}
+.xmb .tab:hover{opacity:1;background:rgba(255,255,255,.1)}
+.xmb .tab.on{opacity:1;background:rgba(255,255,255,.17);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 0 18px rgba(160,205,255,.28)}
+.xmb .tab.on .ic{filter:drop-shadow(0 0 5px rgba(200,230,255,.9))!important}
+.xmb .tab.on em{letter-spacing:.3px}
+.logo{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(130,190,255,.55))}
+.brand{line-height:1}.brand b{font-size:20px;letter-spacing:-.2px;font-weight:700;display:flex;align-items:baseline;gap:1px}
+.brand b i{font-style:normal;font-weight:300;opacity:.92}.brand b u{text-decoration:none;font-size:10px;font-weight:700;letter-spacing:1.4px;margin-left:7px;padding:2px 6px;border-radius:6px;background:linear-gradient(135deg,#9fe0ff,#7a7dff);color:#06102a;align-self:center}
+.brand span{display:block;margin-top:4px;font-size:11.5px;letter-spacing:.4px;color:var(--mut)}
+/* quicker, lighter motion */
+main>.card:not(.hide){animation:fadein .18s ease-out both}@keyframes fadein{from{opacity:0}to{opacity:1}}
+body:not(.settled) .game,body:not(.settled) .frow,body:not(.settled) .cr,body:not(.settled) .ncard,body:not(.settled) .disc{animation:fadein .25s ease-out both}
+.game,.frow,.cr,.ncard,.disc,button,.game{will-change:auto}
+.game{transition:transform .18s ease-out,border-color .18s,box-shadow .18s}
+.game:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,20,.5),0 0 22px rgba(160,205,255,.25)}
+.frow,.disc,.ncard,.cr{transition:background .15s,border-color .15s,box-shadow .15s}
+.frow:hover,.disc:hover,.ncard:hover,.cr:hover{transform:none;box-shadow:0 0 18px rgba(150,200,255,.16)}
+button{transition:transform .15s ease-out,box-shadow .18s,background .18s,border-color .18s}
+button:hover{transform:none;box-shadow:0 0 18px rgba(170,210,255,.45),inset 0 1px 0 rgba(255,255,255,.5)}
+html{scroll-behavior:auto}
+.bar i{transition:width .5s ease-out}
+@media(max-width:900px){.top{flex-wrap:wrap;padding:10px 14px}.top .xmb{order:3;width:100%;justify-content:center}.xmb .tab em{display:none}.xmb .tab{padding:8px 16px}}
+.search input{padding-left:42px!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.xmb{gap:6px}.xmb .tab em{font-size:11px}.xmb .tab .ic{width:36px;height:36px}.top{padding:12px 14px 4px}}
 </style></head><body class="settled"><canvas id="wave" aria-hidden="true"></canvas>
 <header class="top">
- <svg class="logo" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5aa9ff"/><stop offset="1" stop-color="#a06bff"/></linearGradient></defs><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="none" stroke="url(#g)" stroke-width="3"/><path d="M17 31V17h8a5 5 0 010 10h-8" fill="none" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round"/><circle cx="33" cy="32" r="2.4" fill="#5aa9ff"/></svg>
- <div class="brand" style="cursor:pointer" onclick="S.connected&&show(2)"><b>PS5 Recomp Helper</b><span>Your game, set up in one go &middot; v__VERSION__</span></div><div class="sp"></div>
- <button class="dockbtn" id="dockBtn" title="Transfers">Transfers <span class="badge" id="hCount">0</span></button>
- <div class="chip" id="chip" title="Change console"><i></i><span id="chipTxt">Not connected</span></div>
-</header>
-<div class="xmb" id="xmb" role="tablist">
+ <svg class="logo" viewBox="0 0 48 48" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fe0ff"/><stop offset="1" stop-color="#7a7dff"/></linearGradient></defs>
+  <path d="M38.5 17.5A15.5 15.5 0 1 0 39.5 28" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round"/><path d="M40.5 8.5v10h-10" stroke="url(#lg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="21" y="14" width="6" height="20" rx="3" fill="url(#lg)"/></svg>
+ <div class="brand" style="cursor:pointer" onclick="S.connected&&show(2)"><b><i>recomp</i>helper<u>PS5</u></b><span>recomps, minus the headache</span></div><div class="xmb" id="xmb" role="tablist">
  <button class="tab on" id="tabMy"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5C13.5 9 11.5 20 13.5 43H20z"/><path d="M28 5c6.500 4 8.500 15 6.500 38H28z"/><path d="M24 5v38" opacity=".55"/></svg></span><em>My PS5</em></button>
  <button class="tab" id="tabFiles"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13.5a3 3 0 013-3h10l4 4.5h18a3 3 0 013 3v17a3 3 0 01-3 3H8a3 3 0 01-3-3z"/><path d="M5 21h38" opacity=".5"/></svg></span><em>My files</em></button>
  <button class="tab" id="tabBrowse"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15h28l2.2 25a2 2 0 01-2 2.2H9.8a2 2 0 01-2-2.2z"/><path d="M17 20v-4a7 7 0 0114 0v4"/></svg></span><em>Browse store</em></button>
  <button class="tab" id="tabCompat"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M15.5 24.5l6 6 11-12.5"/></svg></span><em>Compatibility</em></button>
 </div>
+ <div class="sp"></div>
+ <button class="dockbtn" id="dockBtn" title="Transfers">Transfers <span class="badge" id="hCount">0</span></button>
+ <div class="chip" id="chip" title="Change console"><i></i><span id="chipTxt">Not connected</span></div>
+</header>
 <div class="layout">
 <main>
  <div class="stepper" id="stepper"></div>
@@ -538,8 +575,8 @@ $("fAll").onclick=async()=>{
 (()=>{const cv=document.getElementById("wave"),cx=cv.getContext("2d"),root=document.documentElement;
  let W=0,H=0,hue=222,target=222,t0=performance.now(),dust=[];const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
  const HUES={my:222,files:176,browse:268,compat:28};window.setTheme=n=>{target=HUES[n]??222};
- const Q=.6;function size(){W=cv.width=Math.round(innerWidth*Q);H=cv.height=Math.round(innerHeight*Q);dust=Array.from({length:Math.round(W*H/26000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.4,s:Math.random()*.25+.05,p:Math.random()*6}))}
- addEventListener("resize",size);size();
+ const Q=.5;function size(){W=cv.width=Math.round(innerWidth*Q);H=cv.height=Math.round(innerHeight*Q);dust=Array.from({length:Math.round(W*H/42000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.4,s:Math.random()*.25+.05,p:Math.random()*6}))}
+ addEventListener("resize",size);size();addEventListener("scroll",()=>{window._scrolling=true;clearTimeout(window._sc);window._sc=setTimeout(()=>window._scrolling=false,140)},{passive:true,capture:true});
  function ribbon(t,k,n){const base=H*(.52+.07*Math.sin(k*1.3)),amp=H*(.07+.02*k),f=(.0011+.00035*k),sp=.00016*(1+k*.25),th=H*(.09+.035*k);
   const top=x=>base+amp*Math.sin(x*f+t*sp+k*2.1)+amp*.55*Math.sin(x*f*2.3-t*sp*1.3+k)+amp*.25*Math.sin(x*f*4.1+t*sp*.7);
   cx.beginPath();for(let x=-20;x<=W+20;x+=18)cx.lineTo(x,top(x));
@@ -547,10 +584,10 @@ $("fAll").onclick=async()=>{
   const g=cx.createLinearGradient(0,base-amp*1.6,0,base+amp*1.6+th);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.45,"rgba(210,230,255,"+(.10+.025*(n-k))+")");g.addColorStop(1,"rgba(255,255,255,0)");cx.fillStyle=g;cx.fill();
   cx.beginPath();for(let x=-20;x<=W+20;x+=14)cx.lineTo(x,top(x));cx.strokeStyle="rgba(235,245,255,.3)";cx.lineWidth=1.2;cx.stroke()}
  function frame(now){const t=now-t0;hue+=(target-hue)*.04;root.style.setProperty("--h",hue.toFixed(1));
-  cx.clearRect(0,0,W,H);cx.globalCompositeOperation="lighter";for(let k=0;k<5;k++)ribbon(reduce?4000:t,k,5);
+  cx.clearRect(0,0,W,H);for(let k=0;k<4;k++)ribbon(reduce?4000:t,k,4);
   for(const d of dust){const y=(d.y-t*.01*d.s*8*Q)%H,yy=y<0?y+H:y,a=.25+.35*Math.sin(t*.0012+d.p);cx.fillStyle="rgba(215,235,255,"+Math.max(.05,a)+")";cx.beginPath();cx.arc(d.x+Math.sin(t*.0004+d.p)*14,yy,d.r,0,6.3);cx.fill()}
-  cx.globalCompositeOperation="source-over"}
- let last=0;(function loop(now){if(!document.hidden){last=now;frame(now)}if(!reduce)requestAnimationFrame(loop)})(performance.now());if(reduce)frame(performance.now());
+  }
+ let last=0;(function loop(now){if(!document.hidden&&now-last>33&&!window._scrolling){last=now;frame(now)}if(!reduce)requestAnimationFrame(loop)})(performance.now());if(reduce)frame(performance.now());
 })();
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(+b.dataset.go));
 $("chgDisc").onclick=()=>{S.noauto=true;pickDisc()};
