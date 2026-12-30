@@ -382,6 +382,14 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
 .req{margin:10px 0 0}.req li{padding:6px 0 6px 28px}.req li:before{top:7px}
 #s3 .actions,#s4 .actions{justify-content:flex-start;gap:12px}
 #s4 .actions{margin-top:22px}
+
+/* sort, welcome, connect flash, centred compat list */
+.sortrow{display:flex;align-items:center;gap:10px}.sortrow input{flex:1}.sortrow select{order:2;width:auto;min-width:180px}
+.wsteps{margin:14px 0 6px;padding-left:20px;line-height:1.5}.wsteps li{margin:10px 0}
+.chip.flash{animation:flashc 1.3s ease-out}@keyframes flashc{0%{box-shadow:0 0 0 0 rgba(52,211,153,.7)}100%{box-shadow:0 0 0 18px rgba(52,211,153,0)}}
+#cmpList{max-width:900px;margin-left:auto;margin-right:auto}
+#bgart.on{opacity:.3}
+.logo{flex:0 0 38px}.brand{flex:0 0 auto}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.xmb{gap:6px}.xmb .tab em{font-size:11px}.xmb .tab .ic{width:36px;height:36px}.top{padding:12px 14px 4px}}
 </style></head><body class="settled"><div id="bgart" aria-hidden="true"></div><canvas id="wave" aria-hidden="true"></canvas>
@@ -396,7 +404,7 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
  <button class="tab" id="tabCompat"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M15.5 24.5l6 6 11-12.5"/></svg></span><em>Compatibility</em></button>
 </div>
  <div class="sp"></div>
- <button class="dockbtn" id="dockBtn" title="Transfers">Transfers <span class="badge" id="hCount">0</span></button>
+ <button class="dockbtn" id="sndBtn" title="Interface sounds" aria-label="Interface sounds">&#9834;</button> <button class="dockbtn" id="dockBtn" title="Transfers">Transfers <span class="badge" id="hCount">0</span></button>
  <div class="chip" id="chip" title="Change console"><i></i><span id="chipTxt">Not connected</span></div>
 </header>
 <div class="layout">
@@ -419,7 +427,7 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
 
  <section id="s2" class="card hide"><h2>What do you want to set up?</h2>
   <p class="mut">Pick a game and I will find your disc. Games that are not on your PS5 yet are at the bottom, and I can install the app for you.</p>
-  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="q" placeholder="Search games" autocomplete="off"></div><div id="games"></div></section>
+  <div class="search sortrow"><select id="gsort" title="Sort"><option value="">Needs attention first</option><option value="az">A to Z</option><option value="recent">Recently set up</option><option value="plat">By platform</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="q" placeholder="Search games" autocomplete="off"></div><div id="games"></div></section>
 
  <section id="s3" class="card hide"><button class="crumb" data-go="2">&larr; All games</button><div class="ghero"><img id="s3art" alt="" class="hide"><div><h2 id="s3t">Pick your files</h2><div class="gmeta" id="s3meta"></div><p class="mut" id="s3hint"></p></div></div><div id="s3status" class="chips"></div>
   <div id="scanning" class="mut"><br>Looking for your game files in Downloads, Documents, Desktop and your Steam library&hellip;</div><div id="discs"></div>
@@ -452,6 +460,9 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
 </div></aside>
 </div>
 <div class="modal hide" id="modal"><div class="card box" id="mbox"></div></div>
+<div class="modal hide" id="welcome"><div class="card box"><h2>Welcome</h2><p class="mut">Three steps, then you are playing.</p>
+ <ol class="wsteps"><li><b>Connect your PS5.</b> Start the FTP payload on it and enter its address.</li><li><b>Let me find your files.</b> I look in Downloads, Documents, Desktop and your Steam library.</li><li><b>Pick a game.</b> I install the app, send the files and tell you what to do next.</li></ol>
+ <div class="actions"><button id="wOk">Let's go</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
 const T="__TOKEN__",$=id=>document.getElementById(id);
@@ -465,13 +476,14 @@ const gb=b=>b>=1e9?(b/1e9).toFixed(1)+" GB":(b/1e6).toFixed(0)+" MB",esc=s=>Stri
 let NAV=0; // bumped whenever the person leaves a game flow, so slow replies from the one they left are dropped
 const KIND={snes:"SNES",n64:"N64",xbox360:"XBOX 360",xbox:"XBOX",gamecube:"GAMECUBE",wii:"WII",ps2:"PS2",ps3:"PS3",ps1:"PS1",psp:"PSP",gba:"GBA","3ds":"3DS",xbox360pkg:"XBOX 360",folder:"FOLDER",file:"FILE",apk:"ANDROID",ipa:"IOS",jar:"JAVA",unknown:"?"};
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)}
+try{if(!localStorage.getItem("welcomed"))setTimeout(()=>{$("welcome").classList.remove("hide");$("wOk").onclick=()=>{localStorage.setItem("welcomed","1");$("welcome").classList.add("hide")}},500)}catch(e){}
 const NAMES=["Console","Game","Files","Finish"];
 function show(n){if(n<3)NAV++;if(n<3){const b=$("bgart");b&&b.classList.remove("on")}if(n>=3&&S.game&&S.game.title){const u="/art/"+S.game.title+".jpg",b=$("bgart");drawMeta();["s3art","s4art"].forEach(id=>{const im=$(id);im.classList.add("hide");im.onload=()=>im.classList.remove("hide");im.onerror=()=>im.classList.add("hide");im.src=u});
   const t=new Image();t.onload=()=>{b.style.backgroundImage="url('"+u+"')";b.classList.add("on")};t.src=u}$("files").classList.add("hide");$("browse").classList.add("hide");$("compat").classList.add("hide");$("stepper").classList.toggle("hide",n<3);setTab("my");[1,2,3,4].forEach(i=>$("s"+i).classList.toggle("hide",i!==n));
  S.step=n;$("stepper").innerHTML=NAMES.map((x,i)=>`<div class="st ${i+1===n?"on":i+1<n?"done go":""}" ${i+1<n?`data-step="${i+1}"`:""}><b>${i+1<n?"✓":i+1}</b>${x}</div>`+(i<3?'<div class="ln"></div>':"")).join("")}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-step]");if(t){const n=+t.dataset.step;if(n===3&&S.game){S.noauto=true;pickDisc()}else show(n)}});
 function creds(){return{ip:$("ip").value.trim(),port:+$("port").value||2121,user:$("user").value,password:$("pw").value}}
-function chip(on,txt){$("chip").classList.toggle("on",on);$("chipTxt").textContent=txt}
+function chip(on,txt){if(on&&!$("chip").classList.contains("on")){const c=$("chip");c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1400);if(window.SND)SND.ok()}$("chip").classList.toggle("on",on);$("chipTxt").textContent=txt}
 $("chip").onclick=()=>show(1);
 
 function skelCard(){return `<div class="game sk"><div class="art"></div><div class="gi"><span class="skel" style="width:70%;height:15px"></span><span class="skel" style="width:90%;height:11px"></span><span class="skel" style="width:55%;height:11px"></span><div class="stat none"><span class="skel" style="width:56px;height:8px"></span><span class="skel" style="width:90px;height:12px"></span></div></div></div>`}
@@ -517,7 +529,8 @@ function card(g){
   const sc={full:"s-full",wait:"s-wait",part:"s-part",none:"s-none"}[stateOf(g)]||"";return `<div class="game ${sc}" data-id="${g.id}"><span class="more" data-more="${g.id}">Details</span>${art}<div class="gi"><b>${esc(g.name)}</b><small>${esc(g.blurb)}</small>${statRow(g)}</div></div>`}
 function renderGames(){
   const q=($("q").value||"").trim().toLowerCase();
-  const list=S.games.filter(g=>!q||(g.name+" "+g.blurb+" "+g.discs.join(" ")).toLowerCase().includes(q)).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
+  const so=S.sort||"",pk=g=>KIND[((g.disc_ids||[])[0]||{}).kind]||"",lt=g=>((S.tested||{})[g.id]||{}).last||"";
+  const list=S.games.filter(g=>!q||(g.name+" "+g.blurb+" "+g.discs.join(" ")).toLowerCase().includes(q)).sort((a,b)=>so==="az"?a.name.localeCompare(b.name):so==="recent"?lt(b).localeCompare(lt(a))||a.name.localeCompare(b.name):so==="plat"?pk(a).localeCompare(pk(b))||a.name.localeCompare(b.name):rank(a)-rank(b)||a.name.localeCompare(b.name));
   const onAll=list.filter(g=>S.installed[g.id]),off=list.filter(g=>!S.installed[g.id]);
   const nFull=onAll.filter(g=>stateOf(g)==="full").length,nNeed=onAll.filter(g=>["wait","part","none"].includes(stateOf(g))).length,F=S.filter||"all";
   const on=F==="full"?onAll.filter(g=>stateOf(g)==="full"):F==="need"?onAll.filter(g=>["wait","part","none"].includes(stateOf(g))):onAll;
@@ -528,6 +541,7 @@ function renderGames(){
   $("games").innerHTML=nextup+hero+(on.length?`<div class="sec">${F==="need"?"Needs your attention":F==="full"?"Ready to play":"On your PS5"} · ${on.length}</div><div class="grid">${on.map(card).join("")}</div>`:"")+`<div class="promo"><div><b>${q&&!list.length?"Not in your games. Search the whole store?":"Looking for something else?"}</b><span>${q&&!list.length?"Look for “"+esc(q)+"” in all of RecompStore.":"The store has hundreds more games. Browse them, and install any of them from here."}</span></div><button data-browse="${q&&!list.length?esc(q):""}">Browse the store</button></div>`+(list.length||oth.length?"":`<div class="empty">No game matches "${esc(q)}".</div>`)+(!S.others&&S.connected&&!q?skeleton(4,"Also on your PS5"):"")+(oth.length?`<div class="sec">Also on your PS5 · ${oth.length}</div><p class="mut" style="margin:4px 0 0">These are installed too. Tap one for what it needs and how to set it up.</p><div class="grid">${oth.map(o=>`<div class="game oth" data-item="${o.id}" style="cursor:pointer"><div class="art" style="background:linear-gradient(135deg,#3b4a6b,#1f2a44)"><span>${esc(o.name[0]||"?")}</span><img src="/art/${o.id}.jpg" alt="" onload="this.classList.add('ok');this.parentNode.firstChild.style.display='none'" onerror="this.remove()"></div><div class="gi"><b>${esc(o.name)}</b><small>${o.bring?"Needs: "+esc(o.bring):"&nbsp;"}</small><span class="soon">${o.bring?"Tap for the steps":"Nothing else needed"}</span></div></div>`).join("")}</div>`:"");
   document.querySelectorAll(".game:not(.miss)").forEach(el=>el.onclick=()=>{const gg=S.games.find(g=>g.id===el.dataset.id);if(gg.method==="guide")return showDetails(gg.id);S.game=S.games.find(g=>g.id===el.dataset.id);S.noauto=false;pickDisc()});
   if($("nextGo"))$("nextGo").onclick=()=>openFiles();
+  $("gsort").value=S.sort||"";$("gsort").onchange=e=>{S.sort=e.target.value;renderGames()};
   document.querySelectorAll("[data-f]").forEach(el=>el.onclick=()=>{S.filter=S.filter===el.dataset.f?"all":el.dataset.f;renderGames()});
   document.querySelectorAll("[data-item]").forEach(el=>el.onclick=()=>showItem(el.dataset.item));
   document.querySelectorAll("[data-browse]").forEach(b=>b.onclick=()=>openBrowse(b.dataset.browse||undefined));
@@ -664,7 +678,23 @@ async function openFiles(again){
   document.querySelectorAll("[data-addon]").forEach(b=>b.onclick=()=>{if(!S.connected){toast("Connect your PS5 first");show(1);return}const row=S.libRows.find(r=>r.games.some(g=>g.id===b.dataset.addon));
     if(!row){toast("I did not find the base game on this computer. Open it from the game list.");return}S.game=S.games.find(g=>g.id===b.dataset.addon);S.noauto=false;choose(row.disc)});
   document.querySelectorAll("[data-fg]").forEach(b=>b.onclick=async()=>{if(!S.connected){toast("Connect your PS5 first");show(1);return}
-    S.game=S.games.find(g=>g.id===b.dataset.gid);S.noauto=false;choose(S.libRows[+b.dataset.fg].disc)})}
+    S.game=S.games.find(g=>g.id===b.dataset.gid);S.noauto=false;const d=S.libRows[+b.dataset.fg].disc;if(b.classList.contains("ghost"))return choose(d);quickSend(S.game,d)})}
+async function quickSend(g,d){
+  const mm=++MOD;$("mbox").className="card box";$("mbox").innerHTML='<p class="mut">Checking your PS5 and your files&hellip;</p>';$("modal").classList.remove("hide");
+  const p=await api("/api/prepare",{...creds(),game:g.id,disc:d});if(mm!==MOD)return;
+  const miss=p.ok?p.extras.filter(e=>e.required&&!e.on_console&&!e.found.length):[];
+  if(!p.ok||miss.length){$("modal").classList.add("hide");return choose(d)}
+  const pre=await api("/api/precheck",{...creds(),game:g.id,disc:d});if(mm!==MOD)return;
+  if(pre.unreachable||(pre.warnings||[]).some(w=>w.level==="block")){$("modal").classList.add("hide");return choose(d)}
+  const paths=[];p.extras.forEach(e=>{if(!e.on_console&&e.found.length)(e.multi||e.found.every(f=>f.split("/").pop().length>20)?e.found:[e.found[0]]).forEach(f=>paths.push(f))});
+  const lines=[`<li class="ok"><b>${esc(d.label)}</b> · ${gb(d.size)}</li>`].concat(p.extras.filter(e=>e.on_console||e.found.length).map(e=>`<li class="ok"><b>${esc(e.label)}</b>${e.on_console?" · already on your PS5":""}</li>`)).join("");
+  const warn=(pre.warnings||[]).filter(w=>w.level!=="installed"&&w.level!=="staged").map(w=>`<div class="note">${esc(w.text)}</div>`).join("");
+  $("mbox").innerHTML=`<h2>Send ${esc(g.name)} to your PS5?</h2><ul class="req">${lines}</ul>${warn}<p class="mut">It goes in the queue and sends in the background. You can keep using the helper.</p><div class="actions"><button class="ghost" id="qsNo">Cancel</button><button class="ghost" id="qsMore">Choose other files</button><button id="qsGo">Send it</button></div>`;
+  $("qsNo").onclick=()=>{MOD++;$("modal").classList.add("hide")};$("qsMore").onclick=()=>{$("modal").classList.add("hide");choose(d)};
+  $("qsGo").onclick=async()=>{$("qsGo").disabled=true;
+    if(S.apps&&g.title&&!S.apps[g.title]){const a=await api("/api/appinstall",{...creds(),game:g.id});if(!a.ok&&!/already being installed/.test(a.error||"")){$("modal").classList.add("hide");return toast(a.error||"Could not install the app")}}
+    const body={...creds(),game:g.id,disc:d,extras:paths},r=await api("/api/start",body);$("modal").classList.add("hide");
+    if(r.ok){S.sub[r.id]=body;toast("Queued. See Transfers.");refreshJobs()}else toast(r.error||"Could not queue it")}}
 $("fAll").onclick=async()=>{
   const one=(S.libRows||[]).filter(x=>x.games.length===1&&!x.games[0].done);let ok=0;const skipped=[];$("fAll").disabled=true;
   for(const x of one){const g=S.games.find(y=>y.id===x.games[0].id);
@@ -698,24 +728,38 @@ $("fAll").onclick=async()=>{
  let last=0;(function loop(now){if(!document.hidden&&now-last>33&&!window._scrolling){last=now;frame(now)}if(!reduce)requestAnimationFrame(loop)})(performance.now());if(reduce)frame(performance.now());
 })();
 
-// ---- the page takes on the colours of the cover you point at
-(()=>{const bg=document.getElementById("bgart");let cur="",tm=0;
- document.addEventListener("mouseover",e=>{const c=e.target.closest&&e.target.closest(".game,.bc");if(!c)return;const im=c.querySelector("img.ok,img[src]");const u=im&&im.getAttribute("src");if(!u||u===cur)return;
-  clearTimeout(tm);cur=u;const t=new Image();t.onload=()=>{if(cur===u){bg.style.backgroundImage="url('"+u+"')";bg.classList.add("on")}};t.src=u});
- document.addEventListener("mouseout",e=>{const c=e.target.closest&&e.target.closest(".game,.bc");if(c&&!(e.relatedTarget&&c.contains(e.relatedTarget))){clearTimeout(tm);tm=setTimeout(()=>{cur="";bg.classList.remove("on")},120)}})})();
-
-// ---- arrow keys move between covers, Enter opens
+// ---- tiny interface sounds, off until you switch them on
+const SND=(()=>{let ctx=null,on=false;try{on=localStorage.getItem("snd")==="1"}catch(e){}
+ const tone=(f,d,v)=>{if(!on)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(v||.04,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}};
+ const sync=()=>{const b=$("sndBtn");b.style.opacity=on?1:.45;b.title=on?"Sounds on (click to turn off)":"Sounds off (click to turn on)"};
+ $("sndBtn").onclick=()=>{on=!on;try{localStorage.setItem("snd",on?"1":"0")}catch(e){}sync();tone(660,.12)};sync();
+ return{tab:()=>tone(520,.07),move:()=>tone(880,.04,.02),ok:()=>{tone(523,.12);setTimeout(()=>tone(784,.18),90)}}})();
+document.addEventListener("click",e=>{if(e.target.closest(".tab"))SND.tab()});
+// ---- arrow keys (and a controller) move between covers, Enter / A opens
 (()=>{const sel=".game:not(.sk),.bc";
  const tab=()=>document.querySelectorAll(sel).forEach(el=>{if(!el.hasAttribute("tabindex"))el.setAttribute("tabindex","0")});
  new MutationObserver(tab).observe(document.body,{childList:true,subtree:true});tab();
- document.addEventListener("keydown",e=>{const a=document.activeElement;if(!a||!a.matches||!a.matches(sel)){return}
-  if(e.key==="Enter"||e.key===" "){e.preventDefault();a.click();return}
-  const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!k)return;
-  const all=[...document.querySelectorAll(sel)].filter(x=>x.offsetParent),r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
+ function go(a,k){const all=[...document.querySelectorAll(sel)].filter(x=>x.offsetParent),r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
   all.forEach(x=>{if(x===a)return;const q=x.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
    if(k[0]&&(Math.sign(dx)!==k[0]||Math.abs(dy)>r.height*.6))return;if(k[1]&&(Math.sign(dy)!==k[1]||Math.abs(dx)>r.width*.6))return;
    const d=Math.hypot(dx,dy);if(d<bd){bd=d;best=x}});
-  if(best){e.preventDefault();best.focus({preventScroll:true});best.scrollIntoView({block:"center",behavior:"smooth"})}})})();
+  if(best){best.focus({preventScroll:true});best.scrollIntoView({block:"center",behavior:"smooth"});SND.move();return true}return false}
+ document.addEventListener("keydown",e=>{const a=document.activeElement;if(!a||!a.matches||!a.matches(sel))return;
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();a.click();return}
+  const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(k&&go(a,k))e.preventDefault()});
+ window.padMove=k=>{const a=document.activeElement;if(!a||!a.matches||!a.matches(sel)){const f=[...document.querySelectorAll(sel)].find(x=>x.offsetParent);if(f)f.focus({preventScroll:true});return}go(a,k)};
+})();
+(()=>{let prev={},rep=0;const tabs=["tabMy","tabFiles","tabBrowse","tabCompat"],map={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]};
+ function poll(){const gp=navigator.getGamepads?[...navigator.getGamepads()].find(x=>x):null;
+  if(gp){const b=gp.buttons.map(x=>x.pressed),ax=gp.axes,now=performance.now();
+   const dirs={l:b[14]||ax[0]<-.6,r:b[15]||ax[0]>.6,u:b[12]||ax[1]<-.6,d:b[13]||ax[1]>.6};
+   for(const k in dirs){if(dirs[k]){if(!prev[k]){window.padMove(map[k]);prev[k]=now;rep=now}else if(now-prev[k]>380&&now-rep>200){window.padMove(map[k]);rep=now}}else prev[k]=0}
+   const edge=(i,fn)=>{if(b[i]&&!prev["b"+i])fn();prev["b"+i]=b[i]};
+   edge(0,()=>{const a=document.activeElement;if(a&&a.matches&&a.matches(".game,.bc"))a.click()});
+   edge(1,()=>{const m=$("modal");if(!m.classList.contains("hide")){MOD++;m.classList.add("hide")}else if(S.step>=3)show(2)});
+   const cur=tabs.findIndex(t=>$(t).classList.contains("on"));edge(4,()=>$(tabs[(cur+3)%4]).click());edge(5,()=>$(tabs[(cur+1)%4]).click())}
+  requestAnimationFrame(poll)}
+ addEventListener("gamepadconnected",()=>toast("Controller connected"));requestAnimationFrame(poll)})();
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(+b.dataset.go));
 $("chgDisc").onclick=()=>{S.noauto=true;pickDisc()};
 
@@ -856,5 +900,5 @@ async function retry(id){const r=await api("/api/start",S.sub[id]);if(r.ok){S.su
 $("clearBtn").onclick=async()=>{await api("/api/clear",{});refreshJobs()};
 setInterval(refreshJobs,1200);
 
-(async()=>{const c=await api("/api/config");if(c.ip){$("ip").value=c.ip;$("port").value=c.port;$("user").value=c.user||""}show(1);refreshJobs();if(c.ip)await connect(true);const h=decodeURIComponent(location.hash.slice(1));if(h==="transfers"){$("side").classList.add("open")}else if(h==="compat"){await openCompat()}else if(h==="files"){await openFiles()}else if(h.startsWith("browse")){await openBrowse(h.slice(7)||undefined)}else if(h.startsWith("game:")){S.game=S.games.find(g=>g.id===h.slice(5));if(S.game&&S.connected){S.noauto=true;pickDisc()}}else if(h.startsWith("item:")){await openBrowse();showItem(h.slice(5).replace(/[^A-Za-z0-9_-]/g,""))}})();
+(async()=>{const c=await api("/api/config");if(c.ip){try{localStorage.setItem("welcomed","1")}catch(e){}$("welcome").classList.add("hide");$("ip").value=c.ip;$("port").value=c.port;$("user").value=c.user||""}show(1);refreshJobs();if(c.ip)await connect(true);const h=decodeURIComponent(location.hash.slice(1));if(h==="transfers"){$("side").classList.add("open")}else if(h==="compat"){await openCompat()}else if(h==="files"){await openFiles()}else if(h.startsWith("browse")){await openBrowse(h.slice(7)||undefined)}else if(h.startsWith("game:")){S.game=S.games.find(g=>g.id===h.slice(5));if(S.game&&S.connected){S.noauto=true;pickDisc()}}else if(h.startsWith("item:")){await openBrowse();showItem(h.slice(5).replace(/[^A-Za-z0-9_-]/g,""))}})();
 </script></body></html>
