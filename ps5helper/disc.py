@@ -239,7 +239,7 @@ def _identify_folder(path, base):
             n += 1
         if n > 300000:
             break
-    name = os.path.basename(path.rstrip("/"))
+    name = os.path.basename(path.rstrip("/\\"))
     if "ps3_game" in top and "ps3_disc.sfb" in top:  # a PS3 disc dumped as a folder: PS3_GAME/PARAM.SFO holds the title id
         tid = _sfo_file_value(os.path.join(path, [e for e in os.listdir(path) if e.lower() == "ps3_game"][0]), "TITLE_ID")
         if tid:
@@ -323,7 +323,7 @@ def _identify_cdimage(path, base):
         return dict(base, kind="cdimage", system="chd", title=re.sub(r"[^A-Za-z0-9 ]+", " ", stem).upper(), region="", id="chd:" + stem.lower(),
                     files=[path], label="CHD image: %s (named by its file name only, the contents are not checked)" % stem)
     try:
-        with open(path, "r", errors="replace") as f:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
             text = f.read(65536)
     except OSError:
         return None
@@ -391,7 +391,7 @@ KNOWN_SWITCH = {}
 def _identify(path):
     """-> dict(kind, id, label, size) or dict(kind="unknown"). kind: xbox360, xbox (original), gamecube, ps2."""
     if os.path.isdir(path):
-        return _identify_folder(path, {"path": path, "size": 0, "name": os.path.basename(path.rstrip("/"))})
+        return _identify_folder(path, {"path": path, "size": 0, "name": os.path.basename(path.rstrip("/\\"))})
     size = os.path.getsize(path)
     base = {"path": path, "size": size, "name": os.path.basename(path)}
     if path.lower().endswith(FILE_EXT) or os.path.basename(path).lower() in FILE_NAMES:
@@ -644,9 +644,9 @@ def scan_for_isos(folders, limit=60):
     for root in folders:
         if not os.path.isdir(root):
             continue
-        base_depth = root.rstrip("/").count("/")
+        base_depth = root.rstrip("/\\").count(os.sep)
         for dirpath, dirs, files in os.walk(root):
-            if dirpath.count("/") - base_depth >= 3:
+            if dirpath.count(os.sep) - base_depth >= 3:
                 dirs[:] = []
             dirs[:] = [d for d in dirs if not d.startswith(".")]
             if MARKERS and dirpath not in seen and MARKERS & {f.lower() for f in files}:  # an installed game folder
@@ -706,9 +706,9 @@ def find_extras(folders, pattern):
     for root in folders:
         if not os.path.isdir(root):
             continue
-        base_depth = root.rstrip("/").count("/")
+        base_depth = root.rstrip("/\\").count(os.sep)
         for dirpath, dirs, files in os.walk(root):
-            if dirpath.count("/") - base_depth >= 3:
+            if dirpath.count(os.sep) - base_depth >= 3:
                 dirs[:] = []
             for fn in files:
                 if fn.upper().startswith(pattern.upper()):

@@ -10,7 +10,7 @@ I run a bunch of PS5 recomps, and installing each one is a small project of its 
 
 ## How it works
 
-1. Start it: `python3 run.py` (Python 3.10+, nothing to install). It opens in your browser at `http://127.0.0.1:8765`, only reachable from your own machine.
+1. Start it: `python3 run.py` (Python 3.10+, nothing to install). On Windows double-click `start.bat`, on a Mac `start.command`, on Linux `./start.sh`. It opens in your browser at `http://127.0.0.1:8765`, only reachable from your own machine.
 2. It finds your PS5 on the network (the console needs to already run homebrew with an FTP server; this does not jailbreak anything).
 3. Pick a game. It looks in your Downloads, Documents, Desktop and Steam library for matching files, reads them to identify them (by what is inside, not what they are called), and tells you what is missing.
 4. Press send. It uploads safely (partial files are never mistaken for finished ones, and it resumes if interrupted), then re-reads the console to confirm.

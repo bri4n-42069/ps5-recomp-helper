@@ -7,7 +7,7 @@ from .ps5 import Console, FTPError, HOMEBREW_ROOTS, HOME, discover
 
 def _config():
     try:
-        with open(os.path.join(HOME, "config.json")) as f:
+        with open(os.path.join(HOME, "config.json"), encoding="utf-8") as f:
             return json.load(f)
     except (OSError, ValueError):
         return {}

@@ -11,7 +11,7 @@ LOADER_PORT = 9021
 
 def load_config():
     try:
-        with open(CFG) as f:
+        with open(CFG, encoding="utf-8") as f:
             return json.load(f)
     except (OSError, ValueError):
         return {}
@@ -20,7 +20,7 @@ def load_config():
 def save_config(cfg):
     os.makedirs(HOME, exist_ok=True)
     tmp = CFG + ".tmp"
-    with open(tmp, "w") as f:
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=1)
     os.replace(tmp, CFG)
     os.chmod(CFG, 0o600)  # may hold the FTP password

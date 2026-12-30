@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 import os, sys
+for _s in (sys.stdout, sys.stderr):  # a Windows console can be cp1252: never crash on a game name
+    try:
+        _s.reconfigure(errors="replace")
+    except Exception:
+        pass
+if sys.version_info < (3, 10):
+    raise SystemExit("PS5 Recomp Helper needs Python 3.10 or newer: https://www.python.org/downloads/")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 if "--offline" in sys.argv:
     os.environ["PS5H_OFFLINE"] = "1"

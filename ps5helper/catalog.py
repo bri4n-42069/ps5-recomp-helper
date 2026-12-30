@@ -89,7 +89,7 @@ def load(force=False):
         # PS5H_OFFLINE=1 (or --offline) uses any copy on disk, however old.
         if not force and age is not None and (age < TTL or OFFLINE):
             try:
-                with open(FILE) as f:
+                with open(FILE, encoding="utf-8") as f:
                     d = json.load(f)
                 error = ""
                 _by_id = _build(d)
@@ -108,7 +108,7 @@ def load(force=False):
             _retry_at = time.time() + 300
             error = "recompstore.com is not answering (%s). Showing the copy saved on this computer." % type(e).__name__
             try:
-                with open(FILE) as f:
+                with open(FILE, encoding="utf-8") as f:
                     d = json.load(f)
             except (OSError, ValueError):
                 d = None

@@ -11,7 +11,7 @@ _lock = threading.Lock()
 
 def load():
     try:
-        with open(FILE) as f:
+        with open(FILE, encoding="utf-8") as f:
             d = json.load(f)
         return d if isinstance(d, dict) else {}
     except (OSError, ValueError):
@@ -20,7 +20,7 @@ def load():
 
 def _cfg(key):
     try:
-        with open(os.path.join(HOME, "config.json")) as f:
+        with open(os.path.join(HOME, "config.json"), encoding="utf-8") as f:
             return str(json.load(f).get(key, ""))[:30]
     except (OSError, ValueError):
         return ""
@@ -51,7 +51,7 @@ def detect_firmware(con):
 def firmware():
     """The console firmware the user entered in the Compatibility page (the helper cannot read it from the console)."""
     try:
-        with open(os.path.join(HOME, "config.json")) as f:
+        with open(os.path.join(HOME, "config.json"), encoding="utf-8") as f:
             return str(json.load(f).get("firmware", ""))[:20]
     except (OSError, ValueError):
         return ""
@@ -70,7 +70,7 @@ def record(gid, how, detail="", file=None):
         d[gid] = e
         os.makedirs(HOME, exist_ok=True)
         tmp = FILE + ".part"
-        with open(tmp, "w") as f:
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(d, f, indent=1, sort_keys=True)
         os.replace(tmp, FILE)
     return e
@@ -87,7 +87,7 @@ def set_result(gid, result, notes=""):
             return None
         e["result"], e["notes"] = result, notes[:300]
         tmp = FILE + ".part"
-        with open(tmp, "w") as f:
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(d, f, indent=1, sort_keys=True)
         os.replace(tmp, FILE)
         return e
@@ -122,7 +122,7 @@ def community(dirpath):
         if not n.endswith(".json"):
             continue
         try:
-            with open(os.path.join(dirpath, n)) as f:
+            with open(os.path.join(dirpath, n), encoding="utf-8") as f:
                 r = json.load(f)
             gid = str(r["recipe"])
         except (OSError, ValueError, KeyError, TypeError):

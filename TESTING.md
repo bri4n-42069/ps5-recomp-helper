@@ -190,3 +190,7 @@ Every installable *game* in the catalog now has a recipe (checked against the sa
 - GTA Liberty City Stories (Android): APK + main.*.obb + patch.*.obb into game/ (file-name patterns, new `FILE_GLOBS`).
 - Soulcalibur II HD: game package renamed to game.pkg and the 01.01 update package into /data/sc2hd (update name is from the README, exact).
 - Raptor (FILE000x.GLB into /data/RaptorPS5/content, shareware has the same names so it cannot be told from the full game) and Yamagi Quake II (retail baseq2 folder into assets/baseq2, replaces the demo pak0.pak; pak0.pak is not used to auto-find folders so Quake 1 files are not mistaken for it).
+
+## Windows and Mac (changes made, never run on either)
+- Folder-depth limits in the scan used "/" and would have walked whole drives on Windows; now use the OS separator. Text files are read and written as UTF-8. Added start.bat / start.command / start.sh, Windows and Mac Steam/GOG folders in the search list, and a Python 3.10 check with a plain message.
+- Still untested on real Windows or macOS. Anyone trying it there: please open an issue with what broke.

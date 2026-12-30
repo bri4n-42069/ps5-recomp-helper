@@ -13,7 +13,8 @@ from .ps5 import Console, FTPError, discover, load_config, probe, save_config
 
 UI = os.path.join(os.path.dirname(__file__), "ui", "index.html")
 HOME = os.path.expanduser("~")
-SEARCH = [os.path.join(HOME, d) for d in ("Downloads", "Documents", "Desktop", "Games", "ISOs", "GOG Games", ".local/share/Steam/steamapps/common", ".steam/steam/steamapps/common", ".var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common")] + ["/run/media/" + os.path.basename(HOME), "/mnt"]
+SEARCH = [os.path.join(HOME, d) for d in ("Downloads", "Documents", "Desktop", "Games", "ISOs", "GOG Games", ".local/share/Steam/steamapps/common", ".steam/steam/steamapps/common", ".var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common")] + ["/run/media/" + os.path.basename(HOME), "/mnt", os.path.join(HOME, "Library", "Application Support", "Steam", "steamapps", "common"),
+    r"C:\Program Files (x86)\Steam\steamapps\common", r"C:\Program Files\Steam\steamapps\common", r"C:\GOG Games", r"C:\Games"]
 
 
 
