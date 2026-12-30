@@ -341,6 +341,12 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
 .ghero{display:flex;gap:22px;align-items:flex-end;margin:6px 0 4px}.ghero>div{min-width:0}
 .ghero img{width:132px;height:176px;object-fit:cover;border-radius:14px;box-shadow:0 14px 34px rgba(0,5,25,.6),0 0 0 1px rgba(255,255,255,.18)}
 .ghero h2{margin:0 0 6px}
+
+.gmeta{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
+.gp{font-size:12px;font-weight:600;letter-spacing:.4px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--mut)}
+.gp.ok{background:rgba(52,211,153,.16);color:#6ee7b7;box-shadow:inset 0 0 0 1px rgba(52,211,153,.35)}
+.gp.part{background:rgba(251,191,36,.14);color:#fcd34d;box-shadow:inset 0 0 0 1px rgba(251,191,36,.3)}
+.gp.plain{letter-spacing:1px;text-transform:uppercase;font-size:11px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.xmb{gap:6px}.xmb .tab em{font-size:11px}.xmb .tab .ic{width:36px;height:36px}.top{padding:12px 14px 4px}}
 </style></head><body class="settled"><div id="bgart" aria-hidden="true"></div><canvas id="wave" aria-hidden="true"></canvas>
@@ -380,13 +386,13 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
   <p class="mut">Pick a game and I will find your disc. Games that are not on your PS5 yet are at the bottom, and I can install the app for you.</p>
   <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="q" placeholder="Search games" autocomplete="off"></div><div id="games"></div></section>
 
- <section id="s3" class="card hide"><button class="crumb" data-go="2">&larr; All games</button><div class="ghero"><img id="s3art" alt="" class="hide"><div><h2 id="s3t">Pick your files</h2><p class="mut" id="s3hint"></p></div></div><div id="s3status" class="chips"></div>
+ <section id="s3" class="card hide"><button class="crumb" data-go="2">&larr; All games</button><div class="ghero"><img id="s3art" alt="" class="hide"><div><h2 id="s3t">Pick your files</h2><div class="gmeta" id="s3meta"></div><p class="mut" id="s3hint"></p></div></div><div id="s3status" class="chips"></div>
   <div id="scanning" class="mut"><br>Looking for your game files in Downloads, Documents, Desktop and your Steam library&hellip;</div><div id="discs"></div>
   <label>Or paste the full path to a file or folder</label>
   <div class="row"><input type="text" id="manual" placeholder="/home/you/Downloads/Game.iso"><button class="ghost" id="manualBtn" style="flex:0">Check</button></div>
   <div id="s3msg"></div><div class="actions"><button class="ghost" data-go="2">&larr; Back to games</button></div></section>
 
- <section id="s4" class="card hide"><button class="crumb" data-go="2">&larr; All games</button><div class="ghero"><img id="s4art" alt="" class="hide"><div><h2>Almost there</h2><p class="mut" id="s4name"></p></div></div><div id="warn"></div><div id="extras"></div><div id="s4msg"></div>
+ <section id="s4" class="card hide"><button class="crumb" data-go="2">&larr; All games</button><div class="ghero"><img id="s4art" alt="" class="hide"><div><h2>Almost there</h2><div class="gmeta" id="s4name"></div></div></div><div id="warn"></div><div id="extras"></div><div id="s4msg"></div>
   <div class="actions"><button class="ghost" data-go="2">&larr; Back to games</button><button class="ghost" id="chgDisc">Change file</button><button id="goBtn">Add to queue</button></div></section>
 <section id="files" class="card hide">
   <div class="fhead"><div><h2>My files</h2><p class="mut" id="fsub">Looking through Downloads, Documents, Desktop and your Steam library&hellip;</p></div><div class="sp"></div><button id="fAll" class="hide">Set up everything I can</button><button class="ghost" id="fRescan">Look again</button></div>
@@ -425,7 +431,7 @@ let NAV=0; // bumped whenever the person leaves a game flow, so slow replies fro
 const KIND={snes:"SNES",n64:"N64",xbox360:"XBOX 360",xbox:"XBOX",gamecube:"GAMECUBE",wii:"WII",ps2:"PS2",ps3:"PS3",ps1:"PS1",psp:"PSP",gba:"GBA","3ds":"3DS",xbox360pkg:"XBOX 360",folder:"FOLDER",file:"FILE",apk:"ANDROID",ipa:"IOS",jar:"JAVA",unknown:"?"};
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)}
 const NAMES=["Console","Game","Files","Finish"];
-function show(n){if(n<3)NAV++;if(n<3){const b=$("bgart");b&&b.classList.remove("on")}if(n>=3&&S.game&&S.game.title){const u="/art/"+S.game.title+".jpg",b=$("bgart");$("s4name").textContent=S.game.name;["s3art","s4art"].forEach(id=>{const im=$(id);im.classList.add("hide");im.onload=()=>im.classList.remove("hide");im.onerror=()=>im.classList.add("hide");im.src=u});
+function show(n){if(n<3)NAV++;if(n<3){const b=$("bgart");b&&b.classList.remove("on")}if(n>=3&&S.game&&S.game.title){const u="/art/"+S.game.title+".jpg",b=$("bgart");drawMeta();["s3art","s4art"].forEach(id=>{const im=$(id);im.classList.add("hide");im.onload=()=>im.classList.remove("hide");im.onerror=()=>im.classList.add("hide");im.src=u});
   const t=new Image();t.onload=()=>{b.style.backgroundImage="url('"+u+"')";b.classList.add("on")};t.src=u}$("files").classList.add("hide");$("browse").classList.add("hide");$("compat").classList.add("hide");$("stepper").classList.toggle("hide",n<3);setTab("my");[1,2,3,4].forEach(i=>$("s"+i).classList.toggle("hide",i!==n));
  S.step=n;$("stepper").innerHTML=NAMES.map((x,i)=>`<div class="st ${i+1===n?"on":i+1<n?"done go":""}" ${i+1<n?`data-step="${i+1}"`:""}><b>${i+1<n?"✓":i+1}</b>${x}</div>`+(i<3?'<div class="ln"></div>':"")).join("")}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-step]");if(t){const n=+t.dataset.step;if(n===3&&S.game){S.noauto=true;pickDisc()}else show(n)}});
@@ -534,6 +540,7 @@ async function pickDisc(){
 const NS={sending:["wait","Sending now"],installed:["ok","Installed"],ready:["wait","Waiting to install"],missing:["no","Not installed yet"]};
 const NN=i=>{const k=((S.game&&S.game.disc_ids||[])[i]||{}).kind,w=NOUN[k]||"file";return w[0].toUpperCase()+w.slice(1)};
 function drawNeeds(n){
+  drawMeta();
   let cs=n.cards;if(cs.length>1&&cs.every(c=>c.state==="installed")&&((S.status[S.game.id]||{}).items||[]).length===1)cs=[{...cs[0],label:S.game.name}]; // regional variants of one installed game: show it once
   const multi=cs.length>1;
   $("s3hint").textContent=multi?`This app holds ${cs.length} games. Set up the ones you have the files for.`:"Here is what this game needs and what I found on this computer.";
@@ -548,6 +555,9 @@ function drawNeeds(n){
   document.querySelectorAll("[data-rescan]").forEach(b=>b.onclick=()=>pickDisc());
   document.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>choose(cs[+b.dataset.card].discs[0]))}
 const STXT={installed:"installed",ready:"waiting to install",missing:"not installed yet",sending:"sending now"},SICO={installed:"✓",ready:"⏳",missing:"○",sending:"↑"};
+function drawMeta(){const g=S.game;if(!g)return;const st=(S.status||{})[g.id],k=KIND[((g.disc_ids||[])[0]||{}).kind]||"";
+  let pill="";if(st&&st.total){const n=st.installed,t=st.total;pill=n===t?`<span class="gp ok">Installed</span>`:n?`<span class="gp part">${n} of ${t} set up</span>`:S.installed[g.id]?`<span class="gp none">Not set up yet</span>`:`<span class="gp none">App not on your PS5</span>`}
+  const h=`${pill}${k?`<span class="gp plain">${esc(k)}</span>`:""}`;["s3meta","s4name"].forEach(id=>$(id).innerHTML=h)}
 function drawStrip(){const st=S.status[S.game.id];$("s3status").innerHTML=st&&st.items.length>1?st.items.filter(i=>i.label!=="DLC packs").map(i=>`<span class="chipx ${i.state}"><i>${SICO[i.state]}</i>${esc(i.label)} · ${STXT[i.state]}</span>`).join(""):""}
 async function listDiscs(res){
   const my=NAV,G=S.game;const rows=[];for(const d of res){const p=await api("/api/prepare",{...creds(),game:G.id,disc:d});if(my!==NAV)return;rows.push({d,ok:p.ok,idx:p.idx,fmt:p.format})}
