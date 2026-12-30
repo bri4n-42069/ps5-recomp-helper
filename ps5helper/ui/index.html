@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PS5 Recomp Helper</title>
+<style>
+:root{--bg:#07090f;--panel:rgba(22,27,40,.72);--panel2:rgba(14,18,28,.8);--line:rgba(120,140,190,.18);--txt:#eaf0fb;--mut:#8b98b3;--acc:#5aa9ff;--acc2:#8b7bff;--ok:#38d9a0;--bad:#ff6b81;--warn:#ffc15a}
+*{box-sizing:border-box}html{color-scheme:dark}
+body{margin:0;min-height:100vh;color:var(--txt);font:15.5px/1.5 "Inter",system-ui,"Segoe UI",Roboto,sans-serif;
+ background:radial-gradient(900px 500px at 8% -10%,rgba(90,110,255,.22),transparent 60%),radial-gradient(800px 500px at 100% 0,rgba(60,200,220,.14),transparent 55%),radial-gradient(700px 500px at 50% 120%,rgba(160,80,255,.14),transparent 60%),var(--bg);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 50% 0,#000,transparent 75%);pointer-events:none}
+.top{position:relative;display:flex;align-items:center;gap:14px;padding:18px 28px;border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.logo{width:40px;height:40px;filter:drop-shadow(0 0 14px rgba(110,130,255,.6))}
+.brand b{font-size:19px;letter-spacing:.2px;display:block;line-height:1.1}.brand span{color:var(--mut);font-size:12.5px}
+.sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--mut);font-size:13.5px;cursor:pointer}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 10px var(--bad)}.chip.on{color:var(--txt)}.chip.on i{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:22px;max-width:2600px;margin:0 auto;padding:24px clamp(16px,2.5vw,56px) 70px}
+.side{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+h2{margin:0 0 4px;font-size:21px}p{margin:6px 0}.mut{color:var(--mut)}
+.stepper{display:flex;align-items:center;gap:0;margin:0 0 20px}
+.st{display:flex;align-items:center;gap:9px;color:var(--mut);font-size:14px;white-space:nowrap}
+.st b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel2);font-size:13px}
+.st.on{color:var(--txt)}.st.on b{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;box-shadow:0 0 18px rgba(110,130,255,.55)}
+.st.done b{background:rgba(56,217,160,.15);border-color:rgba(56,217,160,.5);color:var(--ok)}
+.ln{flex:1;height:1px;background:var(--line);margin:0 12px;min-width:14px}
+button{font:inherit;font-weight:650;border:0;border-radius:12px;padding:11px 20px;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 6px 22px rgba(100,120,255,.35);transition:transform .12s,box-shadow .12s,opacity .12s}
+button:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(100,120,255,.5)}button:disabled{opacity:.4;cursor:default;transform:none}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);box-shadow:none}button.ghost:hover{border-color:var(--acc)}
+button.sm{padding:6px 12px;font-size:13px;border-radius:9px}
+input[type=text],input[type=password]{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:rgba(5,8,14,.7);color:var(--txt);font:inherit}
+input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(90,169,255,.18)}
+label{display:block;font-size:12.5px;color:var(--mut);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.6px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+.actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:16px}
+.game{position:relative;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;cursor:pointer;border:1px solid var(--line);background:var(--panel2);transition:transform .15s,border-color .15s,box-shadow .15s}
+.game:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.35);box-shadow:0 16px 36px rgba(0,0,0,.5)}
+.art{height:150px;overflow:hidden;display:grid;place-items:center;font-size:44px;font-weight:900;letter-spacing:-2px;color:rgba(255,255,255,.92);text-shadow:0 4px 22px rgba(0,0,0,.45);position:relative}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;opacity:0;transition:opacity .4s}.art img.ok{opacity:1}.art img.ok~*{}
+.art:before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(transparent 45%,rgba(7,9,15,.85));pointer-events:none}
+.art span{position:relative;z-index:1}.art:after{z-index:2;content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 20%,rgba(255,255,255,.28),transparent 55%)}
+.gi{padding:12px 14px 14px;flex:1}.gi b{display:block;font-size:15.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gi small{color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;line-height:1.35;height:2.7em}
+.badge2{position:absolute;top:10px;left:10px;z-index:3;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;backdrop-filter:blur(8px);letter-spacing:.2px}
+.badge2.ok{background:rgba(8,30,22,.72);color:var(--ok);border:1px solid rgba(56,217,160,.45)}.badge2.no{background:rgba(35,26,8,.78);color:var(--warn);border:1px solid rgba(255,193,90,.45)}
+.st.go{cursor:pointer}.st.go:hover{color:var(--txt)}
+.sec{display:flex;align-items:center;gap:10px;margin:22px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut)}.sec:after{content:"";flex:1;height:1px;background:var(--line)}
+.search{position:relative;margin-top:14px}.search input{padding-left:40px;font-size:16px}.search svg{position:absolute;left:13px;top:12px;width:18px;height:18px;opacity:.6}
+.game.miss{border-style:dashed;border-color:rgba(255,255,255,.22);cursor:default}.game.miss:hover{transform:none;box-shadow:none}
+.game.miss .art{filter:saturate(.8) brightness(.9)}.game.miss .gi{display:flex;flex-direction:column}
+.inst{margin-top:auto;display:flex;flex-direction:column;gap:6px}.inst button{width:100%;padding:9px 12px;font-size:14px}.inst small{height:auto!important;margin:0;display:block!important;-webkit-line-clamp:unset!important;color:var(--mut);font-size:11.5px;line-height:1.3}
+.crumb{background:none;border:0;box-shadow:none;color:var(--acc);padding:0 0 8px;font-weight:600;font-size:14px}.crumb:hover{box-shadow:none;transform:none;text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}.chipx{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);font-size:13.5px}.chipx i{font-style:normal;font-weight:800}.chipx.installed{border-color:rgba(56,217,160,.5);color:var(--ok)}.chipx.ready{border-color:rgba(255,193,90,.5);color:var(--warn)}.chipx.missing{color:var(--mut)}
+.stat{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);min-height:34px}
+.seg{display:inline-flex;gap:4px;flex:0 0 auto}.seg i{width:22px;height:8px;border-radius:4px;background:rgba(255,255,255,.14)}
+.seg i.installed{background:var(--ok)}.seg i.ready{background:#6db3ff}.seg i.missing{background:rgba(255,255,255,.14)}.seg i.sending{background:var(--warn);animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.4}}
+.stxt{font-size:13.5px;font-weight:650;line-height:1.2;color:var(--mut)}
+.stat.full .stxt{color:var(--ok)}.stat.part .stxt{color:var(--warn)}.stat.wait .stxt{color:#8fc2ff}.stat.none .stxt{color:var(--mut)}.stat.app .stxt{color:var(--warn)}
+.game.oth{cursor:default}.game.oth:hover{transform:none;box-shadow:none;border-color:var(--line)}.oth .gi small{height:auto;-webkit-line-clamp:3;min-height:2.7em}.soon{display:inline-block;white-space:nowrap;margin-top:8px;font-size:12px;color:var(--mut);border:1px dashed var(--line);border-radius:99px;padding:3px 10px}
+.job.slim{padding:10px 14px}.job.slim .jh small{display:none}.job.slim details{margin-top:4px}.job.slim .actions{display:none}
+@keyframes shim{0%{background-position:-300px 0}100%{background-position:300px 0}}
+.skel{display:inline-block;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.05) 0,rgba(255,255,255,.13) 50%,rgba(255,255,255,.05) 100%);background-size:600px 100%;animation:shim 1.3s linear infinite}
+.game.sk{pointer-events:none}.game.sk .art{background:rgba(255,255,255,.05)}.game.sk .art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent);background-size:300px 100%;animation:shim 1.3s linear infinite}
+.game.sk .gi{display:flex;flex-direction:column;gap:9px}
+@media (prefers-reduced-motion:reduce){.skel,.game.sk .art::after{animation:none}}
+
+.tabs{display:flex;gap:6px;margin-left:26px}.tab{background:transparent;box-shadow:none;border:1px solid transparent;color:var(--mut);padding:8px 16px;border-radius:99px;font-size:14.5px}
+.tab:hover{color:var(--txt);transform:none;box-shadow:none;border-color:var(--line)}.tab.on{color:var(--txt);background:var(--panel2);border-color:var(--line)}
+.bhead{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bhead .search{flex:1;min-width:240px;margin:0}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2)}.seg2 button{background:transparent;box-shadow:none;border-radius:0;padding:9px 14px;color:var(--mut);font-size:13.5px}.seg2 button:hover{transform:none;box-shadow:none;color:var(--txt)}.seg2 button.on{background:rgba(90,169,255,.16);color:var(--txt)}
+select{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.plats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.pc{padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--mut);font-size:13px;cursor:pointer;user-select:none}
+.pc:hover{color:var(--txt);border-color:var(--acc)}.pc.on{background:rgba(90,169,255,.16);color:var(--txt);border-color:rgba(90,169,255,.5)}.pc em{font-style:normal;opacity:.6;margin-left:4px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px;margin-top:14px}
+.bc{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--panel2);cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.bc:hover{transform:translateY(-3px);border-color:rgba(90,169,255,.55);box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.bart{position:relative;height:150px;overflow:hidden;background:linear-gradient(135deg,hsl(var(--h) 50% 30%),hsl(calc(var(--h) + 50) 55% 18%));display:grid;place-items:center;font-size:40px;font-weight:900;color:rgba(255,255,255,.85)}
+.bart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bart .plat{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:700;letter-spacing:.4px;padding:3px 8px;border-radius:7px;background:rgba(5,8,14,.72);backdrop-filter:blur(6px);color:#dbe6ff}
+.bart .onps{position:absolute;right:8px;top:8px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(90,169,255,.9);color:#04101f}
+.bi{padding:11px 13px 13px;display:flex;flex-direction:column;gap:5px;flex:1}.bi b{font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bi small{color:var(--mut);font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
+.bf{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}.bf .tagg.plain{background:transparent;color:var(--mut,#8a93a6);border:1px solid rgba(255,255,255,.12)}
+.tagg{font-size:11.5px;color:var(--acc);font-weight:650}
+.promo{display:flex;align-items:center;gap:16px;justify-content:space-between;margin:22px 0 6px;padding:16px 18px;border-radius:16px;border:1px solid rgba(90,169,255,.3);background:linear-gradient(135deg,rgba(90,169,255,.1),rgba(139,123,255,.1))}
+.promo b{display:block}.promo span{color:var(--mut);font-size:13.5px}
+.wide{max-width:720px;width:92vw;max-height:88vh;overflow:auto}.dh{display:flex;gap:16px;align-items:flex-start}.dh .bart{width:150px;height:150px;flex:0 0 150px;border-radius:14px;font-size:48px}
+.dh h2{margin:0 0 4px}.meta2{color:var(--mut);font-size:13.5px}.dtext{white-space:pre-wrap;color:#cdd7ec;margin:14px 0}
+.need{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.03);margin:12px 0}.need b{display:block;font-size:12.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+.ncard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px;background:var(--panel2)}.ncard.done{padding:10px 16px;opacity:.78}
+.nh{display:flex;align-items:center;justify-content:space-between;gap:10px}.nh b{font-size:16px}
+.req{list-style:none;margin:10px 0 0;padding:0}.req li{padding:5px 0 5px 26px;position:relative;color:var(--mut);font-size:14px}.req li b{color:var(--txt);margin-right:4px}
+.req li:before{position:absolute;left:0;top:5px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800}
+.req li.ok:before{content:"✓";background:rgba(56,217,160,.18);color:var(--ok)}.req li.miss:before{content:"!";background:rgba(255,193,90,.2);color:var(--warn)}.req li.miss{color:#e7d3a6}.req li span{color:var(--mut);font-weight:400;font-size:13px}.req.big li{font-size:15px}.fnd{margin-top:8px;font-size:13px}.fnd code{color:var(--txt)}
+.sline{margin-top:8px;font-size:12.5px;font-weight:600;height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}.sline.ok{color:var(--ok)}.sline.wait{color:var(--warn)}
+.more{position:absolute;right:10px;top:10px;z-index:3;font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(8,12,20,.7);border:1px solid var(--line);color:var(--txt);cursor:pointer;backdrop-filter:blur(8px)}.more:hover{border-color:var(--acc)}
+.modal{position:fixed;inset:0;background:rgba(3,5,10,.7);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:20;padding:20px}.modal .box{width:min(560px,100%);max-height:86vh;overflow:auto}
+.it{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.it:last-child{border:0}.ic{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800}
+.ic.installed{background:rgba(56,217,160,.18);color:var(--ok)}.ic.ready{background:rgba(255,193,90,.18);color:var(--warn)}.ic.missing{background:rgba(255,255,255,.07);color:var(--mut)}
+.game.off .art{filter:saturate(.45) brightness(.8)}
+.tag{display:inline-block;font-size:11.5px;padding:3px 9px;border-radius:99px;font-weight:600}
+.tag.ok{background:rgba(56,217,160,.14);color:var(--ok)}.tag.no{background:rgba(255,193,90,.14);color:var(--warn)}.tag.req{background:rgba(255,107,129,.14);color:var(--bad)}
+.disc{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-top:10px;background:var(--panel2);cursor:pointer;transition:border-color .15s,transform .15s}
+.disc:hover{border-color:var(--acc);transform:translateX(3px)}.disc.dim{opacity:.55}
+.dk{flex:0 0 auto;font-size:11px;font-weight:800;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.07);color:var(--mut);letter-spacing:.5px}
+.disc small{color:var(--mut);word-break:break-all;display:block}
+.note,.err,.good{border-radius:12px;padding:11px 14px;margin:12px 0;border:1px solid}
+.note{background:rgba(255,193,90,.08);border-color:rgba(255,193,90,.3)}.err{background:rgba(255,107,129,.09);border-color:rgba(255,107,129,.35)}.good{background:rgba(56,217,160,.08);border-color:rgba(56,217,160,.3)}
+.hide{display:none!important}
+.side h2{display:flex;align-items:center;gap:10px}.badge{font-size:12px;background:rgba(255,255,255,.08);border-radius:99px;padding:2px 9px;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:28px 8px}
+.job{border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:12px;background:var(--panel2)}
+.jh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.jh b{font-size:15px}.jh small{color:var(--mut);display:block}
+.pill{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.pill.queued{background:rgba(255,255,255,.08);color:var(--mut)}.pill.running{background:rgba(90,169,255,.16);color:var(--acc)}.pill.done{background:rgba(56,217,160,.15);color:var(--ok)}.pill.failed{background:rgba(255,107,129,.15);color:var(--bad)}.pill.cancelled{background:rgba(255,255,255,.08);color:var(--mut)}
+.bar{height:9px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin:11px 0 6px}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
+.bar.run i{background-image:linear-gradient(90deg,var(--acc),var(--acc2),var(--acc));background-size:200% 100%;animation:sh 1.6s linear infinite}@keyframes sh{to{background-position:-200% 0}}
+.meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}
+.cur{font-size:13px;color:var(--mut);margin-top:6px}
+details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:8px}
+pre{background:rgba(3,5,10,.8);border:1px solid var(--line);border-radius:10px;padding:9px;max-height:160px;overflow:auto;font-size:11.5px;color:var(--mut);white-space:pre-wrap;margin:6px 0 0}
+ol.after{margin:8px 0 0;padding-left:20px}ol.after li{margin:5px 0}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,40px);opacity:0;background:rgba(20,26,40,.95);border:1px solid var(--acc);border-radius:12px;padding:11px 18px;transition:all .3s;z-index:9;box-shadow:0 10px 40px rgba(0,0,0,.5)}.toast.on{transform:translate(-50%,0);opacity:1}
+.tog{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px;margin-top:6px;cursor:pointer;user-select:none}
+.tog input{accent-color:var(--acc)}
+
+/* ---- design pass: full-width library, floating transfers dock, summary strip, status accents ---- */
+.layout{grid-template-columns:minmax(0,1fr)}
+.side{position:fixed;right:22px;bottom:22px;top:auto;width:min(410px,calc(100vw - 32px));max-height:min(72vh,680px);z-index:15;display:none;filter:drop-shadow(0 22px 50px rgba(0,0,0,.6))}
+.side.open{display:block}.side .card{max-height:min(72vh,680px);overflow:auto;background:#101622;backdrop-filter:none;border-color:rgba(120,140,190,.3)}
+.dockbtn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--mut);font-size:13.5px;box-shadow:none;font-weight:600}
+.dockbtn:hover{color:var(--txt);border-color:var(--acc);transform:none;box-shadow:none}.dockbtn .badge{background:rgba(255,255,255,.1)}
+.dockbtn.busy{color:var(--txt);border-color:rgba(90,169,255,.6)}.dockbtn.busy .badge{background:var(--acc);color:#04101f}
+.dockbtn.busy:before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid rgba(90,169,255,.35);border-top-color:var(--acc);animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.gi b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.bf .tagg.plain{border:0;padding:0;background:none;color:var(--mut);font-weight:500}
+.plats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;margin-right:-6px;scrollbar-width:thin;mask-image:linear-gradient(90deg,#000 94%,transparent)}.pc{flex:0 0 auto;white-space:nowrap}
+.tt{display:inline-block;margin-left:8px;font-size:10.5px;font-weight:700;color:#5fe3a1;border:1px solid #2a6b4f;border-radius:999px;padding:1px 7px;vertical-align:middle;letter-spacing:.02em}
+.cmp{display:grid;gap:10px}.cr{display:grid;grid-template-columns:1.2fr 1.6fr .8fr;gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--line,#232a3a);border-radius:14px;background:rgba(255,255,255,.02)}.cn small{display:block;color:#8d97ad;font-size:12px;margin-top:2px}.cs{display:flex;gap:8px;flex-wrap:wrap}.cs input{flex:1;min-width:120px}.cc{font-size:12px;color:#8d97ad;text-align:right}@media(max-width:900px){.cr{grid-template-columns:1fr}.cc{text-align:left}}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 6px}
+.tile{position:relative;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01));overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
+.tile:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.3)}.tile.on{border-color:var(--c,var(--acc));box-shadow:0 0 0 1px var(--c,var(--acc)) inset}
+.tile b{display:block;font-size:30px;line-height:1.05;letter-spacing:-1px;color:var(--c,var(--txt))}.tile span{color:var(--mut);font-size:13px}
+.tile:before{content:"";position:absolute;right:-26px;top:-26px;width:90px;height:90px;border-radius:50%;background:var(--c,var(--acc));opacity:.12;filter:blur(2px)}
+.game{--c:rgba(255,255,255,.18)}.game.s-full{--c:rgba(56,217,160,.55)}.game.s-part,.game.s-wait{--c:rgba(255,193,90,.6)}.game.s-none{--c:rgba(90,169,255,.5)}
+.game:not(.miss){border-top:2px solid var(--c)}
+.stxt{white-space:normal}
+.nowait{font-size:13.5px;color:var(--mut)}
+.crumb{display:inline-flex;align-items:center;gap:6px}
+.card{transition:border-color .2s}
+@media(min-width:1500px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.bgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+.dh{position:relative;isolation:isolate;margin:-22px -22px 0;padding:22px;border-radius:18px 18px 0 0;overflow:hidden}
+.dh .dbg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(34px) saturate(1.4) brightness(.5);z-index:-1;opacity:.9}
+.dh:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,#101622);z-index:-1}
+.dh .bart{box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.wide>*:not(.dh){position:relative}.wide .need,.wide .dtext,.wide .note,.wide .actions,.wide details{margin-left:0}
+.start{max-width:720px;margin:34px auto 0;padding:34px 36px;position:relative;overflow:hidden}
+.start:before{content:"";position:absolute;right:-90px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(110,130,255,.35),transparent 68%);pointer-events:none}
+.start h1{margin:0;font-size:34px;letter-spacing:-.8px;background:linear-gradient(135deg,#fff,#9db8ff 60%,#b79bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);font-size:16.5px;margin:6px 0 22px}
+.how{list-style:none;margin:0;padding:0;display:grid;gap:10px}.how li{display:flex;gap:14px;align-items:center;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel2)}
+.how li b{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:14px}
+.how strong{display:block;font-size:15.5px}.how span{color:var(--mut);font-size:13.5px}
+button.big{padding:14px 26px;font-size:16px;border-radius:14px}
+.adv{margin-top:22px;border-top:1px solid var(--line);padding-top:6px}.adv summary{font-size:14px}
+.tab,.dockbtn,.chip{white-space:nowrap}
+@media(max-width:900px){.top{padding:12px 16px;gap:8px}.brand span{display:none}.brand b{font-size:16px}.tabs{margin-left:6px}.tab{padding:7px 12px}.logo{width:32px;height:32px}.layout{padding-left:12px;padding-right:12px}.start{padding:24px 20px}.start h1{font-size:28px}}
+@media(max-width:620px){.dockbtn{padding:7px 10px}.dockbtn .badge{display:none}.chip{padding:7px 10px}#chipTxt{max-width:90px;overflow:hidden;text-overflow:ellipsis}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.game,.bc,.tile,.ncard{animation:rise .35s ease both}
+.grid>.game:nth-child(6n+2),.bgrid>.bc:nth-child(6n+2){animation-delay:.04s}.grid>.game:nth-child(6n+3),.bgrid>.bc:nth-child(6n+3){animation-delay:.08s}
+.grid>.game:nth-child(6n+4),.bgrid>.bc:nth-child(6n+4){animation-delay:.12s}.grid>.game:nth-child(6n+5),.bgrid>.bc:nth-child(6n+5){animation-delay:.16s}.grid>.game:nth-child(6n),.bgrid>.bc:nth-child(6n){animation-delay:.2s}
+@media (prefers-reduced-motion:reduce){.game,.bc,.tile,.ncard{animation:none}}
+</style></head><body>
+<header class="top">
+ <svg class="logo" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5aa9ff"/><stop offset="1" stop-color="#a06bff"/></linearGradient></defs><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="none" stroke="url(#g)" stroke-width="3"/><path d="M17 31V17h8a5 5 0 010 10h-8" fill="none" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round"/><circle cx="33" cy="32" r="2.4" fill="#5aa9ff"/></svg>
+ <div class="brand" style="cursor:pointer" onclick="S.connected&&show(2)"><b>PS5 Recomp Helper</b><span>Your game, set up in one go &middot; v__VERSION__</span></div><nav class="tabs"><button class="tab on" id="tabMy">My PS5</button><button class="tab" id="tabBrowse">Browse store</button><button class="tab" id="tabCompat">Compatibility</button></nav><div class="sp"></div>
+ <button class="dockbtn" id="dockBtn" title="Transfers">Transfers <span class="badge" id="hCount">0</span></button>
+ <div class="chip" id="chip" title="Change console"><i></i><span id="chipTxt">Not connected</span></div>
+</header>
+<div class="layout">
+<main>
+ <div class="stepper" id="stepper"></div>
+
+ <section id="s1" class="card hide start">
+  <h1>Connect your PS5</h1><p class="lead">Three quick things, then I can see what is on your console.</p>
+  <ol class="how"><li><b>1</b><div><strong>Turn the PS5 on and run your exploit</strong><span>The usual jailbreak steps.</span></div></li>
+   <li><b>2</b><div><strong>Start the FTP payload</strong><span>This is how I read and copy files.</span></div></li>
+   <li><b>3</b><div><strong>Use the same network as this computer</strong><span>Wi-Fi or cable, as long as it is the same home network.</span></div></li></ol>
+  <div id="s1msg"></div>
+  <div id="login" class="hide"><div class="note">The console's FTP server wants a login. Enter it once and I will remember it on this computer.</div>
+   <div class="row"><div><label>FTP user name</label><input type="text" id="user"></div><div><label>FTP password</label><input type="password" id="pw"></div></div></div>
+  <div class="actions"><button id="findBtn" class="big">Find my PS5</button><button class="ghost big" id="offlineBtn">Just browse the store</button></div>
+  <details class="adv" id="adv"><summary>Enter the address myself</summary>
+   <div class="row"><div><label>PS5 address</label><input type="text" id="ip" placeholder="e.g. 192.168.1.50"></div><div><label>FTP port</label><input type="text" id="port" value="2121"></div></div>
+   <div class="actions"><button class="ghost" id="connBtn">Connect to this address</button></div></details>
+ </section>
+
+ <section id="s2" class="card hide"><h2>What do you want to set up?</h2>
+  <p class="mut">Pick a game and I will find your disc. Games that are not on your PS5 yet are at the bottom, and I can install the app for you.</p>
+  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="q" placeholder="Search games" autocomplete="off"></div><div id="games"></div></section>
+
+ <section id="s3" class="card hide"><button class="crumb" data-go="2">&larr; All games</button><h2 id="s3t">Pick your files</h2><p class="mut" id="s3hint"></p><div id="s3status" class="chips"></div>
+  <div id="scanning" class="mut"><br>Looking for your game files in Downloads, Documents, Desktop and your Steam library&hellip;</div><div id="discs"></div>
+  <label>Or paste the full path to a file or folder</label>
+  <div class="row"><input type="text" id="manual" placeholder="/home/you/Downloads/Game.iso"><button class="ghost" id="manualBtn" style="flex:0">Check</button></div>
+  <div id="s3msg"></div><div class="actions"><button class="ghost" data-go="2">&larr; Back to games</button></div></section>
+
+ <section id="s4" class="card hide"><button class="crumb" data-go="2">&larr; All games</button><h2>Almost there</h2><div id="warn"></div><div id="extras"></div><div id="s4msg"></div>
+  <div class="actions"><button class="ghost" data-go="2">&larr; Back to games</button><button class="ghost" id="chgDisc">Change file</button><button id="goBtn">Add to queue</button></div></section>
+<section id="compat" class="card hide">
+  <h2>Compatibility</h2>
+  <p class="mut">Games the helper has seen set up on your PS5, with the console firmware and the file you used. Community reports from the project's <code>compat/</code> folder are counted next to them. Reports you export contain no address, file name, folder or account.</p>
+  <div style="display:flex;align-items:flex-end;gap:12px;margin:14px 0"><div style="width:170px"><label>Firmware</label><input type="text" id="fw" placeholder="detecting&hellip;"></div><div style="width:200px"><label>Console</label><select id="model"><option value="">Not set</option><option>PS5 (base)</option><option>PS5 Digital</option><option>PS5 Slim</option><option>PS5 Slim Digital</option><option>PS5 Pro</option></select></div><button class="ghost" id="fwSave" style="width:auto;padding:12px 22px">Save</button><span class="mut" id="fwMsg"></span></div>
+  <div id="cmpList"></div>
+</section>
+<section id="browse" class="card hide">
+  <div class="bhead"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="bq" placeholder="Search the whole RecompStore" autocomplete="off"></div>
+   <div class="seg2" id="bcats"></div><select id="bsort"><option value="featured">Featured</option><option value="az">A to Z</option><option value="new">Newest</option></select></div>
+  <div class="plats" id="bplats"></div><p class="mut" id="bcount" style="margin:8px 0 0"></p><div id="bgrid"></div></section>
+</main>
+
+<aside class="side" id="side"><div class="card">
+ <h2>Transfers <span class="badge" id="qCount">0</span><span class="sp"></span><button class="ghost sm hide" id="clearBtn">Clear finished</button><button class="ghost sm" id="dockClose" aria-label="Close">&times;</button></h2>
+ <p class="mut" style="margin-top:0">They run one after another in the background. You can close this tab and come back.</p>
+ <div id="jobs"><div class="empty">Nothing yet.<br>Pick a game and its files to add a transfer.</div></div>
+</div></aside>
+</div>
+<div class="modal hide" id="modal"><div class="card box" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const T="__TOKEN__",$=id=>document.getElementById(id);
+const api=(p,b)=>fetch(p,b===undefined?{headers:{"X-Token":T}}:{method:"POST",headers:{"X-Token":T,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json()).then(j=>{
+  // the helper was restarted: this page carries an old access token. Reload once to pick up the new one.
+  if(j&&j.error==="forbidden"){const t=+sessionStorage.getItem("reloaded")||0;if(Date.now()-t>15000){sessionStorage.setItem("reloaded",Date.now());location.reload()}else j.error="The helper was restarted. Reload this page."}
+  return j});
+const S={seen:{},game:null,disc:null,prep:null,installed:{},connected:false,sub:{},speed:{}};
+const COL={saintsrow:["#7c3aed","#ec4899","SR"],gta4:["#f59e0b","#dc2626","IV"],prototype:["#ef4444","#7f1d1d","P"],fable2:["#10b981","#0ea5e9","II"],mkdd:["#ef4444","#f59e0b","MK"],melee:["#a855f7","#ef4444","SSB"],gow2:["#b91c1c","#1f2937","GoW2"],oot:["#16a34a","#ca8a04","OoT"],windwaker:["#0ea5e9","#16a34a","WW"],sunshine:["#facc15","#0ea5e9","SMS"],smw:["#ef4444","#16a34a","SMW"],minecraft:["#16a34a","#78350f","MC"],sm64:["#ef4444","#3b82f6","64"],dusklight:["#2dd4bf","#6366f1","Z"],halo:["#4d7c0f","#14532d","H"],speedbreaker:["#f97316","#7c2d12","NFS"],sims2:["#22c55e","#0ea5e9","S2"],infamous:["#facc15","#1d4ed8","iF"],rdr2:["#b91c1c","#7c2d12","RD"],banjo:["#d97706","#facc15","BK"],jak:["#f59e0b","#14b8a6","J"]};
+const gb=b=>b>=1e9?(b/1e9).toFixed(1)+" GB":(b/1e6).toFixed(0)+" MB",esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KIND={snes:"SNES",n64:"N64",xbox360:"XBOX 360",xbox:"XBOX",gamecube:"GAMECUBE",wii:"WII",ps2:"PS2",ps3:"PS3",ps1:"PS1",psp:"PSP",gba:"GBA","3ds":"3DS",xbox360pkg:"XBOX 360",folder:"FOLDER",file:"FILE",apk:"ANDROID",ipa:"IOS",jar:"JAVA",unknown:"?"};
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)}
+const NAMES=["Console","Game","Files","Finish"];
+function show(n){$("browse").classList.add("hide");$("compat").classList.add("hide");$("stepper").classList.toggle("hide",n<3);setTab("my");[1,2,3,4].forEach(i=>$("s"+i).classList.toggle("hide",i!==n));
+ S.step=n;$("stepper").innerHTML=NAMES.map((x,i)=>`<div class="st ${i+1===n?"on":i+1<n?"done go":""}" ${i+1<n?`data-step="${i+1}"`:""}><b>${i+1<n?"✓":i+1}</b>${x}</div>`+(i<3?'<div class="ln"></div>':"")).join("")}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-step]");if(t){const n=+t.dataset.step;if(n===3&&S.game){S.noauto=true;pickDisc()}else show(n)}});
+function creds(){return{ip:$("ip").value.trim(),port:+$("port").value||2121,user:$("user").value,password:$("pw").value}}
+function chip(on,txt){$("chip").classList.toggle("on",on);$("chipTxt").textContent=txt}
+$("chip").onclick=()=>show(1);
+
+function skelCard(){return `<div class="game sk"><div class="art"></div><div class="gi"><span class="skel" style="width:70%;height:15px"></span><span class="skel" style="width:90%;height:11px"></span><span class="skel" style="width:55%;height:11px"></span><div class="stat none"><span class="skel" style="width:56px;height:8px"></span><span class="skel" style="width:90px;height:12px"></span></div></div></div>`}
+function skeleton(n,title){return `<div class="sec">${title}</div><div class="grid">${Array(n).fill(skelCard()).join("")}</div>`}
+async function connect(auto){
+  if(!S.games||!S.games.length||auto){$("games").innerHTML=skeleton(4,"Checking your PS5")+skeleton(4,"&nbsp;");if(auto)show(2)}
+  $("s1msg").innerHTML='<p class="mut">Connecting&hellip;</p>';const c=creds(),r=await api("/api/connect",c);
+  if(!r.ok){if(auto)show(1);chip(false,"Not connected");$("s1msg").innerHTML=`<div class="err">${esc(r.error)}</div>`;if(/login|password/i.test(r.error))$("login").classList.remove("hide");return false}
+  S.installed=r.installed;S.connected=true;chip(true,"PS5 · "+c.ip);await loadGames();show(2);loadApps();return true}
+$("connBtn").onclick=connect;
+$("findBtn").onclick=async()=>{
+  $("s1msg").innerHTML='<p class="mut">Searching your network, this takes about 10 seconds&hellip;</p>';
+  const r=await api("/api/find",{ip:$("ip").value.trim()});
+  if(!r.found){$("s1msg").innerHTML='<div class="err">No PS5 found. Check it is on, the loader is running, and it is on this network. You can also type its address above.</div>';return}
+  $("ip").value=r.ip;if(r.ftp)$("port").value=r.ftp;
+  if(!r.ftp){$("s1msg").innerHTML=`<div class="note">Found a console at ${esc(r.ip)}, but no FTP server is running on it. Start your FTP payload, then press Find again.</div>`;return}
+  await connect()};
+
+async function loadGames(){
+  S.games=await api("/api/games");S.status=S.status||{};S.tested=(await api("/api/tested",{})).tested||{};renderGames();
+  S.games.forEach(g=>{if(S.installed[g.id])loadStatus(g.id)});
+  api("/api/others",creds()).then(r=>{if(r.others){S.others=r.others;renderGames()}});
+  if(!S.scanStarted){S.scanStarted=true;api("/api/scan",{});const t=setInterval(async()=>{const r=await api("/api/scan");if(r.running)return;clearInterval(t);S.scanRes=r.results;renderGames()},900)}}
+function rank(g){if(!S.installed[g.id])return 9;const st=S.status[g.id];if(!st)return 5;if(st.waiting)return 0;if(st.installed<st.total)return 1;return 3}
+function discFor(g){if(!S.scanRes)return null;const hits=S.scanRes.filter(d=>g.disc_ids.some(x=>x.kind===d.kind&&(!x.ids.length||x.ids.includes(d.id))&&(!x.size||Math.abs(d.size-x.size)<4194304)&&(!x.markers||!x.markers.length||x.markers.every(m=>(d.entries||[]).includes(m)))));return hits}
+function statRow(g){
+  const on=!!S.installed[g.id],st=S.status[g.id];
+  if(!on)return `<div class="stat app"><span class="seg"><i></i></span><span class="stxt">App not on your PS5</span></div>`;
+  if(!st||!st.total)return `<div class="stat none"><span class="skel" style="width:56px;height:8px"></span><span class="skel" style="width:96px;height:12px"></span></div>`;
+  const items=st.items.filter(i=>i.label!=="DLC packs"),segs=items.map(i=>`<i class="${i.state}" title="${esc(i.label)}: ${i.state==="installed"?"installed":i.state==="ready"?"waiting to install":"not installed yet"}"></i>`).join("");
+  let cls,txt;
+  if(st.installed===st.total){cls="full";txt="Fully set up"}
+  else if(st.waiting){cls="wait";txt=st.installed?`${st.installed} set up · ${st.waiting} waiting to install`:`${st.waiting} waiting to install`}
+  else if(st.installed){cls="part";txt=`${st.installed} of ${st.total} set up`}
+  else{cls="none";const hits=discFor(g);txt=hits&&hits.length?"Disc found · ready to send":"Needs game files"}
+  return `<div class="stat ${cls}"><span class="seg">${segs}</span><span class="stxt">${txt}</span></div>`}
+function ttag(g){const t=(S.tested||{})[g.id];return t?`<span class="tt" title="Seen working on your PS5, last ${esc(t.last)}">&#10003; tested</span>`:""}
+function stateOf(g){const st=S.status[g.id];if(!S.installed[g.id])return"off";if(!st||!st.total)return"load";if(st.installed===st.total)return"full";if(st.waiting)return"wait";return st.installed?"part":"none"}
+function card(g){
+  const c=COL[g.id]||["#5aa9ff","#8b7bff",g.name[0]],on=!!S.installed[g.id],art=`<div class="art" style="background:linear-gradient(135deg,${c[0]},${c[1]})"><span>${c[2]}</span><img src="/art/${g.id}.jpg" alt="" onload="this.classList.add('ok');this.parentNode.firstChild.style.display='none'" onerror="this.remove()"></div>`;
+  if(!on)return `<div class="game miss" data-id="${g.id}">${art}<div class="gi"><b>${esc(g.name)}</b><small>${esc(g.blurb)}</small>${statRow(g)}
+   <div class="inst"><button data-inst="${g.id}">Install app for me</button><small>Or install "${esc(g.store_name)}" from RecompStore on the console, then press Refresh.</small></div></div></div>`;
+  const sc={full:"s-full",wait:"s-wait",part:"s-part",none:"s-none"}[stateOf(g)]||"";return `<div class="game ${sc}" data-id="${g.id}"><span class="more" data-more="${g.id}">Details</span>${art}<div class="gi"><b>${esc(g.name)}</b><small>${esc(g.blurb)}</small>${statRow(g)}</div></div>`}
+function renderGames(){
+  const q=($("q").value||"").trim().toLowerCase();
+  const list=S.games.filter(g=>!q||(g.name+" "+g.blurb+" "+g.discs.join(" ")).toLowerCase().includes(q)).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
+  const onAll=list.filter(g=>S.installed[g.id]),off=list.filter(g=>!S.installed[g.id]);
+  const nFull=onAll.filter(g=>stateOf(g)==="full").length,nNeed=onAll.filter(g=>["wait","part","none"].includes(stateOf(g))).length,F=S.filter||"all";
+  const on=F==="full"?onAll.filter(g=>stateOf(g)==="full"):F==="need"?onAll.filter(g=>["wait","part","none"].includes(stateOf(g))):onAll;
+  const hero=S.connected&&onAll.length&&!q?`<div class="hero"><div class="tile ${F==="all"?"on":""}" data-f="all"><b>${onAll.length}</b><span>games on your PS5</span></div><div class="tile ${F==="need"?"on":""}" style="--c:var(--warn)" data-f="need"><b>${nNeed}</b><span>need game files</span></div><div class="tile ${F==="full"?"on":""}" style="--c:var(--ok)" data-f="full"><b>${nFull}</b><span>fully set up</span></div></div>`:"";
+  const oth=(S.others||[]).filter(o=>!q||o.name.toLowerCase().includes(q));
+  $("games").innerHTML=hero+(on.length?`<div class="sec">${F==="need"?"Needs your attention":F==="full"?"Ready to play":"On your PS5"} · ${on.length}</div><div class="grid">${on.map(card).join("")}</div>`:"")+`<div class="promo"><div><b>${q&&!list.length?"Not in your games. Search the whole store?":"Looking for something else?"}</b><span>${q&&!list.length?"Look for “"+esc(q)+"” in all of RecompStore.":"The store has hundreds more games. Browse them, and install any of them from here."}</span></div><button data-browse="${q&&!list.length?esc(q):""}">Browse the store</button></div>`+(list.length||oth.length?"":`<div class="empty">No game matches "${esc(q)}".</div>`)+(!S.others&&S.connected&&!q?skeleton(4,"Also on your PS5"):"")+(oth.length?`<div class="sec">Also on your PS5 · ${oth.length}</div><p class="mut" style="margin:4px 0 0">These are installed too. Tap one for what it needs and how to set it up.</p><div class="grid">${oth.map(o=>`<div class="game oth" data-item="${o.id}" style="cursor:pointer"><div class="art" style="background:linear-gradient(135deg,#3b4a6b,#1f2a44)"><span>${esc(o.name[0]||"?")}</span><img src="/art/${o.id}.jpg" alt="" onload="this.classList.add('ok');this.parentNode.firstChild.style.display='none'" onerror="this.remove()"></div><div class="gi"><b>${esc(o.name)}</b><small>${o.bring?"Needs: "+esc(o.bring):"&nbsp;"}</small><span class="soon">${o.bring?"Tap for the steps":"Nothing else needed"}</span></div></div>`).join("")}</div>`:"");
+  document.querySelectorAll(".game:not(.miss)").forEach(el=>el.onclick=()=>{const gg=S.games.find(g=>g.id===el.dataset.id);if(gg.method==="guide")return showDetails(gg.id);S.game=S.games.find(g=>g.id===el.dataset.id);S.noauto=false;pickDisc()});
+  document.querySelectorAll("[data-f]").forEach(el=>el.onclick=()=>{S.filter=S.filter===el.dataset.f?"all":el.dataset.f;renderGames()});
+  document.querySelectorAll("[data-item]").forEach(el=>el.onclick=()=>showItem(el.dataset.item));
+  document.querySelectorAll("[data-browse]").forEach(b=>b.onclick=()=>openBrowse(b.dataset.browse||undefined));
+  document.querySelectorAll("[data-more]").forEach(el=>el.onclick=e=>{e.stopPropagation();showDetails(el.dataset.more)});
+  document.querySelectorAll("[data-inst]").forEach(el=>el.onclick=e=>{e.stopPropagation();confirmInstall(el.dataset.inst)})}
+$("q").oninput=renderGames;
+function confirmInstall(id){
+  const g=S.games.find(x=>x.id===id);
+  $("mbox").innerHTML=`<h2>Install ${esc(g.name)} on your PS5?</h2><p>I will download the app from its developer's GitHub release, check it against GitHub's published checksum, and copy it to your PS5 next to your other apps. Then I add the same record RecompStore keeps, so the store shows it as installed.</p>
+   <div class="note"><b>Beta.</b> This is the same job RecompStore's Install button does, but I have not tried it on your console yet. It never overwrites an app that is already there. If the game does not appear on the PS5 afterwards, install it from RecompStore instead.</div>
+   <div class="actions"><button class="ghost" onclick="$('modal').classList.add('hide')">Cancel</button><button id="doInst">Install the app</button></div>`;
+  $("modal").classList.remove("hide");
+  $("doInst").onclick=async()=>{$("modal").classList.add("hide");const r=await api("/api/appinstall",{...creds(),game:id});toast(r.ok?`Installing ${g.name}…`:r.error);refreshJobs()}}
+async function loadStatus(id,quiet){
+  const r=await api("/api/status",{...creds(),game:id});if(r.error||!r.items)return;S.status=S.status||{};
+  const before=S.status[id]&&JSON.stringify(S.status[id].items.map(i=>i.state));S.status[id]=r;if(r.installed&&r.installed===r.total&&!(S.tested||{})[id]){S.tested=S.tested||{};S.tested[id]={last:"just now",how:"setup"}}
+  const after=JSON.stringify(r.items.map(i=>i.state));
+  if(quiet&&before===after)return;
+  if(quiet&&before&&r.installed>JSON.parse(before).filter(x=>x==="installed").length){const g=S.games.find(x=>x.id===id);toast(`${g.name}: now installed on your PS5`)}
+  renderGames();return;
+  if(!r.total){return}
+  let t,c="";
+  if(r.installed===r.total){t=`${r.installed} of ${r.total} installed`;c="ok"}
+  else if(r.waiting){t=`${r.installed} of ${r.total} installed · ${r.waiting} waiting to install`;c="wait"}
+  else{t=`${r.installed} of ${r.total} installed`}
+  el.textContent=t;el.className="sline "+c}
+const ICON={installed:"✓",ready:"⏳",missing:"○"},STATE={installed:"Installed",ready:"Ready to install",missing:"Not installed"};
+function showDetails(id){
+  const g=S.games.find(x=>x.id===id),r=(S.status||{})[id];
+  const items=r?r.items.map(i=>`<div class="it"><span class="ic ${i.state}">${ICON[i.state]}</span><div><b>${esc(i.label)}</b> <span class="mut">· ${STATE[i.state]}</span>${i.detail?`<div class="mut">${esc(i.detail)}</div>`:""}</div></div>`).join(""):'<p class="mut">Reading the console&hellip;</p>';
+  const stg=r&&r.staged.length?`<label>Files waiting in the install folder</label>${r.staged.map(f=>`<div class="mut" style="font-size:13px;word-break:break-all">${esc(f.name)} · ${gb(f.size)}</div>`).join("")}`:"";
+  const next=r&&r.waiting?`<div class="note"><b>Next:</b> ${esc(g.after[0])}</div>`:"";
+  $("mbox").innerHTML=`<h2>${esc(g.name)}</h2><p class="mut">${r?`${r.installed} of ${r.total} installed`:""}${r&&r.asof?` · app log from ${esc(r.asof)}`:""}</p>${items}${stg}${next}<div class="actions"><button class="ghost" onclick="loadStatus('${id}').then(()=>showDetails('${id}'))">Refresh</button><button onclick="$('modal').classList.add('hide')">Close</button></div>`;
+  $("modal").classList.remove("hide")}
+$("modal").onclick=e=>{if(e.target.id==="modal")$("modal").classList.add("hide")};
+
+async function pickDisc(){
+  show(3);$("s3t").textContent=S.game.name;$("s3hint").textContent="";$("s3msg").innerHTML="";$("discs").innerHTML="";$("s3status").innerHTML="";
+  {
+    $("scanning").classList.remove("hide");await api("/api/scan",{});
+    await new Promise(res=>{const t=setInterval(async()=>{const r=await api("/api/scan");if(r.running)return;clearInterval(t);S.scanRes=r.results;res()},700)})}
+  $("scanning").classList.add("hide");
+  const n=await api("/api/needs",{...creds(),game:S.game.id});S.needs=n;if(!n.ok){$("s3msg").innerHTML=`<div class="err">${esc(n.error||"Could not read your PS5.")}</div>`;return}
+  const cs=n.cards,c0=cs[0];
+  // a single game whose disc and updates are all in hand: go straight to the last step
+  if(cs.length===1&&c0.state!=="installed"&&c0.discs.length===1&&c0.extras.every(e=>!e.required||e.on_console||e.found.length)&&!S.noauto)return choose(c0.discs[0]);
+  drawNeeds(n)}
+const NS={sending:["wait","Sending now"],installed:["ok","Installed"],ready:["wait","Waiting to install"],missing:["no","Not installed yet"]};
+const NN=i=>{const k=((S.game&&S.game.disc_ids||[])[i]||{}).kind,w=NOUN[k]||"file";return w[0].toUpperCase()+w.slice(1)};
+function drawNeeds(n){
+  const cs=n.cards,multi=cs.length>1;
+  $("s3hint").textContent=multi?`This app holds ${cs.length} games. Set up the ones you have the files for.`:"Here is what this game needs and what I found on this computer.";
+  $("discs").innerHTML=cs.map(c=>{
+    const d=c.discs[0],st=NS[c.state];
+    const li=[`<li class="${d?"ok":"miss"}"><b>${NN(c.idx)}</b> ${d?"ready: "+esc(d.name)+" · "+gb(d.size):"missing. I could not find it on this computer."}</li>`]
+      .concat(c.extras.map(e=>`<li class="${e.on_console||e.found.length?"ok":"miss"}"><b>${esc(e.label)}</b>${e.on_console?"· already on your PS5":e.found.length?"· ready: "+esc(e.found[0].split("/").pop()):(e.required?"· missing. ":"· optional, skip if you do not have it. ")+esc(e.hint)}</li>`)).join("");
+    if(c.state==="installed")return `<div class="ncard done"><div class="nh"><b>${esc(c.label)}</b><span class="tag ok">Installed</span></div>${d?`<div class="actions" style="margin-top:8px"><button class="ghost sm" data-card="${c.idx}">Send it again</button></div>`:""}</div>`;
+    return `<div class="ncard"><div class="nh"><b>${esc(c.label)}</b>${st?`<span class="tag ${st[0]}">${st[1]}</span>`:""}</div><ul class="req">${li}</ul>
+     <div class="actions" style="margin-top:10px">${d?`<button data-card="${c.idx}">${multi?"Set up "+esc(c.label):"Continue"}</button>`:`<span class="nowait">Waiting for the missing item${c.extras.some(e=>e.required&&!e.found.length&&!e.on_console)||!d?"s":""}. I look in Downloads, Documents, Desktop and your Steam library.</span><button class="ghost sm" data-rescan>Scan again</button>`}</div></div>`}).join("");
+  if(n.notes&&n.notes.length)$("discs").insertAdjacentHTML("beforeend",`<div class="note"><b>What the game said last time it ran</b><br>${n.notes.map(esc).join("<br>")}</div>`);
+  document.querySelectorAll("[data-rescan]").forEach(b=>b.onclick=()=>pickDisc());
+  document.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>choose(cs[+b.dataset.card].discs[0]))}
+const STXT={installed:"installed",ready:"waiting to install",missing:"not installed yet",sending:"sending now"},SICO={installed:"✓",ready:"⏳",missing:"○",sending:"↑"};
+function drawStrip(){const st=S.status[S.game.id];$("s3status").innerHTML=st&&st.items.length>1?st.items.filter(i=>i.label!=="DLC packs").map(i=>`<span class="chipx ${i.state}"><i>${SICO[i.state]}</i>${esc(i.label)} · ${STXT[i.state]}</span>`).join(""):""}
+async function listDiscs(res){
+  const rows=[];for(const d of res){const p=await api("/api/prepare",{...creds(),game:S.game.id,disc:d});rows.push({d,ok:p.ok,idx:p.idx,fmt:p.format})}
+  rows.sort((a,b)=>b.ok-a.ok);
+  const fits=rows.filter(r=>r.ok);if(fits.length===1&&!S.noauto){return choose(fits[0].d)}
+  $("discs").innerHTML=rows.length?rows.map((r,i)=>`<div class="disc ${r.ok?"":"dim"}" data-i="${i}"><span class="dk">${KIND[r.d.kind]||"?"}</span><div style="flex:1"><b>${esc(r.d.label)}</b> ${r.ok?(()=>{const it=(S.status[S.game.id]||{items:[]}).items[r.idx];return it&&it.state==="installed"?'<span class="tag no">already installed</span>':it&&it.state==="ready"?'<span class="tag no">already waiting</span>':'<span class="tag ok">not installed yet</span>'})():'<span class="tag no">'+(r.fmt?'wrong format: needs '+esc(r.fmt.join(" or ")):'other game')+'</span>'}<small>${esc(r.d.path)} · ${gb(r.d.size)}</small></div></div>`).join(""):'<div class="note">No disc images found automatically. Paste the path below.</div>';
+  document.querySelectorAll(".disc").forEach(el=>el.onclick=()=>choose(rows[+el.dataset.i].d))}
+$("manualBtn").onclick=async()=>{const r=await api("/api/identify",{path:$("manual").value});if(r.error){$("s3msg").innerHTML=`<div class="err">${esc(r.error)}</div>`;return}choose(r)};
+async function choose(d){
+  const p=await api("/api/prepare",{game:S.game.id,disc:d});
+  if(!p.ok){$("s3msg").innerHTML=`<div class="err">${esc(p.error)} That file looks like: ${esc(d.label)}.</div>`;return}
+  S.disc=d;S.prep=p;S.force=false;show(4);const ex=p.extras;ex.forEach(e=>{e.multi=e.multi||e.found.length>1&&e.found.every(f=>f.split("/").pop().length>20)});$("s4msg").innerHTML="";$("goBtn").disabled=true;$("warn").innerHTML='<p class="mut">Checking what is already on your PS5&hellip;</p>';precheck();
+  const row=(ok,t,sub)=>`<li class="${ok?"ok":"miss"}"><b>${t}</b>${sub?` <span>${sub}</span>`:""}</li>`;
+  const allSet=ex.every(e=>e.on_console||e.found.length||!e.required);
+  $("extras").innerHTML=`<ul class="req big">${row(true,NN(S.prep&&S.prep.idx||0)+": "+esc(p.disc_label),gb(d.size))}${ex.map(e=>e.on_console?row(true,esc(e.label),"already done: "+esc(e.reason||"already on your PS5")):e.found.length?row(true,esc(e.label),e.multi?`ready to send: ${e.found.length} files, one per disc build`:"ready to send"):row(!e.required,esc(e.label),(e.required?"missing: add the file below":"optional: skip it if you do not have it"))).join("")}</ul>`
+   +ex.map((e,i)=>e.on_console?`<input type="hidden" id="ex${i}" value="">`:e.found.length?`<div class="fnd"><span class="mut">${esc(e.label)}:</span> <code>${e.multi?e.found.length+" files":esc(e.found[0].split("/").pop())}</code> <a href="#" data-chg="${i}">change</a><input type="text" id="ex${i}" class="hide" value="${esc(e.multi?e.found.join("|"):e.found[0])}"></div>`
+     :`<div style="margin-top:12px"><p class="mut"><b>${esc(e.label)}</b>: ${esc(e.hint)}</p><input type="text" id="ex${i}" value="" placeholder="Full path to the file${e.required?"":" (leave empty to skip)"}"></div>`).join("")
+   +(ex.length?"":'<p class="mut">Nothing else is needed for this disc.</p>')+(allSet?'<p class="mut" style="margin-top:10px">Everything is in place. Add it to the queue when you are ready.</p>':"");
+  document.querySelectorAll("[data-chg]").forEach(a=>a.onclick=ev=>{ev.preventDefault();const i=$("ex"+a.dataset.chg);i.classList.remove("hide");i.focus();a.remove()})}
+$("goBtn").onclick=async()=>{
+  const ex=S.prep.extras,paths=[];
+  for(let i=0;i<ex.length;i++){const v=$("ex"+i).value.trim();if(!v){if(ex[i].required&&!ex[i].on_console){$("s4msg").innerHTML=`<div class="err">${esc(ex[i].label)} is required for this game.</div>`;return}continue}v.split("|").map(x=>x.trim().replace(/^"|"$/g,"")).filter(Boolean).forEach(x=>paths.push(x))}
+  if(needApp()){const a=await api("/api/appinstall",{...creds(),game:S.game.id});if(!a.ok&&!/already being installed/.test(a.error||"")){$("s4msg").innerHTML=`<div class="err">${esc(a.error)}</div>`;return}}
+  const body={...creds(),game:S.game.id,disc:S.disc,extras:paths},r=await api("/api/start",body);
+  if(!r.ok){$("s4msg").innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
+  S.sub[r.id]=body;toast(`Added ${S.game.name} to the queue`);show(2);refreshJobs()};
+const needApp=()=>!!(S.game&&S.apps&&S.game.title&&!S.apps[S.game.title]);
+async function precheck(){
+  const r=await api("/api/precheck",{...creds(),game:S.game.id,disc:S.disc});const w=r.warnings||[];S.blocked=w.some(x=>x.level==="block");
+  const cls={block:"err",installed:"note",waiting:"note",staged:"note"};
+  $("warn").innerHTML=(r.note?`<div class="note">${esc(r.note)}</div>`:"")+w.map(x=>`<div class="${cls[x.level]||"note"}">${x.level==="installed"?"<b>Already installed.</b> ":x.level==="waiting"?"<b>Already waiting.</b> ":x.level==="staged"?"<b>Already on the console.</b> ":x.level==="loose"?"<b>Not checked.</b> ":""}${esc(x.text)}</div>`).join("");
+  if(needApp())$("warn").innerHTML+=`<div class="note"><b>One step for you.</b> The ${esc(S.game.name)} app is not on your PS5 yet. I will install it first, then send your file.</div>`;
+  const risky=w.some(x=>x.level==="installed"||x.level==="staged"||x.level==="waiting");
+  const btn=$("goBtn");btn.disabled=S.blocked;btn.textContent=risky?"Send it anyway":"Add to queue";btn.classList.toggle("ghost",risky);
+  if(!risky&&!S.blocked)$("warn").innerHTML+=`<div class="good">${esc(r.item||S.game.name)} is not on your PS5 yet. Good to go.</div>`}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(+b.dataset.go));
+$("chgDisc").onclick=()=>{S.noauto=true;pickDisc()};
+
+/* ---- transfers sidebar ---- */
+const fmtT=s=>s>=3600?Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m":s>=60?Math.floor(s/60)+"m "+(s%60)+"s":s+"s";
+const LAB={queued:"Waiting",running:"Working",done:"Done",failed:"Needs attention",cancelled:"Cancelled"};
+const open=new Set();
+// While a game is waiting for you to open it on the PS5, keep checking the console so the card flips to "set up" on its own.
+setInterval(()=>{if(document.hidden||!S.connected||!S.status)return;
+  for(const g of S.games){const st=S.status[g.id];if(st&&st.waiting)loadStatus(g.id,true)}},12000);
+
+// ---------- Browse the whole store ----------
+const PLAT={"":"Other",pc:"PC",x360:"Xbox 360",xbox:"Xbox",mobile:"Mobile",n64:"Nintendo 64",ps5:"PS5",gc:"GameCube",ps3:"PS3",switch:"Switch",switch2:"Switch 2",ps2:"PS2",arcade:"Arcade",ps1:"PS1","3ds":"3DS",gba:"GBA",wii:"Wii",snes:"SNES",psp:"PSP",dc:"Dreamcast",ds:"DS",wiiu:"Wii U",saturn:"Saturn",amiga:"Amiga",ps4:"PS4",other:"Other"};
+const CATS=[["games","Games"],["emulators","Emulators"],["apps","Apps"],["tools","Tools"]];
+const B={items:null,cat:"games",plat:"",q:"",sort:"featured",only:"",shown:48,cache:{}};
+const onPS5=id=>!!(S.apps&&S.apps[id]),hue=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;return h};
+function setTab(n){$("tabCompat").classList.toggle("on",n==="compat");$("tabMy").classList.toggle("on",n==="my");$("tabBrowse").classList.toggle("on",n==="browse")}
+async function loadApps(){const r=await api("/api/apps",creds());if(r.apps){S.apps=r.apps;renderGames();if(!$("browse").classList.contains("hide"))drawBrowse()}}
+async function openBrowse(q){
+  $("compat").classList.add("hide");[1,2,3,4].forEach(i=>$("s"+i).classList.add("hide"));$("stepper").classList.add("hide");$("browse").classList.remove("hide");setTab("browse");
+  if(typeof q==="string"){B.q=q;$("bq").value=q;B.cat="games";B.plat="";B.only=""}
+  if(!B.items){$("bgrid").innerHTML=skeleton(8,"Loading the store");const r=await api("/api/store");B.items=r.items||[];B.err=r.error;if(S.connected&&!S.apps)loadApps()}
+  drawBrowse();window.scrollTo(0,0)}
+function bFiltered(skipPlat){
+  const q=B.q.trim().toLowerCase();
+  let L=B.items.filter(i=>i.category===B.cat&&(skipPlat||!B.plat||(i.console||"_")===B.plat)&&(!q||(i.name+" "+i.blurb+" "+i.author+" "+i.tags.join(" ")+" "+(PLAT[i.console]||"")).toLowerCase().includes(q)));
+  if(B.only==="mine")L=L.filter(i=>onPS5(i.id));if(B.only==="guided")L=L.filter(i=>i.recipe);
+  if(B.sort==="az")L.sort((a,b)=>a.name.localeCompare(b.name));else if(B.sort==="new")L.sort((a,b)=>(b.released||"").localeCompare(a.released||"")||a.order-b.order);
+  return L}
+function drawBrowse(){
+  if(!B.items)return;
+  $("bcats").innerHTML=CATS.map(([k,l])=>`<button class="${B.cat===k?"on":""}" data-cat="${k}">${l}</button>`).join("");
+  const base=bFiltered(true),cnt={};base.forEach(i=>cnt[i.console]=(cnt[i.console]||0)+1);
+  const plats=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  const mine=B.items.filter(i=>i.category===B.cat&&onPS5(i.id)).length,guided=B.items.filter(i=>i.category===B.cat&&i.recipe).length;
+  $("bplats").innerHTML=`<span class="pc ${!B.plat&&!B.only?"on":""}" data-p="">All<em>${base.length}</em></span>`+(S.apps?`<span class="pc ${B.only==="mine"?"on":""}" data-o="mine">On my PS5<em>${mine}</em></span>`:"")+`<span class="pc ${B.only==="guided"?"on":""}" data-o="guided" title="Games where this app takes your disc or ROM and puts it in the right place">Guided setup<em>${guided}</em></span>`+plats.map(p=>{const k=p||"_";return `<span class="pc ${B.plat===k?"on":""}" data-p="${k}">${PLAT[p]||"Other"}<em>${cnt[p]}</em></span>`}).join("");
+  const L=bFiltered(),show=L.slice(0,B.shown);
+  $("bcount").textContent=B.err?B.err+" ("+L.length+" saved):":`${L.length} ${L.length===1?"result":"results"}`;
+  $("bgrid").innerHTML=L.length?`<div class="bgrid">${show.map(bcard).join("")}</div>`+(L.length>show.length?`<div class="actions" style="justify-content:center"><button class="ghost" id="moreBtn">Show ${Math.min(48,L.length-show.length)} more</button></div>`:""):`<div class="empty">Nothing matches. Try another search or platform.</div>`;
+  $("bcats").querySelectorAll("button").forEach(b=>b.onclick=()=>{B.cat=b.dataset.cat;B.plat="";B.only="";B.shown=48;drawBrowse()});
+  $("bplats").querySelectorAll(".pc").forEach(c=>c.onclick=()=>{if(c.dataset.o!==undefined){B.only=B.only===c.dataset.o?"":c.dataset.o;B.plat=""}else{B.plat=c.dataset.p;B.only=""}B.shown=48;drawBrowse()});
+  document.querySelectorAll("[data-b]").forEach(el=>el.onclick=()=>showItem(el.dataset.b));
+  document.querySelectorAll("[data-set]").forEach(el=>el.onclick=e=>{e.stopPropagation();setupFlow(el.dataset.set)});
+  document.querySelectorAll("[data-get]").forEach(el=>el.onclick=e=>{e.stopPropagation();getFlow(el.dataset.get)});
+  if($("moreBtn"))$("moreBtn").onclick=()=>{B.shown+=48;drawBrowse()}}
+function bcard(i){
+  const on=onPS5(i.id),v=on&&S.apps[i.id].version;
+  const foot=on?`<span class="mut" style="font-size:12.5px">${v?"v"+esc(v.replace(/^v/,"")):"Installed"}</span>${i.recipe?`<span class="tagg">Guided setup</span>`:""}`
+   :`${i.recipe?`<span class="tagg">Guided setup</span>`:i.installable?`<span class="tagg plain">Add your files by hand</span>`:`<span class="tagg plain">Not installable here</span>`}${i.recipe?`<button class="sm" data-set="${i.recipe}">Install</button>`:i.installable?`<button class="sm" data-get="${i.id}">Install</button>`:""}`;
+  return `<div class="bc" data-b="${i.id}"><div class="bart" style="--h:${hue(i.id)}"><span>${esc(i.name[0]||"?")}</span><img loading="lazy" src="/art/${i.id}.jpg" alt="" onerror="this.remove()"><span class="plat">${esc(PLAT[i.console]||"Other")}</span>${on?'<span class="onps">On your PS5</span>':""}</div><div class="bi"><b>${esc(i.name)}</b><small>${esc(i.blurb)}</small><div class="bf">${foot}</div></div></div>`}
+$("bq").oninput=e=>{B.q=e.target.value;B.shown=48;drawBrowse()};$("bsort").onchange=e=>{B.sort=e.target.value;drawBrowse()};
+$("tabBrowse").onclick=()=>openBrowse();$("tabCompat").onclick=()=>openCompat();
+async function openCompat(){
+  [1,2,3,4].forEach(i=>$("s"+i).classList.add("hide"));$("stepper").classList.add("hide");$("browse").classList.add("hide");$("compat").classList.remove("hide");setTab("compat");
+  if(!S.games)S.games=await api("/api/games");const r=await api("/api/tested",{});S.tested=r.tested||{};$("fw").value=r.firmware||"";$("model").value=r.model||"";$("fwMsg").textContent=r.auto?"Firmware read from your console":(r.firmware?"Set by hand (clear the box and Save to detect again)":"");const com=r.community||{};
+  const ids=Object.keys(S.tested).sort((a,b)=>S.tested[b].last.localeCompare(S.tested[a].last));
+  const fmt=f=>f?esc((f.format||"file").toUpperCase())+(f.kind?" · "+esc(f.kind):"")+(f.size?" · "+(f.size/1e9).toFixed(1)+" GB":""):"seen already set up (no file sent by this helper)";
+  $("cmpList").innerHTML=ids.length?`<div class="cmp">`+ids.map(id=>{const g=(S.games||[]).find(x=>x.id===id),t=S.tested[id],f=(t.files||[])[0],c=com[id];
+    return `<div class="cr" data-id="${id}"><div class="cn"><b>${esc(g?g.name:id)}</b><small>${t.how==="sent"?"Sent and verified":"Setup verified"} ${esc(t.last)}${t.fw?" · firmware "+esc(t.fw):""}${t.model?" · "+esc(t.model):""}</small><small>${fmt(f)}</small></div>
+      <div class="cs"><select data-res="${id}"><option value="">Not tried yet</option><option value="plays"${t.result==="plays"?" selected":""}>Plays fine</option><option value="problems"${t.result==="problems"?" selected":""}>Has problems</option></select>
+      <input data-note="${id}" placeholder="Note (optional)" value="${esc(t.notes||"")}" maxlength="300"><button class="ghost" data-rep="${id}">Copy report</button></div>
+      <div class="cc">${c?`${c.count} community report${c.count===1?"":"s"}${c.firmware.length?" · fw "+c.firmware.map(esc).join(", "):""}`:"No community reports yet"}</div></div>`}).join("")+`</div>`
+    :`<div class="empty">Nothing yet. Games show up here once the helper has seen them fully set up on your PS5.</div>`;
+  document.querySelectorAll("[data-res],[data-note]").forEach(el=>el.onchange=async()=>{const id=el.dataset.res||el.dataset.note;const row=el.closest(".cr");await api("/api/compat/result",{game:id,result:row.querySelector("select").value,notes:row.querySelector("input").value});toast("Saved")});
+  document.querySelectorAll("[data-rep]").forEach(b=>b.onclick=async()=>{const r=await api("/api/compat/report",{game:b.dataset.rep});if(!r.ok)return toast("Nothing to report yet");const txt=JSON.stringify(r.report,null,2);try{await navigator.clipboard.writeText(txt);toast("Report copied. Save it as compat/reports/"+r.filename)}catch(e){prompt("Copy this report and save it as compat/reports/"+r.filename,txt)}})}
+$("fwSave").onclick=async()=>{const r=await api("/api/firmware",{firmware:$("fw").value,model:$("model").value});$("fwMsg").textContent=r.ok?"Saved":"Could not save"};$("tabMy").onclick=()=>show(S.connected?2:1);
+function setupFlow(rid){
+  if(!S.connected){toast("Connect your PS5 first");$("browse").classList.add("hide");$("stepper").classList.remove("hide");show(1);return}
+  $("modal").classList.add("hide");S.game=S.games.find(g=>g.id===rid);S.noauto=false;$("browse").classList.add("hide");$("stepper").classList.remove("hide");pickDisc()}
+const NOUN={xbox360:"disc",xbox:"disc",gamecube:"disc",wii:"disc",ps1:"disc",ps2:"disc",ps3:"disc",psp:"disc",n64:"ROM",snes:"ROM",gba:"ROM","3ds":"game file",folder:"game folder",file:"file",apk:"file",ipa:"file",jar:"file",xbox360pkg:"game package"};
+async function itemData(id){return B.cache[id]||(B.cache[id]=await api("/api/store/item",{id}))}
+async function showItem(id){
+  $("mbox").className="card box wide";$("mbox").innerHTML=`<div class="dh"><div class="bart" style="--h:${hue(id)}"></div><div style="flex:1"><span class="skel" style="width:60%;height:22px"></span><br><br><span class="skel" style="width:90%;height:12px"></span></div></div>`;$("modal").classList.remove("hide");
+  const r=await itemData(id);if(r.error){$("mbox").innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
+  const e=r.item,on=onPS5(id),v=on&&S.apps[id].version;
+  const guide=r.recipe&&!r.recipe_kind;
+  const act=guide?(on?`<button class="ghost" disabled>On your PS5${v?" · v"+esc(v.replace(/^v/,"")):""}</button>`:e.installable?`<button id="dGet">Install and show the steps</button>`:"")
+   :r.recipe?`<button id="dSet">Install${on?" the game files":" and set up"} with my ${NOUN[r.recipe_kind]||"file"}</button>`+(!on&&e.installable?`<button class="ghost" id="dGet">Just the app</button>`:"")
+   :on?`<button class="ghost" disabled>On your PS5${v?" · v"+esc(v.replace(/^v/,"")):""}</button>`
+   :(e.installable?`<button id="dGet">Install</button>`:`<button disabled>Not installable here</button>`);
+  $("mbox").innerHTML=`<div class="dh"><img class="dbg" src="/art/${id}.jpg" alt="" onerror="this.remove()"><div class="bart" style="--h:${hue(id)}"><span>${esc(e.name[0])}</span><img src="/art/${id}.jpg" alt="" onerror="this.remove()"></div>
+   <div style="flex:1;min-width:0"><h2>${esc(e.name)}</h2><div class="meta2">${esc(PLAT[e.console]||"Other")}${e.author?" · by "+esc(e.author):""}${e.version?" · v"+esc(e.version.replace(/^v/,"")):""}${e.size?" · "+esc(e.size):""}${e.released?" · "+esc(e.released):""}</div>
+   <p style="margin:8px 0 0">${esc(e.blurb)}</p>${on?`<p class="mut" style="margin:6px 0 0">On your PS5${v?" (v"+esc(v.replace(/^v/,""))+")":""}${r.recipe?"":". RecompStore keeps it updated."}</p>`:""}</div></div>
+   ${e.needs||r.recipe_needs?`<div class="need"><b>What you bring</b>${esc(e.needs||r.recipe_needs)}</div>`:""}
+   ${e.description&&e.description.trim()!==(e.blurb||"").trim()&&!e.description.trim().startsWith((e.blurb||"~").trim())?`<div class="dtext">${esc(e.description)}</div>`:""}
+   ${e.manual?`<details><summary>Setting it up by hand</summary><div class="dtext">${esc(e.manual)}</div></details>`:""}
+   ${guide?`<div class="note"><b>Steps</b><br>${r.recipe_after.map(esc).join("<br>")}</div>`:""}
+   ${r.recipe&&!on&&!guide?`<div class="note">${r.recipe_formats?`<b>Accepted formats:</b> ${esc(r.recipe_formats)}<br>`:""}Pick your ${NOUN[r.recipe_kind]||"file"} and I do the rest: I install the app on your PS5, then send it to the right folder.</div>`:""}
+   ${r.recipe&&on&&!guide?`<div class="note">${r.recipe_after.map(esc).join("<br>")}</div>`:""}
+   <div class="actions">${act}<button class="ghost" onclick="$('modal').classList.add('hide')">Close</button><a class="mut" style="align-self:center;margin-left:auto" href="https://recompstore.com/game/${esc(id)}" target="_blank" rel="noopener">On recompstore.com</a></div>`;
+  if($("dGet"))$("dGet").onclick=()=>getFlow(id);
+  if($("dSet"))$("dSet").onclick=()=>setupFlow(r.recipe)}
+async function getFlow(id){
+  if(!S.connected){toast("Connect your PS5 first");$("modal").classList.add("hide");$("browse").classList.add("hide");$("stepper").classList.remove("hide");show(1);return}
+  const r=await itemData(id),e=r.item;if(r.recipe)return confirmInstall(r.recipe);
+  $("mbox").className="card box";
+  $("mbox").innerHTML=`<h2>Install ${esc(e.name)} on your PS5?</h2><p>I download it from its developer's GitHub release (${esc(e.repo)}), check it against the checksum GitHub publishes, and copy it to your PS5 next to your other apps. Then I add the record RecompStore keeps, so the store lists it as installed and keeps it updated. I never overwrite an app that is already there.</p>
+   ${e.needs?`<div class="need"><b>You will still need</b>${esc(e.needs)}</div>`:""}
+   <div class="actions"><button class="ghost" onclick="$('modal').classList.add('hide')">Cancel</button><button id="doGet">Install the app</button></div>`;
+  $("modal").classList.remove("hide");
+  $("doGet").onclick=async()=>{$("modal").classList.add("hide");const x=await api("/api/appinstall",{...creds(),game:id});toast(x.ok?`Installing ${e.name}…`:x.error);refreshJobs()}}
+function dockUpdate(js){const act=js.filter(j=>j.status==="queued"||j.status==="running").length;
+  $("hCount").textContent=js.length;$("dockBtn").classList.toggle("busy",act>0);
+  if(act>(S.lastAct||0))$("side").classList.add("open");S.lastAct=act}
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){if(!$("modal").classList.contains("hide"))$("modal").classList.add("hide");else $("side").classList.remove("open");return}
+  if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){const i=!$("browse").classList.contains("hide")?$("bq"):$("s2").classList.contains("hide")?null:$("q");if(i){e.preventDefault();i.focus()}}});
+$("offlineBtn")&&($("offlineBtn").onclick=()=>openBrowse());
+$("dockBtn").onclick=()=>$("side").classList.toggle("open");$("dockClose").onclick=()=>$("side").classList.remove("open");
+async function refreshJobs(){
+  let r;try{r=await api("/api/jobs")}catch(e){return}
+  const js=r.jobs;for(const j of js){if(j.finished&&!S.seen[j.id]){S.seen[j.id]=1;if(j.kind==="app"&&j.status==="done"){loadApps();api("/api/connect",creds()).then(c=>{if(c.ok){S.installed=c.installed;renderGames()}})}else if(S.connected&&S.installed[j.game])loadStatus(j.game)}}$("qCount").textContent=js.filter(j=>j.status==="queued"||j.status==="running").length;dockUpdate(js);
+  $("clearBtn").classList.toggle("hide",!js.some(j=>j.finished));
+  if(!js.length){$("jobs").innerHTML='<div class="empty">Nothing yet.<br>Pick a game and its files to add a transfer.</div>';return}
+  const now=Date.now();
+  $("jobs").innerHTML=js.slice().reverse().map(j=>{
+    const p=j.progress,pc=p.total?Math.floor(100*p.done/p.total):0;let sp=S.speed[j.id];
+    if(j.status==="running"){if(!sp||p.done<sp.d)sp=S.speed[j.id]={t:now,d:p.done,v:0};else if(now-sp.t>1500){const v=(p.done-sp.d)/((now-sp.t)/1000);sp.v=sp.v?sp.v*.7+v*.3:v;sp.t=now;sp.d=p.done}}
+    const eta=sp&&sp.v>1e4&&p.total?" · "+fmtT(Math.round((p.total-p.done)/sp.v))+" left":"";
+    const cur=j.steps.length?j.steps[j.steps.length-1].label:"";
+    const newest=Math.max(...js.filter(x=>x.status==="done"&&x.game===j.game).map(x=>x.id)),older=j.status==="done"&&j.id!==newest;
+    const body=j.status==="running"?`<div class="bar run"><i style="width:${pc}%"></i></div><div class="meta"><span>${pc}%${p.total?" · "+gb(p.done)+" of "+gb(p.total):""}</span><span>${sp&&sp.v>1e4?(sp.v/1e6).toFixed(1)+" MB/s":""}${eta}</span></div><div class="cur">${esc(cur)}${p.label?" · "+esc(p.label):""}</div>`
+     :j.status==="queued"?'<div class="cur">Waiting for the earlier transfer to finish.</div>'
+     :older?"":j.status==="done"?`<div class="good" style="margin:10px 0 0"><b>Now on your PS5:</b><ol class="after">${j.after.map(a=>`<li>${esc(a)}</li>`).join("")}</ol></div>`
+     :j.status==="failed"?`<div class="err" style="margin:10px 0 0">${esc(j.error?j.error.message:"")}</div>`:"";
+    const btn=(j.status==="queued"||j.status==="running")?`<button class="ghost sm" onclick="cancelJob(${j.id})">${j.status==="queued"?"Remove":"Cancel"}</button>`:(j.status==="failed"&&S.sub[j.id]?`<button class="sm" onclick="retry(${j.id})">Try again</button>`:"");
+    return `<div class="job${older?" slim":""}"><div class="jh"><div><b>${esc(j.name)}</b><small>${esc(j.disc)}</small></div><span class="pill ${j.status}">${LAB[j.status]}</span></div>${body}
+     <div class="actions" style="margin-top:10px">${btn}</div><details ${open.has(j.id)?"open":""} ontoggle="this.open?open.add(${j.id}):open.delete(${j.id})"><summary>Details</summary><pre>${esc(j.log.join("\n"))}</pre></details></div>`}).join("")}
+async function cancelJob(id){await api("/api/cancel",{id});refreshJobs()}
+async function retry(id){const r=await api("/api/start",S.sub[id]);if(r.ok){S.sub[r.id]=S.sub[id];toast("Added again")}else toast(r.error);refreshJobs()}
+$("clearBtn").onclick=async()=>{await api("/api/clear",{});refreshJobs()};
+setInterval(refreshJobs,1200);
+
+(async()=>{const c=await api("/api/config");if(c.ip){$("ip").value=c.ip;$("port").value=c.port;$("user").value=c.user||""}show(1);refreshJobs();if(c.ip)await connect(true);const h=decodeURIComponent(location.hash.slice(1));if(h==="transfers"){$("side").classList.add("open")}else if(h==="compat"){await openCompat()}else if(h.startsWith("browse")){await openBrowse(h.slice(7)||undefined)}else if(h.startsWith("game:")){S.game=S.games.find(g=>g.id===h.slice(5));if(S.game&&S.connected){S.noauto=true;pickDisc()}}else if(h.startsWith("item:")){await openBrowse();showItem(h.slice(5).replace(/[^A-Za-z0-9_-]/g,""))}})();
+</script></body></html>

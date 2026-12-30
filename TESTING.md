@@ -1,0 +1,156 @@
+# Needs testing on a real PS5
+
+Nothing here has been run on a real console unless it says so. Update this file as things get tested.
+
+## Verified on the console
+
+- Super Mario World: app install + ROM send + shows in RecompStore.
+- Gears of War 2: disc + 3 title-update files; status reads 2 of 2 after the game unpacks them.
+- Read-only status sweep of all installed apps (`python3 run.py scan`) matches what is on the console.
+
+## Features to test
+
+- [ ] One-flow install (app install, then send files) on a game other than Super Mario World.
+- [ ] `.part` uploads: pull the network mid-transfer, confirm the game shows 'Sending now' and not 'installed', and that it resumes.
+- [ ] 'What the game said last time it ran' note (reads `<app>/logs/*.log`) appears when files are waiting but not accepted.
+- [ ] Per-game cards for multi-game apps (Saints Row, Jak, Prototype).
+- [ ] New 'Install' buttons in Browse (one verb for every game) and the detail page.
+- [ ] Disc recognition on real images: Wii (ISO/WBFS/RVZ/CISO), PS1 raw .bin, PS3 ISO, Xbox 360 XISO, original Xbox.
+- [ ] VPN message: connect a VPN that takes the LAN route and confirm the app says why the PS5 cannot be reached.
+
+## Recipes (each: send a real disc/ROM, open the game, confirm it starts and the app reads 'installed')
+
+Marked `unverified` means the README only names the release, so the app cannot check the disc itself.
+
+| Recipe | Title ID | Method | Notes |
+|---|---|---|---|
+| saintsrow | PPSA54107 | copy |  |
+| gta4 | PPSA94004 | copy |  |
+| prototype | PPSA08408 | copy |  |
+| fable2 | PPSA99214 | extract |  |
+| mkdd | PPSA94042 | copy |  |
+| banjo | PPSA99464 | copy |  |
+| melee | PPSA98994 | copy |  |
+| oot | PPSA99320 | copy |  |
+| windwaker | PPSA99309 | copy |  |
+| sunshine | PPSA99312 | copy |  |
+| minecraft | PPSA73642 | guide |  |
+| burnout3 | PPSA99316 | copy | unverified: the North American Xbox release |
+| jsrf | PPSA69431 | copy | unverified: the USA release |
+| crimsonskies | PPSA53021 | copy | unverified: the USA release |
+| eternaldarkness | PPSA99314 | copy |  |
+| sm64 | PPSA99310 | copy |  |
+| dusklight | PPSA99305 | copy |  |
+| halo | PPSA99500 | copy |  |
+| speedbreaker | PPSA90505 | copy |  |
+| sims2 | PPSA99145 | copy |  |
+| infamous | PPSA95463 | copy |  |
+| rdr2 | PPSA91899 | guide |  |
+| jak | LAPY77001 | delegate |  |
+| budokai3 | PPSA93004 | extract | unverified: the Xbox 360 release |
+| wweallstars | PPSA92111 | extract |  |
+| skate3 | PPSA93003 | extract | unverified: the Xbox 360 release |
+| svr2008 | PPSA92008 | copy |  |
+| svr2007 | PPSA92007 | extract | unverified: the USA/Canada release |
+| svr2011 | PPSA92011 | extract |  |
+| wwe2k14 | PPSA92014 | extract | unverified: the Xbox 360 release |
+| wwe13 | PPSA92013 | extract | unverified: the Xbox 360 release |
+| nbastreet | PPSA93007 | extract | unverified: the Xbox 360 release |
+| fifastreet | PPSA92012 | extract | unverified: the Xbox 360 release |
+| reundr | PPSA99025 | copy | unverified: the USA Xbox release |
+| reundr2 | PPSA99027 | copy | unverified: the USA Xbox release |
+| reking | PPSA99063 | copy | unverified: the USA Xbox release |
+| resplit2 | PPSA92640 | copy | unverified: the USA Xbox release |
+| gtasaxbox | GTASA-XBOX | copy | unverified: the USA Xbox release |
+| oogie | PPSA90030 | copy | unverified: the USA Xbox release |
+| crackdown | PPSA53070 | copy |  |
+| mgr | PPSA48080 | copy |  |
+| stranglehold | PPSA86074 | copy |  |
+| civrev | PPSA20080 | copy |  |
+| deadspace2 | PPSA94108 | copy |  |
+| tron | PPSA90120 | copy |  |
+| cod3 | PPSA90121 | copy | unverified: the USA or Europe release |
+| dantes | PPSA99343 | copy | unverified: the Xbox 360 release |
+| darkness | PPSA99301 | copy | unverified: the Xbox 360 release |
+| mk9 | PPSA95290 | copy |  |
+| grfs | PPSA95210 | copy |  |
+| aot | PPSA95310 | copy |  |
+| tekkentag2 | PPSA99536 | copy | unverified: the Xbox 360 release |
+| vcsreloaded | PPSA94010 | copy |  |
+| frequency | PPSA64010 | copy |  |
+| dusklight2 | PPSA99640 | copy |  |
+| wariolandshake | PPSA99427 | copy |  |
+| smg2faceship | PPSA96402 | copy |  |
+| asurawrath | PPSA43817 | copy |  |
+| project8 | PPSA90608 | copy | unverified: the USA or Europe release |
+| tna | PPSA94007 | copy | unverified: the Xbox 360 release |
+| ghwor | PPSA98683 | copy | unverified: the Xbox 360 release |
+| policenauts | PPSA77066 | copy |  |
+| legaia | PPSA77068 | copy | unverified: a USA disc (its instructions give no serial number) |
+| rush2 | PPSA69423 | copy |  |
+| waverace64 | PPSA69424 | copy |  |
+| dk64 | PPSA64064 | copy |  |
+| conker | PPSA64065 | copy |  |
+| conker2 | PPSA92064 | copy |  |
+| sm64coop | PPSA99643 | copy |  |
+| animalcrossing | PPSA99660 | copy |  |
+| prosperowake | PPSA99380 | copy |  |
+| twinsnakes | PPSA42069 | copy |  |
+
+## No recipe yet (READMEs too vague to write one without guessing)
+
+- Chrono Cross (`/data/cc`, file names only in the app's `discs.txt`), Parasite Eve 1 and 2 (PC-style README, PS5 layout unclear), Legend of Dragoon.
+- Second Coat: London (PS2, SCUS-97133): disc folder not stated. ICO (`/data/ico/PPSA99031/`, file name depends on region).
+- Dreamcast (Ecco, Soul Calibur), Saturn (Shining Force III), arcade (OutRun): multi-file images; need a real set to design the check.
+- GoldenEye + Perfect Dark: each folder needs both N64 ROMs; GoldenEye ROM hash not known. Battleship Remix needs a patched Smash Remix ROM with no known hash.
+- Majora's Mask: needs `mm.o2r` made on a PC.
+- Many Xbox 360 games (Max Payne 3, Burnout Revenge, Forza Horizon, Spider-Man: Edge of Time and others) need extraction or a build on a PC.
+
+## Change log
+
+- Browse and the game page now say "Install" for every game (a tag says "Guided setup" or "Add your files by hand").
+- `python3 run.py scan`: read-only inventory of any PS5.
+- Wii disc recognition (plain and packed images), Wario Land: Shake It! and Super Mario Galaxy 2 (FaceShip) recipes.
+- Game-log note when files are waiting but not accepted.
+- VPN detection in the connection error.
+
+## Design pass (check in the browser)
+
+- [ ] My PS5: summary tiles (games on PS5 / need game files / fully set up) filter the list; cards have a coloured top edge by state.
+- [ ] Transfers is a floating dock: opens by itself when a transfer starts, `Transfers` button in the header toggles it, `Esc` closes it.
+- [ ] Stepper shows only on the Disc and Finish steps.
+- [ ] Disc step: no dead "Disc needed" button; "Scan again" instead.
+- [ ] Game page: blurred cover header, "What you bring" taken from the recipe, no repeated description.
+- [ ] Browse: platform filter is one scrolling row; the "Other" chip is no longer selected by default.
+- [ ] First run (no saved console): start page with three checks, "Find my PS5", "Just browse the store".
+- [ ] `/` focuses the search box, `Esc` closes dialogs.
+
+## Added later (all untested on a console)
+
+- New recipe types: **folder** (an installed PC game folder, found by a marker file such as `Blur.exe`, also looked for in Steam library folders; the marker goes last so seeing it on the console means the whole folder arrived) and **file** (one data file by name: DIABDAT.MPQ, pak0.pak, pak0.pk3, DOOM WADs).
+  - Folder recipes: Blur5, Blur (Sahin), Need for Speed Most Wanted (Black Box), GTA San Andreas (GETSU), Shadow of the Tomb Raider (GETSU), Sons of the Forest (GETSU).
+  - File recipes: Diablo (DevilutionX), vkQuake, Quake III, DOOM.
+  - Try one small one first (Diablo's DIABDAT.MPQ, or DOOM.WAD) before a multi-GB folder.
+- Disc recipes from release notes: Chrono Cross (`.cue` written by the helper), ICO, Second Coat: London, Parasite Eve, Legend of Dragoon (4 discs), Geometry Wars 2, FFTA, Kid Icarus: Uprising (decrypted .3ds), Monster Hunter Freedom Unite, Spider-Man: Edge of Time, Max Payne 3 (send disc 1 and disc 2 as two runs; Title Update 9 file `tu00000001_00000000`), Burnout Revenge, NBA Jam: On Fire, Ninja Gaiden II, Eternal Sonata, reSOT, SSX 3, Def Jam: Fight for NY.
+  - Geometry Wars 2 and Max Payne 3: the app deletes or consumes its input after the first start, so the status may drop back to "missing" afterwards. Check and add an "unpacked" rule if so.
+- Check on the console that the following folders really are where the apps read them: `/data/xerenge/game`, `/data/eternalsonata/360-pal`, `/data/reSOT/xbox-retail`, `/data/SSX3`, `/data/lod/disc`, `/data/cc`, `/data/ico/PPSA99031`, `/data/secondcoatlondon`, `/data/mhforever/games`, `/data/FFTARecomp`.
+- Mobile games (Hydroid family, Among Us, ProsperoBlox, Minecraft Bedrock, Infinity Blade 1-3, Bounce Tales): your own `.apk`/`.xapk` (or `.ipa`, `.jar`) goes into the app's `game` folder (ProsperoBlox: `/data/hydroid/games`, Bounce Tales: `/data/BounceTales/game.jar`, Minecraft: `game/minecraft.apk`, single APK only). The helper reads the package name from the file; a file it does not know is still accepted, with a warning on recipes that have no package name (Sonic Boom, Cut the Rope, Infinity Blade). Package names for the others came from memory: confirm one by sending a real file.
+- Folder recipes added later: NiGHTS into Dreams (Steam folder into app dir), OutRun 2006 (`pc/`), NFS SE (`NFSSE/`). Untested; the OutRun README names a different title id (PPSA99808) than the catalog (PPSA99815).
+- Guided recipes (app installs, then exact steps are shown): BOTW SavageWind, Super Odyssey, SmashStation, MHGU, Pokopia, Xenoblade, Mario Kart World Pit Stop, Star Fox BRPS64. Each needs keys or a dump built on a computer, so the helper only installs the app. Check each release zip name still matches (the pattern was taken from the latest release at the time).
+- Arcade ROM zips by file name: Daytona USA (`daytona.zip` + `daytona93.zip` into `roms/`), OutRunners (`orunners.zip` beside eboot.bin).
+- Folder recipes: Morrowind (`assets/Data Files`, marker Morrowind.esm), Half-Life (`valve`, marker liblist.gam).
+
+## Coverage push (279 recipes)
+
+Every installable *game* in the catalog now has a recipe (checked against the saved catalog, 2026-12-30). Tools, apps and emulators (260) install through the generic installer and have no files to send.
+
+- **Real file/folder/disc recipes** (the helper sends your files): the ones listed above, plus Sega Rally (`srallyc.zip` into `rom/`), Unreal Tournament 3 (`game/`), Engstrom/Juiced (`/data/engstrom`), World of Padman (`wop/`), Majora's Mask (`assets/mm.o2r`), Fatal Frame III ReiPan (`/data/ReiPan`), Parasite Eve 2 (serials from memory), Naughty Bear (`game/`), IzunaRecomp (app root).
+- **Guided recipes** (~110): install the app, then show exact steps taken from the project's README or the store's own setup text. Anything that needs a build or conversion on a computer is a guide, not an automated send. "Nothing to bring" guides are games that need no files.
+- The marker file names for UT3 (`UTGame`), World of Padman (`pak0.pk3`), Engstrom (`scripts.dat`), Doom 3 are guesses from READMEs: if your real folder is not recognised, add it by pasting the path.
+- Next to check against real copies: whether each guide's folder paths still match the project's current release.
+- Rolling "tested on your PS5" list: automatic. The helper records a recipe in ~/.ps5-recomp-helper/tested.json whenever it reads your console and every check for it passes, or a send finishes. Cards show a green "tested" tag. List it with: python3 run.py tested. It only proves the setup state on your console, not that the game then runs.
+- Compatibility tab: firmware box, per-game result (plays / has problems) and note, "Copy report" (no address, file name or account in it), community reports read from `compat/reports/*.json` (see `compat/README.md`). Check the report text before sharing.
+- Accepted file formats are declared per recipe (`exts`). Today: Dusklight `.iso`/`.ciso`, Wind Waker `.iso`/`.gcm`/`.ciso`, Super Mario Galaxy 2 `.rvz`, Wario Land: Shake It! ISO/WBFS/CISO/RVZ/WIA. A right-game-wrong-format image now says what to convert to. Not yet supported although the project reads them: CHD (ICO, Parasite Eve) and Wii GCZ, because identifying them needs decompression.
+- `python3 run.py --offline` and a fresh (under 6 hours) catalog copy mean restarts do not contact recompstore.com.
+- Always restart the helper with ./restart.sh: it refuses while a transfer is running.
+- Firmware is read from the console (ShadowMount+'s debug log "FW: 14.42", kstuff's log `fwver=0x1442`), read only; the console model cannot be read, so pick it in the Compatibility tab. Typing a firmware by hand stops auto-detecting until you clear the box. The 12 games you said work were marked "Plays fine" on firmware 14.42, PS5 (base). inFAMOUS and SpeedBreaker finished sending after that and are left as "Not tried yet".

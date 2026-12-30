@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.env
+*.part
+# your own data lives in ~/.ps5-recomp-helper, outside this folder, and is never part of the project
