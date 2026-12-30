@@ -394,6 +394,15 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
 .ncard.slim{padding:12px 20px!important;margin-top:8px!important;background:none!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important}
 .ncard.slim .nh{display:flex;justify-content:space-between;align-items:center;gap:12px}.ncard.slim b{font-size:15px;font-weight:500;color:var(--mut)}.ncard.slim .mut{font-size:13px}
 .rescan{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 2px 4px}
+
+/* compatibility: one calm column, cover on each row */
+#compat{max-width:980px;margin-left:auto!important;margin-right:auto!important}
+#cmpList{max-width:none}
+.cr{grid-template-columns:54px minmax(0,1.3fr) minmax(0,1.5fr)!important;grid-template-areas:"t n s" "t n a";align-items:center;column-gap:16px;row-gap:8px;padding:14px 6px!important;border-radius:0!important}
+.cr .cth{grid-area:t;grid-row:1/3;width:54px;height:72px;object-fit:cover;border-radius:9px;box-shadow:0 6px 14px rgba(0,5,25,.5),0 0 0 1px rgba(255,255,255,.16)}
+.cr .cn{grid-area:n;grid-row:1/3}.cr .cs{grid-area:s;flex-wrap:nowrap}.cr .ca{grid-area:a;display:flex;gap:8px;justify-content:flex-end}
+.cr .cs select{flex:0 0 130px}
+@media(max-width:900px){.cr{grid-template-columns:54px 1fr!important;grid-template-areas:"t n" "s s" "a a"}.cr .ca{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.xmb{gap:6px}.xmb .tab em{font-size:11px}.xmb .tab .ic{width:36px;height:36px}.top{padding:12px 14px 4px}}
 </style></head><body class="settled"><div id="bgart" aria-hidden="true"></div><canvas id="wave" aria-hidden="true"></canvas>
@@ -822,12 +831,12 @@ async function openCompat(){
   const ids=Object.keys(S.tested).sort((a,b)=>S.tested[b].last.localeCompare(S.tested[a].last));
   const fmt=f=>f?esc((f.format||"file").toUpperCase())+(f.kind?" · "+esc(f.kind):"")+(f.size?" · "+(f.size/1e9).toFixed(1)+" GB":""):"seen already set up (no file sent by this helper)";
   const okIds=ids.filter(id=>S.tested[id].result==="plays"||S.tested[id].result==="works");
-  $("cmpWall").innerHTML=okIds.length?`<div class="sec">Working on your PS5 · ${okIds.length}</div><div class="wall">${okIds.map(id=>{const g=(S.games||[]).find(x=>x.id===id);return g?`<div class="wc" title="${esc(g.name)}"><img src="/art/${g.title}.jpg" alt="" onerror="this.src='/art/${g.id}.jpg'"><small>${esc(g.name)}</small></div>`:""}).join("")}</div>`:"";
+  $("cmpWall").innerHTML=""&&okIds.length?`<div class="sec">Working on your PS5 · ${okIds.length}</div><div class="wall">${okIds.map(id=>{const g=(S.games||[]).find(x=>x.id===id);return g?`<div class="wc" title="${esc(g.name)}"><img src="/art/${g.title}.jpg" alt="" onerror="this.src='/art/${g.id}.jpg'"><small>${esc(g.name)}</small></div>`:""}).join("")}</div>`:"";
   $("cmpList").innerHTML=ids.length?`<div class="cmp">`+ids.map(id=>{const g=(S.games||[]).find(x=>x.id===id),t=S.tested[id],f=(t.files||[])[0],c=com[id];
-    return `<div class="cr" data-id="${id}"><div class="cn"><b>${esc(g?g.name:id)}</b><small>${t.how==="sent"?"Sent and verified":"Setup verified"} ${esc(t.last)}${t.fw?" · firmware "+esc(t.fw):""}${t.model?" · "+esc(t.model):""}</small><small>${fmt(f)}</small></div>
+    return `<div class="cr" data-id="${id}"><img class="cth" src="/art/${g?g.title:id}.jpg" alt="" onerror="this.style.visibility='hidden'"><div class="cn"><b>${esc(g?g.name:id)}</b><small>${t.how==="sent"?"Sent":"Verified"} ${esc(t.last)}${t.fw?" · firmware "+esc(t.fw):""}${t.model?" · "+esc(t.model):""}${c?" · "+c.count+" community report"+(c.count===1?"":"s"):""}</small>${f?`<small>${fmt(f)}</small>`:""}</div>
       <div class="cs"><select data-res="${id}"><option value="">Not tried yet</option><option value="plays"${t.result==="plays"?" selected":""}>Plays fine</option><option value="problems"${t.result==="problems"?" selected":""}>Has problems</option></select>
-      <input data-note="${id}" placeholder="Note (optional)" value="${esc(t.notes||"")}" maxlength="300"><button class="ghost sm" data-rep="${id}">Copy report</button><button class="ghost sm" data-share="${id}" title="Opens GitHub with the report filled in. You review it and send it as a pull request.">Share on GitHub</button></div>
-      <div class="cc">${c?`${c.count} community report${c.count===1?"":"s"}${c.firmware.length?" · fw "+c.firmware.map(esc).join(", "):""}`:"No community reports yet"}</div></div>`}).join("")+`</div>`
+      <input data-note="${id}" placeholder="Note (optional)" value="${esc(t.notes||"")}" maxlength="300"></div><div class="ca"><button class="ghost sm" data-rep="${id}">Copy report</button><button class="ghost sm" data-share="${id}" title="Opens GitHub with the report filled in. You review it and send it as a pull request.">Share on GitHub</button></div>
+      </div>`}).join("")+`</div>`
     :`<div class="empty">Nothing yet. Games show up here once the helper has seen them fully set up on your PS5.</div>`;
   document.querySelectorAll("[data-res],[data-note]").forEach(el=>el.onchange=async()=>{const id=el.dataset.res||el.dataset.note;const row=el.closest(".cr");await api("/api/compat/result",{game:id,result:row.querySelector("select").value,notes:row.querySelector("input").value});toast("Saved")});
   document.querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{const r=await api("/api/compat/report",{game:b.dataset.share});if(!r.ok)return toast("Nothing to report yet");window.open(r.url,"_blank","noopener");toast("GitHub opened with your report filled in. Check it, then press Propose new file")});
