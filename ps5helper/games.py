@@ -539,8 +539,6 @@ GAMES += [
            ["On the PS5 open OpenRCT2. On first start it takes your RollerCoaster Tycoon 2: the GOG offline installer (.exe and .bin), the installed game folder (with Data, ObjData, Scenarios, Tracks, Landscapes), or a ZIP of that folder.", "Choose the files in the app's own page from a phone or computer on the same network."]),
     _guide('rekhcom', 'ReKHCoM', 'PPSA98511', 'darkxex/ReKHCom-PS5', 'Chain of Memories ROM (GBA)',
            ["On a Windows PC, extract ReKHCoM from the project's release and use Install ROM with your own Chain of Memories cartridge dump (EU, US or JP).", "Then follow the project's page for copying the prepared files to the PS5."]),
-    _guide('battleshipremix', 'BattleShip Remix', 'PPSA99264', 'lucasliet/BattleShip-remix', 'Smash Remix 2.0.1 ROM (make it with smashremix.net/patcher)',
-           ["Make a Smash Remix 2.0.1 ROM with smashremix.net/patcher from your own Smash 64 ROM, and name it baserom.remix.z64.", "Copy it into /data/homebrew/PPSA99264/ next to eboot.bin. The first launch extracts what it needs."]),
     _guide('clanbomber', 'ClanBomber', 'PPSA77028', 'GUMMIBRI/ClanBomber-PS5', 'PS5 homebrew launcher; bundled game assets included. Install the game ZIP, not the separate source archive.',
            ["Nothing to send: the game's files come with the app. Install the game ZIP, not the source archive."]),
     _guide('ct5', 'CT5 HD-2D', 'PPSA28361', 'savageforengland-hue/Triggered-Chrono-RecompHD2D', 'USA copy of the game',
@@ -573,8 +571,6 @@ GAMES += [
            ["Copy your unmodified Project Dream PC files into /data/homebrew/PPSA99977/game/."]),
     _guide('revolt', 'Re-Volt', 'PPSA99806', 'tibelchior/ReVolt-PS5', 'RVGL Game files',
            ["Install the title, then add your own RVGL game files to it as the project's page describes. Cheat file unlock-all.txt (next to eboot.bin) opens all cars and tracks."]),
-    _guide('tmnt4', 'TMNT IV: Turtles in Time', 'PPSA99452', 'thesmokesession-bit/tmnt4-ps5', 'Turtles in Time SNES ROM (USA)',
-           ["Copy your USA Turtles in Time SNES ROM to /data/homebrew/PPSA99452/rom/tmnt4.sfc, then start the game."]),
     _guide('daytona2', 'Daytona USA 2', 'PPSA99811', 'tibelchior/DaytonaUSA2-PS5', 'dayto2pe.zip arcade ROM and the PC release',
            ["Copy your arcade ROM set dayto2pe.zip, and the ui folder from DaytonaUSA2-0.0.18-PC.zip, into /data/homebrew/PPSA99811/pc, then start the game."]),
     _guide('scudrace', 'Scud Race', 'PPSA99816', 'tibelchior/ScudRace-PS5', 'scud.zip arcade ROM and the PC release',
@@ -639,8 +635,6 @@ GAMES += [
            ["Follow the project's page with your SOFTDRINK 2K28 ISO (made with 2K5 Mod Studio)."]),
     _guide('sts2', 'Slay the Spire 2', 'PPSA57202', 'JohnsGoated/slay-the-spire-2-ps5-port', 'Steam copy of Slay the Spire 2 (Windows version), a way to copy files to the PS5 (FTP or a file manager), abou',
            ["Copy your Steam Slay the Spire 2 (Windows version) files to the PS5 as the project's page lists (about 3.5 GB free)."]),
-    _guide('lambo', 'Automobili Lamborghini: Recompiled', 'PPSA91300', 'alondero/automobililamborghini-recomp', 'USA ROM, named Automobili Lamborghini (USA).z64',
-           ["Use an unheadered 4 MiB big-endian dump named 'Automobili Lamborghini (USA).z64' and place it as the project's page says."]),
     _guide('waw', 'World at War Builder', 'PPSA99242', 'somebody133/world-at-war-ps5', 'decrypted xbox 360 game',
            ["Use the project's builder with your decrypted Xbox 360 World at War files, then copy the result to the PS5."]),
     _guide('knockoutcity', 'Knockout City', 'PPSA94050', 'CallMeBrado/Knockout-City-PS5', 'A free Steam account, about 24 GB of space, and a free Pirate Radio account to play online',
@@ -665,10 +659,6 @@ GAMES += [
            ["Put your Amiga disk image (.adf of the Kixx release or a common crack) where the project's page says."]),
     _guide('cannonball', 'CannonBall PS5', 'PPSA98537', 'JJBurtenshaw/CannonBall-PS5', 'outrun.zip (sitdown/upright, Rev B) [MAME ROM set, unzipped into /roms/ folder)',
            ["Put your outrun.zip MAME ROM set (sitdown/upright, Rev B), unzipped, into the roms folder of /data/homebrew/PPSA98537, then start the game."]),
-    _guide('goldeneye', 'GoldenEye 007', 'PPSA64008', 'thesmokesession-bit/perfect-eye', 'Perfect Dark and GoldenEye 007 ROMs (N64, USA), Optional XBLA version of the games for HD textures and better ',
-           ["Open the app from the console and add your USA Perfect Dark and GoldenEye 007 ROMs as the project's page says. The XBLA copies are optional (HD textures)."]),
-    _guide('perfectdark', 'Perfect Dark', 'PPSA64007', 'thesmokesession-bit/perfect-eye', 'Perfect Dark ROM (N64, USA Rev 1)',
-           ["Add your USA Perfect Dark ROM (Rev 1) as the project's page says."]),
     _guide('ringracers', "Dr. Robotnik's Ring Racers", 'PPSA99620', 'premohq/PS5-RINGRACERS', 'Internet on the first start',
            ["Nothing to send. The app needs internet on the first start."]),
     _guide('mugen', 'MUGEN Unleashed', 'PPSA99736', 'scristopher/mugen-unleashed', 'To add characters, put them in the chars folder and stages in the stages folder, then list them in data/select',
@@ -805,6 +795,27 @@ GAMES += [
     _guide('propinballfj', 'Pro Pinball: Fantastic Journey', 'PPSA99822', 'tibelchior/ProPinball-PS5', 'Needs your own game files',
            ["Copy dat/, FJOURNEY.EXE, PICN1113.DLL and winst.cfg from your own Pro Pinball: Fantastic Journey into /data/homebrew/PPSA99822/game/FJ/ as the project's page says."]),
     _file("mm64", "Majora's Mask (2 Ship 2 Harkinian)", "PPSA99621", "mshivam019/tmm64-ps5", "mm.o2r", "mm.o2r, extracted from your own Majora's Mask ROM with desktop 2Ship 5.0.1", sub="assets"),
+    _simple("lamborghini", "Automobili Lamborghini: Recompiled", "USA Nintendo 64 ROM", "PPSA91300",
+            [{"kind": "n64", "sha256s": ["cab2467684a58bc19c787423d704a961aa497629763367d9fe691172de58591c"], "label": "Automobili Lamborghini (USA)", "rename": "Automobili Lamborghini (USA).z64"}],
+            patterns=("Automobili Lamborghini (USA).z64",), min_size=1000000, source="alondero/automobililamborghini-recomp",
+            after=["On the PS5, open Automobili Lamborghini: Recompiled. Saves and settings go in the data folder next to the ROM."]),
+    _simple("battleshipremix", "BattleShip Remix", "Smash Remix 2.0.1 ROM", "PPSA99264",
+            [{"kind": "n64", "sha1s": ["13716381ed5e29be2606e0f4724b18fd00789d04"], "label": "Smash Remix 2.0.1", "rename": "baserom.remix.z64"}],
+            patterns=("baserom.remix.z64",), min_size=1000000, source="lucasliet/BattleShip-remix",
+            after=["Make the ROM yourself at smashremix.net/patcher from your own Smash 64 ROM. On the PS5, open BattleShip Remix: the first launch extracts what it needs."]),
+    _simple("tmnt4", "TMNT IV: Turtles in Time", "USA Super Nintendo ROM (1 MB, no copier header)", "PPSA99452",
+            [{"kind": "snes", "crc32s": ["5940bd99"], "label": "Turtles in Time (USA)", "rename": "tmnt4.sfc"}],
+            sub="rom", patterns=("tmnt4.sfc",), min_size=500000, source="thesmokesession-bit/tmnt4-ps5",
+            after=["On the PS5, open TMNT IV. Logs are in tmnt.log in the app folder."]),
+    _simple("perfectdark", "Perfect Dark", "USA Perfect Dark ROM (Rev 1)", "PPSA64007",
+            [{"kind": "n64", "md5s": ["e03b088b6ac9e0080440efed07c1e40f"], "label": "Perfect Dark (USA, Rev 1)", "rename": "perfectdark.z64"}],
+            patterns=("*.z64", "*.n64", "*.v64"), min_size=8000000, source="thesmokesession-bit/perfect-eye",
+            after=["On the PS5, open Perfect Dark. The first start puts the ROM in place. The Xbox 360 (XBLA) version is optional for the HD look: the project's page says where it goes."]),
+    _simple("goldeneye", "GoldenEye 007", "Perfect Dark (USA Rev 1) and GoldenEye 007 (USA) ROMs", "PPSA64008",
+            [{"kind": "n64", "md5s": ["e03b088b6ac9e0080440efed07c1e40f"], "label": "Perfect Dark (USA, Rev 1)", "rename": "perfectdark.z64"},
+             {"kind": "n64", "n64codes": ["NGEE"], "label": "GoldenEye 007 (USA)", "rename": "goldeneye.z64"}],
+            patterns=("*.z64", "*.n64", "*.v64"), min_size=8000000, need=2, source="thesmokesession-bit/perfect-eye",
+            after=["On the PS5, open GoldenEye. It runs on the Perfect Dark engine, so it needs both ROMs. The first start converts the levels (about a minute)."]),
     _x360_assets("burnoutrevenge", "Burnout Revenge", "PPSA92006", "bystritskiy/xerenge-ps5", dest="/data/xerenge/game", skip=(),
                  unverified="the USA Xbox 360 release", after=["On the PS5, open Burnout Revenge. The disc's files are already in place."]),
     _x360_assets("nbajam", "NBA Jam: On Fire Edition", "PPSA91010", "elripalda/nbajam-ps5", unverified="the Xbox 360 release",
@@ -987,6 +998,8 @@ for _g in GAMES:
         for _d in _g["discs"]:
             _d["exts"] = _fm
             _g["formats"] = " or ".join(_fm)
+    if _g["id"] == "goldeneye":
+        _g["unverified"] = "this GoldenEye ROM (it is recognised by its game code NGEE only)"
     if _g["id"] == "legaia":
         _g["unverified"] = "a USA disc (its instructions give no serial number)"
 from . import disc as _discmod
@@ -1021,6 +1034,8 @@ def disc_matches(d, disc):
     if d.get("markers") and not all(m in disc.get("entries", []) for m in d["markers"]):
         return False
     if d.get("decrypted") and not disc.get("decrypted"):
+        return False
+    if d.get("crc32s") and disc.get("crc32") not in d["crc32s"]:
         return False
     if d.get("exts") and not str(disc.get("name", "")).lower().endswith(tuple(d["exts"])):
         return False

@@ -372,7 +372,7 @@ class SelfMatchTest(unittest.TestCase):
             for d in g["discs"]:
                 disc = {"kind": d["kind"], "id": (d.get("ids") or [d.get("id_prefix", "") + ("00000" if d.get("id_prefix") else "")])[0], "size": d.get("size", 5 << 30), "name": "x" + (d.get("exts") or [".iso"])[0],
                         "rev": d.get("rev", 0), "discno": d.get("discno", 0), "entries": list(d.get("markers", [])), "decrypted": True}
-                for k in ("sha1", "sha256", "md5", "n64code"):
+                for k in ("sha1", "sha256", "md5", "n64code", "crc32"):
                     pl = d.get(k + "s")
                     if pl:
                         disc[k] = pl[0]
@@ -441,6 +441,19 @@ class FormatHintTest(unittest.TestCase):
         self.assertIsNone(games.match_disc(g, disc))
         self.assertEqual(games.format_problem(g, disc), [".iso", ".ciso"])
         self.assertTrue(games.match_disc(g, dict(disc, name="x.ciso")))
+
+
+class SnesCrcTest(unittest.TestCase):
+    def test_crc32_ignores_copier_header(self):
+        import tempfile, zlib
+        from ps5helper import disc
+        d = tempfile.mkdtemp()
+        body = bytes(range(256)) * 4096
+        open(d + "/a.sfc", "wb").write(body)
+        open(d + "/b.smc", "wb").write(b"\0" * 512 + body)
+        a, b = disc.identify(d + "/a.sfc"), disc.identify(d + "/b.smc")
+        self.assertEqual(a["crc32"], b["crc32"])
+        self.assertEqual(a["crc32"], "%08x" % (zlib.crc32(body) & 0xFFFFFFFF))
 
 if __name__ == "__main__":
     unittest.main()

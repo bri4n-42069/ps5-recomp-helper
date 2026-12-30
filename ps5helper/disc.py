@@ -1,5 +1,5 @@
 """Recognise a disc image: Xbox 360, GameCube or PS2. Reads only headers, never modifies anything."""
-import hashlib, os, re, struct, zipfile
+import hashlib, os, re, struct, zipfile, zlib
 from .xiso import XIso, XisoError
 
 # friendly names for title IDs we know; anything else is still recognised as "an Xbox 360 disc"
@@ -99,7 +99,8 @@ def _identify_snes(path, base):
     with open(path, "rb") as f:
         data = f.read()
     sha = hashlib.sha1(data).hexdigest()
-    return dict(base, kind="snes", id=sha, label=KNOWN_SNES.get(sha, "SNES ROM (not one I know)") + (" [has a copier header]" if len(data) % 1024 == 512 else ""))
+    body = data[512:] if len(data) % 1024 == 512 else data  # a copier header is not part of the game's own checksum
+    return dict(base, kind="snes", id=sha, crc32="%08x" % (zlib.crc32(body) & 0xFFFFFFFF), label=KNOWN_SNES.get(sha, "SNES ROM (not one I know)") + (" [has a copier header]" if len(data) % 1024 == 512 else ""))
 
 
 KNOWN_GC = {
