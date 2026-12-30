@@ -198,3 +198,4 @@ Every installable *game* in the catalog now has a recipe (checked against the sa
 ## My files tab and Share on GitHub (new)
 - `My files` lists everything the scan found with the games it fits; "Set up N games in one go" queues the unambiguous ones (skips games that still miss a required update/keys file and says why). Only checked against sample files, not a real send.
 - `Share on GitHub` opens GitHub's own "new file" page for compat/reports with the report filled in. Check the URL actually pre-fills on a real GitHub session.
+- GTA IV episodes: Xbox 360 add-on packages are now read for their own name (display name inside the STFS header), so The Lost and Damned / The Ballad of Gay Tony are found by name and sent with GTA IV into the install folder (optional extras). My files shows them as add-ons.

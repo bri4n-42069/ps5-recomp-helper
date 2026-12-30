@@ -588,13 +588,19 @@ def _identify_3ds(path, base):
 
 
 def _identify_stfs(path, base):
-    """An Xbox 360 package (Xbox Live Arcade game, title update, DLC): the title id at 0x360."""
+    """An Xbox 360 package (Xbox Live Arcade game, title update, DLC): the title id at 0x360, and for add-ons the name inside."""
     with open(path, "rb") as f:
-        h = f.read(0x364)
+        h = f.read(0x2000)
     if len(h) < 0x364 or h[:4] not in (b"LIVE", b"PIRS", b"CON "):
         return None
     tid = "%08X" % struct.unpack_from(">I", h, 0x360)[0]
-    return dict(base, kind="xbox360pkg", id=tid, label="Xbox 360 package (title %s)" % tid)
+    ctype = struct.unpack_from(">I", h, 0x344)[0]
+    nm = lambda off: h[off:off + 0x80].decode("utf-16-be", "ignore").strip("\0 ")
+    display, title = nm(0x411), nm(0x1691)
+    label = "Xbox 360 package (title %s)" % tid
+    if ctype == 0x2 and display:  # marketplace content: an add-on or episode
+        label = "%s (add-on for %s)" % (display, title or KNOWN_X360.get(tid, tid))
+    return dict(base, kind="xbox360pkg", id=tid, label=label, display=display if ctype == 0x2 else "", title_name=title)
 
 
 def _ps1_serial(path):

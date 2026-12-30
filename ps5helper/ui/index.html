@@ -415,19 +415,23 @@ async function openFiles(again){
   leaveToFiles();if(!S.games)S.games=await api("/api/games");
   if(again||!S.filesDone){$("fList").innerHTML=skeleton(4,"Looking for your game files");$("fAll").classList.add("hide");$("fsub").textContent="Looking through Downloads, Documents, Desktop and your Steam library\u2026";
     await api("/api/scan",{});await new Promise(res=>{const t=setInterval(async()=>{const r=await api("/api/scan");if(r.running)return;clearInterval(t);res()},700)});S.filesDone=true}
-  const r=await api("/api/library",{});const rows=(r.rows||[]).filter(x=>x.disc.kind!=="unknown"||x.games.length);S.libRows=rows;rows.forEach(x=>{if(x.disc.id==="prod.keys"){x.keys=x.games.length;x.games=[]}});
-  const hit=rows.filter(x=>x.games.length),one=hit.filter(x=>x.games.length===1);
+  const r=await api("/api/library",{});if(S.connected&&r.rows){const ids=[...new Set(r.rows.flatMap(x=>x.games.map(g=>g.id)))].filter(id=>S.installed&&S.installed[id]&&!S.status[id]);
+    $("fsub").textContent="Checking which of these are already on your PS5\u2026";for(const id of ids){await loadStatus(id,true)}}
+  const rows=(r.rows||[]).filter(x=>x.disc.kind!=="unknown"||x.games.length);S.libRows=rows;rows.forEach(x=>{if(x.disc.id==="prod.keys"){x.keys=x.games.length;x.games=[]}});
+  const isDone=(x,g)=>{const st=S.status&&S.status[g.id];if(!st||!st.items||!st.items.length)return false;const it=st.items[g.idx];return it?it.state==="installed":st.installed===st.total};
+  rows.forEach(x=>x.games.forEach(g=>g.done=S.connected&&isDone(x,g)));
+  const hit=rows.filter(x=>x.games.length),one=hit.filter(x=>x.games.length===1&&!x.games[0].done);
   $("fsub").textContent=rows.length?`Found ${rows.length} file${rows.length===1?"":"s"} on this computer. ${hit.length} ${hit.length===1?"fits":"fit"} a game with a recipe.`:"Nothing found yet. Put your game files in Downloads or Documents, then press Look again.";
   $("fAll").classList.toggle("hide",!(one.length&&S.connected));$("fAll").textContent=`Set up ${one.length} game${one.length===1?"":"s"} in one go`;
-  const rowH=(x,i)=>{const d=x.disc;return `<div class="frow ${x.games.length||x.keys?"":"dim"}"><span class="dk">${KIND[d.kind]||d.kind}</span><div class="fi"><b>${esc(d.label||d.name)}</b><small>${esc(d.name||"")}${d.size?" · "+gb(d.size):""}</small></div>
-    <div class="fg">${x.games.length?x.games.map(g=>`<button class="ghost sm" data-fg="${i}" data-gid="${g.id}">${x.games.length>1?esc(g.name):"Set up "+esc(g.name)}</button>`).join(""):x.keys?`<span class="mut">sent with each Switch game that needs it (${x.keys} games)</span>`:x.loose?`<span class="mut">a ${esc(KIND[d.kind]||d.kind)} disc: open the game's page to use it</span>`:'<span class="mut">no recipe for this one yet</span>'}</div></div>`};
-  const useful=rows.map((x,i)=>[x,i]).filter(([x])=>x.games.length||x.keys||x.loose),other=rows.map((x,i)=>[x,i]).filter(([x])=>!(x.games.length||x.keys||x.loose));
+  const rowH=(x,i)=>{const d=x.disc;return `<div class="frow ${x.games.length||x.keys||x.addon_for?"":"dim"}"><span class="dk">${KIND[d.kind]||d.kind}</span><div class="fi"><b>${esc(x.games.length===1?x.games[0].name:x.addon_for?d.display:d.label||d.name)}</b><small>${esc(d.name||"")}${d.size?" · "+gb(d.size):""}</small></div>
+    <div class="fg">${x.games.length?(x.games.some(g=>g.done)?`<span class="tag ok">Already on your PS5</span>`:"")+x.games.map(g=>`<button class="${g.done?"ghost ":""}sm" data-fg="${i}" data-gid="${g.id}">${g.done?"Send again":x.games.length>1?esc(g.name):"Set up"}</button>`).join(""):x.addon_for?`<span class="mut">goes along with ${esc(x.addon_for)}: it is picked up when you set that game up</span>`:x.keys?`<span class="mut">sent with each Switch game that needs it (${x.keys} games)</span>`:x.loose?`<span class="mut">a ${esc(KIND[d.kind]||d.kind)} disc: open the game's page to use it</span>`:'<span class="mut">no recipe for this one yet</span>'}</div></div>`};
+  const useful=rows.map((x,i)=>[x,i]).filter(([x])=>x.games.length||x.keys||x.loose||x.addon_for),other=rows.map((x,i)=>[x,i]).filter(([x])=>!(x.games.length||x.keys||x.loose||x.addon_for));
   $("fList").innerHTML=rows.length?`<div class="flist">`+useful.map(([x,i])=>rowH(x,i)).join("")+`</div>`+(other.length?`<details class="adv" style="margin-top:14px"><summary>${other.length} other file${other.length===1?"":"s"} I found but have no recipe for</summary><div class="flist">${other.map(([x,i])=>rowH(x,i)).join("")}</div></details>`:"")
     :`<div class="empty">No game files found.<br>I look in Downloads, Documents, Desktop, Games and your Steam library.</div>`;
   document.querySelectorAll("[data-fg]").forEach(b=>b.onclick=async()=>{if(!S.connected){toast("Connect your PS5 first");show(1);return}
     S.game=S.games.find(g=>g.id===b.dataset.gid);S.noauto=false;choose(S.libRows[+b.dataset.fg].disc)})}
 $("fAll").onclick=async()=>{
-  const one=(S.libRows||[]).filter(x=>x.games.length===1);let ok=0;const skipped=[];$("fAll").disabled=true;
+  const one=(S.libRows||[]).filter(x=>x.games.length===1&&!x.games[0].done);let ok=0;const skipped=[];$("fAll").disabled=true;
   for(const x of one){const g=S.games.find(y=>y.id===x.games[0].id);
     const p=await api("/api/prepare",{...creds(),game:g.id,disc:x.disc});
     if(!p.ok){skipped.push(g.name+": "+(p.error||"not accepted"));continue}

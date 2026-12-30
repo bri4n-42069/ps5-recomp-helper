@@ -43,6 +43,13 @@ def found_files(pattern):
     return out[:8]
 
 
+def found_by_display(name):
+    """Xbox 360 add-on packages found by the scan whose own name (read from inside the file) is `name`."""
+    with State.lock:
+        res = list(State.scan["results"])
+    return [d["path"] for d in res if d.get("kind") == "xbox360pkg" and d.get("display") == name][:2]
+
+
 class State:
     fw_checked = 0.0
     token = secrets.token_urlsafe(16)
@@ -154,9 +161,10 @@ class H(BaseHTTPRequestHandler):
                         if not m:
                             continue
                         pinned = any(m.get(k) for k in ("ids", "id_prefix", "md5s", "sha1s", "sha256s", "n64codes", "crc32s", "titles", "markers", "regions"))
-                        (ms if pinned else loose).append({"id": g["id"], "name": g["name"]})
+                        (ms if pinned else loose).append({"id": g["id"], "name": g["name"], "idx": g["discs"].index(m)})
                     # a disc the recipe names exactly (by id or hash) is the game it is; recipes that take any disc of a console are not listed per file
-                    rows.append({"disc": d, "games": ms or (loose if len(loose) <= 3 else []), "loose": len(loose) if not ms and len(loose) > 3 else 0})
+                    addon = next((g["name"] for g in GAMES for e in g.get("extras", {}).get("*", []) if d.get("display") and e.get("display") == d["display"]), "")
+                    rows.append({"disc": d, "addon_for": addon, "games": ms or (loose if len(loose) <= 3 else []), "loose": len(loose) if not ms and len(loose) > 3 else 0})
                 return self._send(200, {"rows": rows})
             if self.path == "/api/status":
                 g = BY_ID[body["game"]]
@@ -279,8 +287,8 @@ class H(BaseHTTPRequestHandler):
                     cands = [x for x in found if disc_matches(d, x)]
                     ex = []
                     for e in extras_of(g, d):
-                        ex.append({"label": e["label"], "required": e.get("required", False), "hint": e.get("hint", ""), "found": found_files(e["pattern"]),
-                                   "on_console": state == "installed" or sum(1 for n in staged if n.startswith(e["pattern"].upper())) >= e.get("count", 1)})
+                        ex.append({"label": e["label"], "required": e.get("required", False), "hint": e.get("hint", ""), "found": found_by_display(e["display"]) if e.get("display") else found_files(e["pattern"]),
+                                   "on_console": (state == "installed" and not e.get("display")) or bool(e.get("pattern") and sum(1 for n in staged if n.startswith(e["pattern"].upper())) >= e.get("count", 1))})
                     cards.append({"idx": idx, "label": d["label"], "state": state, "detail": items[idx]["detail"] if aligned else "", "discs": cands[:3], "extras": ex})
                 return self._send(200, {"ok": True, "app": bool(app), "cards": cards, "notes": notes, "scanned": not State.scan.get("running", False)})
             if self.path == "/api/store/item":
@@ -348,7 +356,7 @@ class H(BaseHTTPRequestHandler):
                     return self._send(200, {"ok": False, "error": "This is not one of the files %s takes." % g["name"]})
                 ex = []
                 for e in extras_for(g, disc):
-                    ex.append(dict(e, found=found_files(e["pattern"]), multi=False, on_console=False))
+                    ex.append(dict(e, found=found_by_display(e["display"]) if e.get("display") else found_files(e["pattern"]), multi=False, on_console=False))
                 if ex:  # look on the console first: a title update already there (or already unpacked by the game) is not asked for again
                     try:
                         a = conn_args(body, cfg)
@@ -365,7 +373,7 @@ class H(BaseHTTPRequestHandler):
                                 for e in ex:
                                     if done:
                                         e["on_console"], e["reason"] = True, "this game is already installed"
-                                    elif sum(1 for n in names if n.startswith(e["pattern"].upper())) >= e.get("count", 1):
+                                    elif e.get("pattern") and sum(1 for n in names if n.startswith(e["pattern"].upper())) >= e.get("count", 1):
                                         e["on_console"], e["reason"] = True, "already in the install folder"
                                     elif items.get(e.get("item", "")) == "installed":
                                         e["on_console"], e["reason"] = True, "the game has already unpacked it"

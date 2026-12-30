@@ -418,7 +418,7 @@ def _extra_target(game, disc, path):
     """Where one title-update file goes: the app folder itself if its recipe says so, else the same folder as the game."""
     base = os.path.basename(path).upper()
     for e in extras_for(game, disc):
-        if base.startswith(e["pattern"].upper()):
+        if e.get("pattern") and base.startswith(e["pattern"].upper()):
             if e.get("to_sub"):
                 return game["app_dir"] + "/" + e["to_sub"]
             return game["app_dir"] if e.get("to_app") else game["target"]
