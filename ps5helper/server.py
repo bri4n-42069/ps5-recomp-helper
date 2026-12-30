@@ -101,6 +101,11 @@ class H(BaseHTTPRequestHandler):
             recipes = {g["title"]: g["id"] for g in GAMES}
             keep = ("id", "name", "blurb", "needs", "console", "category", "tags", "version", "released", "size", "author", "order", "installable")
             return self._send(200, {"items": [{k: e[k] for k in keep} | {"recipe": recipes.get(e["id"], "")} for e in catalog.items()], "error": catalog.error})
+        if self.path == "/api/build":  # lets an open page notice that the helper or its screen files changed
+            try:
+                return self._send(200, {"build": "%s-%d" % (State.token[:6], int(os.path.getmtime(UI)))})
+            except OSError:
+                return self._send(200, {"build": ""})
         if self.path == "/api/config":
             c = load_config()
             return self._send(200, {"ip": c.get("ip", ""), "port": c.get("port", 2121), "user": c.get("user", ""), "has_password": bool(c.get("password"))})

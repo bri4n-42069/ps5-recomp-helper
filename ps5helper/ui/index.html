@@ -795,6 +795,11 @@ document.addEventListener("click",e=>{if(e.target.closest(".tab"))SND.tab()});
    const cur=tabs.findIndex(t=>$(t).classList.contains("on"));edge(4,()=>$(tabs[(cur+3)%4]).click());edge(5,()=>$(tabs[(cur+1)%4]).click())}
   requestAnimationFrame(poll)}
  addEventListener("gamepadconnected",()=>toast("Controller connected"));requestAnimationFrame(poll)})();
+
+// ---- keep an open tab fresh: reload when the helper restarted or its screen files changed (never during a transfer)
+(()=>{let cur=null;const busy=()=>{const m=$("modal");return(document.querySelector(".job .bar.run")||(m&&!m.classList.contains("hide")))};
+ const tick=async()=>{try{const r=await fetch("/api/build",{headers:{"X-Token":T}});if(r.status===403){if(!busy())location.reload();return}const b=(await r.json()).build;if(cur===null)cur=b;else if(b&&b!==cur&&!busy())location.reload()}catch(e){}};
+ tick();setInterval(()=>{if(!document.hidden)tick()},15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()})})();
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(+b.dataset.go));
 $("chgDisc").onclick=()=>{S.noauto=true;pickDisc()};
 
