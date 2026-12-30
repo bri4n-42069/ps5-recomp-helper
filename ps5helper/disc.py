@@ -395,7 +395,7 @@ def _identify(path):
     base = {"path": path, "size": size, "name": os.path.basename(path)}
     if path.lower().endswith(FILE_EXT) or os.path.basename(path).lower() in FILE_NAMES:
         return dict(base, kind="file", id=os.path.basename(path).lower(), label=os.path.basename(path))
-    if path.lower().endswith((".nsp", ".xci", ".nsz", ".xcz")):
+    if path.lower().endswith((".nsp", ".xci", ".nsz", ".xcz", ".nup")):
         return _identify_switch(path, base)
     if path.lower().endswith(CD_EXT):
         return _identify_cdimage(path, base) or dict(base, kind="unknown", id="", label="Not a readable disc sheet")
@@ -656,7 +656,7 @@ def scan_for_isos(folders, limit=60):
                         seen.add(p)
                         out.append(identify(p))
                     continue
-                if fn.lower().endswith((".nsp", ".xci", ".nsz", ".xcz")) or fn.lower() == "prod.keys":
+                if fn.lower().endswith((".nsp", ".xci", ".nsz", ".xcz", ".nup")) or fn.lower() == "prod.keys":
                     p = os.path.join(dirpath, fn)
                     if p not in seen:
                         seen.add(p)

@@ -177,3 +177,8 @@ Every installable *game* in the catalog now has a recipe (checked against the sa
 - New kind `switch`: an `.nsp` is read for its ticket's title id (from the `<rightsid>.tik` entry name); an `.xci`/stripped NSP cannot be read and is accepted without a check (flagged "unverified" on the game page).
 - Metroid Dread (010093801237C000 / update ...C800), Breath of the Wild SavageWind (01007EF00011E000 / ...E800), Super Mario Odyssey (0100000000010000 / ...10800) are automatic now: base + update + `prod.keys` go into the project's import folder. Title ids are from memory of the public Switch title-id lists, not from the READMEs: if a real file is refused, the id is wrong.
 - `prod.keys` is only copied, never read or logged.
+
+## Switch 2 .nup, EEEE, Forgotten Warrior (new, untested on a real console)
+- Star Fox (BRPS64): any `.nup` goes next to eboot.bin. Mario Kart World Pit Stop: `.nup` or the exefs + romfs folders into /data/mkw. Pokopia: exefs + romfs folders into game/ (the app's own browser page still handles `.nup` and the Expansion Pass). `.nup` files cannot be read, so any `.nup` is accepted (flagged unverified).
+- Every Extend Extra Extreme: package matched by Xbox title id 58410872 (from the project's README); "set up" means any extra file next to eboot.bin.
+- Forgotten Warrior: any `.jar` goes to /data/ForgottenWarrior (flagged unverified, a jar's game cannot be told apart).

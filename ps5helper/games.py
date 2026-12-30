@@ -414,6 +414,21 @@ def _switch(gid, name, title, source, dest, base_tid, upd_tid, upd_ver, blurb, b
     return g
 
 
+def _nup(gid, name, title, source, dest, blurb, folder=(), nup=True, after=()):
+    """Switch 2 ports that read a decrypted .nup (and/or the dump's exefs + romfs folders) from one folder on the console."""
+    discs = []
+    if nup:
+        discs.append({"kind": "switch", "exts": [".nup"], "ids": [], "allow_blank": True, "label": name + " (.nup)"})
+    if folder:
+        discs.append({"kind": "folder", "markers": [folder[0]], "label": name + " (dump folder with exefs and romfs)"})
+    g = _simple(gid, name, blurb, title, discs, target_abs=dest, patterns=(("*.nup",) if nup else ()) + (("main",) if folder else ()), min_size=1, source=source, after=list(after))
+    g["unverified"] = "which game your file is: .nup files cannot be read without keys, so any .nup is accepted"
+    if folder:
+        g["marker"], g["include"] = folder[0], list(folder)
+        g["check"][0]["installed"] = [{"any_of": ([{"count": dest, "pattern": ["*.nup"], "min": 1}] if nup else []) + [{"extra": dest + "/" + folder[0]}]}]
+    return g
+
+
 def _mobile(gid, name, title, source, kind="apk", package="", sub="game", dest="", rename="", note=""):
     """Android and iOS games the app wraps: your own APK/XAPK (or IPA) goes into the app's game folder."""
     exts = {"apk": ("*.apk", "*.xapk", "*.apks", "*.apkm"), "ipa": ("*.ipa",), "jar": ("*.jar",)}[kind]
@@ -524,18 +539,9 @@ GAMES += [
            ["On a Windows or Linux PC, download MHGU-PS5-Helper from the project's releases and point it at your own v1.4.0 dump (exefs and romfs, or .nsp/.xci with prod.keys).",
             "It builds /data/mhgu/mhgugame.so; copy what it produces to /data/mhgu/ on the PS5.",
             "Open the app: its first screen lists which files are still missing."], asset=r"PPSA99888.*\.zip"),
-    _guide("pokopia", "Pokopia PS5", "PPSA94011", "CallMeBrado/Pokopia-PS5-Recomp", "Needs a decrypted Switch 2 dump (3.0.0 or 2.0.1)",
-           ["Copy your dump's exefs and romfs folders (from updates/655360) into /data/homebrew/PPSA94011/game/, so game/exefs/main exists. A .nup works too through the app's upload page.",
-            "Open the app on the PS5; it builds and starts the game."], asset=r"PPSA94011.*\.zip"),
     _guide("xenoblade", "Xenoblade Chronicles", "PPSA99426", "KongaTime/XBC-Recomp-PS5-Port", "Needs your Definitive Edition NSP, the 2.0.0 update and prod.keys",
            ["Follow the app's page for where to put your own base game NSP, the 2.0.0 update NSP and your prod.keys.",
             "Open the app on the PS5; it prepares the game on first start."], asset=r"XBC.*\.zip"),
-    _guide("mkwpitstop", "Mario Kart World: Pit Stop", "PPSA99193", "exploitizm/mkw-pit-stop", "Needs a decrypted Mario Kart World dump from your Switch 2",
-           ["Put your decrypted dump (exefs/ and romfs/ folders, or a .nup) on the console, for example in /data/mkw/. It plays straight from there, so leave it in place.",
-            "Open the app and point it at the dump. Versions 1.0.0, 1.8.0 and 1.9.0 are tested."], asset=r".*placeholder-PPSA99193\.zip"),
-    _guide("starfox64", "BarrelRollPS64 (Star Fox)", "PPSA96464", "geeohgeesus/BRPS64", "Needs your Star Fox .nup and its 1.2.0 update",
-           ["Put your game and the 1.2.0 update (a combined .nup or separate ones) next to eboot.bin in /data/homebrew/PPSA96464/.",
-            "Open the app. It verifies and builds the game, then starts it."], asset=r"PPSA96464\.zip"),
     _simple("daytonausa", "Daytona USA", "Both arcade ROM zips: daytona.zip and daytona93.zip", "PPSA98638",
             [{"kind": "file", "ids": [w], "rename": w, "label": "Daytona USA arcade ROM (%s)" % w} for w in ("daytona.zip", "daytona93.zip")],
             sub="roms", patterns=("daytona*.zip",), min_size=1000000, need=2, source="JJBurtenshaw/DaytonaUSA-PS5",
@@ -696,8 +702,6 @@ GAMES += [
     _folder("ut3", "Unreal Tournament 3", "PPSA99809", "tibelchior/UT3-PS5", "", "UTGame", "Your Steam 'Unreal Tournament 3' folder (it holds Binaries, Engine and UTGame)", sub="game"),
     _folder("engstrom", "Engstrom (Juiced)", "PPSA98371", "fthdgn-gh/Engstrom", "/data/engstrom", "scripts.dat", "Your Juiced for PC folder (the one with scripts.dat)"),
     _folder("worldofpadman", "World of Padman", "PPSA99517", "chrhaeusler/worldofpadman", "", "pak0.pk3", "The 'wop' folder from the free World of Padman 1.7.0 zip (worldofpadman.net)", sub="wop"),
-    _guide("eeee", "Every Extend Extra Extreme", "PPSA58410", "zefie/e4-recomp-ps5", "Xbox 360 package file of the game",
-           ["Copy your Xbox Live Arcade package file (a long name of letters and numbers, no ending) into /data/homebrew/PPSA58410/, next to eboot.bin, then start the game. The first start takes about three minutes."]),
     _guide('appppsa69421', 'SuperTuxKart', 'PPSA69421', 'Marice/stk-ps5', 'Nothing to bring',
            ["Nothing to send: this one needs no files from you. Open it on the PS5."]),
     _guide('appppsa59322', 'Celeste Classic', 'PPSA59322', 'darkxex/PS5_Celeste', 'Nothing to bring',
@@ -714,8 +718,6 @@ GAMES += [
            ["Nothing to send: this one needs no files from you. Open it on the PS5."]),
     _guide('mkwii', 'Kart PS5', 'PPSA99611', 'Phi1ow/mkwii-ps5', 'Needs your own game files',
            ["Extract your own Mario Kart Wii PAL (RMCP01) data partition with Dolphin into the app's DATA folder (it must hold DATA/sys/main.dol and DATA/files/rel/StaticR.rel).", "Add your own signed libc.prx and keep portable.txt beside eboot.bin as the project's guide shows, then add the app to /data/shadowmount/manual.lst."]),
-    _guide('forgottenwarrior', 'Forgotten Warrior Remastered', 'FWRG00001', 'youss17x/Forgotten-Warrior-PS5', 'Needs your own game files',
-           ["On first launch it reads the original game's artwork, maps and audio from your own copy. Add the original game files as the project's README describes."]),
     _guide('appppsa92042', 'NetHack', 'PPSA92042', 'plutobox/ps5-NetHack', 'Nothing to bring',
            ["Nothing to send: this one needs no files from you. Open it on the PS5."]),
     _guide('appppsa92043', 'Brogue CE', 'PPSA92043', 'plutobox/ps5-BrogueCE', 'Nothing to bring',
@@ -871,6 +873,20 @@ GAMES += [
     _switch("superodyssey", "Super Mario Odyssey (Super Odyssey)", "PPSA90310", "MooBooMaboo/super-odyssey-ps5", "/data/odyssey/import", "0100000000010000", "0100000000010800", "1.4.1",
             "Switch game (.nsp or .xci), its 1.4.1 update and your prod.keys",
             after=["Open the app. If the import fails, the screen says why."]),
+    _simple("eeee", "Every Extend Extra Extreme", "Xbox Live Arcade package (the file with a long hex name, no extension)", "PPSA58410",
+            [{"kind": "xbox360pkg", "ids": ["58410872"], "label": "Every Extend Extra Extreme (Xbox Live Arcade package)"}],
+            patterns=("*",), min_size=1000000, source="zefie/e4-recomp-ps5",
+            after=["On the PS5, open Every Extend Extra Extreme. The first start converts and compiles the game from the package on the console and keeps the result (it takes a few minutes, once)."]),
+    _mobile("forgottenwarrior", "Forgotten Warrior Remastered", "FWRG00001", "youss17x/Forgotten-Warrior-PS5", kind="jar", dest="/data/ForgottenWarrior",
+            note="The first launch extracts what it needs from the .jar into /data/ForgottenWarrior/data, after that you can delete the .jar."),
+    _nup("starfox64", "BarrelRollPS64 (Star Fox)", "PPSA96464", "geeohgeesus/BRPS64", "/data/homebrew/PPSA96464", "Star Fox .nup (decrypted, with the 1.2.0 update: one combined .nup, or send the game and then the update)",
+         after=["Open BRPS64 on the PS5. Filenames can stay as they are."]),
+    _nup("mkwpitstop", "Mario Kart World: Pit Stop", "PPSA99193", "exploitizm/mkw-pit-stop", "/data/mkw", "Mario Kart World dump (1.9.0, 1.8.0 or 1.0.0): a decrypted .nup, or the folder holding exefs and romfs",
+         folder=("exefs", "romfs"),
+         after=["Open Pit Stop on the PS5, press Square for a dump folder (Cross for a .nup). It plays from where the files are, so leave them there."]),
+    _nup("pokopia", "Pokopia PS5", "PPSA94011", "CallMeBrado/Pokopia-PS5-Recomp", "/data/homebrew/PPSA94011/game", "Decrypted dump folder holding exefs and romfs (Pokopia 2.0.1 or 3.0.0)",
+         folder=("exefs", "romfs"), nup=False,
+         after=["Open Pokopia on the PS5. The Expansion Pass and saves can be added later from the app's own page."]),
     _x360_assets("burnoutrevenge", "Burnout Revenge", "PPSA92006", "bystritskiy/xerenge-ps5", dest="/data/xerenge/game", skip=(),
                  unverified="the USA Xbox 360 release", after=["On the PS5, open Burnout Revenge. The disc's files are already in place."]),
     _x360_assets("nbajam", "NBA Jam: On Fire Edition", "PPSA91010", "elripalda/nbajam-ps5", unverified="the Xbox 360 release",
@@ -1055,6 +1071,8 @@ for _g in GAMES:
             _g["formats"] = " or ".join(_fm)
     if _g["id"] == "goldeneye":
         _g["unverified"] = "this GoldenEye ROM (it is recognised by its game code NGEE only)"
+    if _g["id"] == "eeee":  # the package lands next to eboot.bin, so "sent" is anything in the app folder besides what ships there
+        _g["check"][0]["installed"] = [{"extra": "{app}", "ignore": ["eboot.bin", "sce_sys", "sce_module", "music", "userdata", "assets", "license", "license.txt", "readme.md", "notice", "notice.txt"]}]
     if _g["id"] in ("a2racer", "mcm2", "sf3"):
         _g["unverified"] = "this exact image (it is recognised by its disc label and file name only)"
     if _g["id"] == "legaia":

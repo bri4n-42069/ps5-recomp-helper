@@ -198,6 +198,8 @@ def _run(job):
         else:
             if disc.get("dir") and disc.get("kind") == "ps3":  # a PS3 disc dumped as a folder goes in as its own folder
                 _copy_folder(job, dict(game, target=game["target"] + "/" + "disc-" + re.sub(r"[^A-Za-z0-9_-]", "", disc.get("id", "")), marker="PS3_DISC.SFB"), disc, con)
+            elif game["method"] == "copy" and disc.get("kind") == "folder" and game.get("marker"):  # a recipe that takes either a file or a dump folder
+                _copy_folder(job, game, disc, con)
             elif game["method"] == "copy":
                 _copy(job, game, disc, extras, con)
             elif game["method"] == "cdimage":
