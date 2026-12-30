@@ -11,6 +11,7 @@ from . import tested
 from .games import GAMES, BY_ID, match_disc, format_problem, extras_for, disc_matches, extras_of
 from .ps5 import Console, FTPError, discover, load_config, probe, save_config
 
+REPO = "bri4n-42069/ps5-recomp-helper"  # where community compatibility reports go
 UI = os.path.join(os.path.dirname(__file__), "ui", "index.html")
 HOME = os.path.expanduser("~")
 SEARCH = [os.path.join(HOME, d) for d in ("Downloads", "Documents", "Desktop", "Games", "ISOs", "GOG Games", ".local/share/Steam/steamapps/common", ".steam/steam/steamapps/common", ".var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common")] + ["/run/media/" + os.path.basename(HOME), "/mnt", os.path.join(HOME, "Library", "Application Support", "Steam", "steamapps", "common"),
@@ -142,6 +143,14 @@ class H(BaseHTTPRequestHandler):
                         State.scan = {"running": False, "results": res}
                 threading.Thread(target=work, daemon=True).start()
                 return self._send(200, {"ok": True})
+            if self.path == "/api/library":  # everything the last scan found on this computer, and which games each file fits
+                with State.lock:
+                    found = list(State.scan["results"])
+                rows = []
+                for d in found:
+                    ms = [{"id": g["id"], "name": g["name"]} for g in GAMES if g["discs"] and match_disc(g, d)]
+                    rows.append({"disc": d, "games": ms})
+                return self._send(200, {"rows": rows})
             if self.path == "/api/status":
                 g = BY_ID[body["game"]]
                 a = conn_args(body, cfg)
@@ -187,7 +196,12 @@ class H(BaseHTTPRequestHandler):
             if self.path == "/api/compat/report":
                 gid = str(body.get("game", ""))
                 r = tested.report(gid, BY_ID[gid]["title"], __version__) if gid in BY_ID else None
-                return self._send(200, {"ok": bool(r), "report": r, "filename": "%s-%s.json" % (gid, (r or {}).get("firmware") or "fw")})
+                fn = "%s-%s.json" % (gid, re.sub(r"[^0-9A-Za-z._-]", "", (r or {}).get("firmware") or "fw"))
+                url = ""
+                if r:  # opens GitHub's own "create a new file" page, pre-filled; the person reviews it and sends it as a pull request
+                    import urllib.parse
+                    url = "https://github.com/%s/new/main/compat/reports?%s" % (REPO, urllib.parse.urlencode({"filename": fn, "value": json.dumps(r, indent=2) + "\n"}))
+                return self._send(200, {"ok": bool(r), "report": r, "filename": fn, "url": url})
             if self.path == "/api/firmware":
                 fw = re.sub(r"[^0-9A-Za-z. _-]", "", str(body.get("firmware", "")))[:20]
                 cfg["firmware"] = fw

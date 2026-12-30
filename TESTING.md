@@ -194,3 +194,7 @@ Every installable *game* in the catalog now has a recipe (checked against the sa
 ## Windows and Mac (changes made, never run on either)
 - Folder-depth limits in the scan used "/" and would have walked whole drives on Windows; now use the OS separator. Text files are read and written as UTF-8. Added start.bat / start.command / start.sh, Windows and Mac Steam/GOG folders in the search list, and a Python 3.10 check with a plain message.
 - Still untested on real Windows or macOS. Anyone trying it there: please open an issue with what broke.
+
+## My files tab and Share on GitHub (new)
+- `My files` lists everything the scan found with the games it fits; "Set up N games in one go" queues the unambiguous ones (skips games that still miss a required update/keys file and says why). Only checked against sample files, not a real send.
+- `Share on GitHub` opens GitHub's own "new file" page for compat/reports with the report filled in. Check the URL actually pre-fills on a real GitHub session.

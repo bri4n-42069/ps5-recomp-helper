@@ -172,10 +172,16 @@ button.big{padding:14px 26px;font-size:16px;border-radius:14px}
 .grid>.game:nth-child(6n+2),.bgrid>.bc:nth-child(6n+2){animation-delay:.04s}.grid>.game:nth-child(6n+3),.bgrid>.bc:nth-child(6n+3){animation-delay:.08s}
 .grid>.game:nth-child(6n+4),.bgrid>.bc:nth-child(6n+4){animation-delay:.12s}.grid>.game:nth-child(6n+5),.bgrid>.bc:nth-child(6n+5){animation-delay:.16s}.grid>.game:nth-child(6n),.bgrid>.bc:nth-child(6n){animation-delay:.2s}
 @media (prefers-reduced-motion:reduce){.game,.bc,.tile,.ncard{animation:none}}
+
+.fhead{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}.fhead h2{margin:0 0 4px}.fhead .sp{flex:1}.fhead button{margin-top:4px}
+.flist{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.frow{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line,#232a3d);border-radius:14px;background:rgba(255,255,255,.02)}
+.frow.dim{opacity:.55}.frow .dk{flex:0 0 auto}.frow .fi{flex:1;min-width:0}.frow .fi b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.frow .fi small{color:#8a93ad;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow .fg{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:46%}
 </style></head><body>
 <header class="top">
  <svg class="logo" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5aa9ff"/><stop offset="1" stop-color="#a06bff"/></linearGradient></defs><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="none" stroke="url(#g)" stroke-width="3"/><path d="M17 31V17h8a5 5 0 010 10h-8" fill="none" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round"/><circle cx="33" cy="32" r="2.4" fill="#5aa9ff"/></svg>
- <div class="brand" style="cursor:pointer" onclick="S.connected&&show(2)"><b>PS5 Recomp Helper</b><span>Your game, set up in one go &middot; v__VERSION__</span></div><nav class="tabs"><button class="tab on" id="tabMy">My PS5</button><button class="tab" id="tabBrowse">Browse store</button><button class="tab" id="tabCompat">Compatibility</button></nav><div class="sp"></div>
+ <div class="brand" style="cursor:pointer" onclick="S.connected&&show(2)"><b>PS5 Recomp Helper</b><span>Your game, set up in one go &middot; v__VERSION__</span></div><nav class="tabs"><button class="tab on" id="tabMy">My PS5</button><button class="tab" id="tabFiles">My files</button><button class="tab" id="tabBrowse">Browse store</button><button class="tab" id="tabCompat">Compatibility</button></nav><div class="sp"></div>
  <button class="dockbtn" id="dockBtn" title="Transfers">Transfers <span class="badge" id="hCount">0</span></button>
  <div class="chip" id="chip" title="Change console"><i></i><span id="chipTxt">Not connected</span></div>
 </header>
@@ -209,6 +215,10 @@ button.big{padding:14px 26px;font-size:16px;border-radius:14px}
 
  <section id="s4" class="card hide"><button class="crumb" data-go="2">&larr; All games</button><h2>Almost there</h2><div id="warn"></div><div id="extras"></div><div id="s4msg"></div>
   <div class="actions"><button class="ghost" data-go="2">&larr; Back to games</button><button class="ghost" id="chgDisc">Change file</button><button id="goBtn">Add to queue</button></div></section>
+<section id="files" class="card hide">
+  <div class="fhead"><div><h2>My files</h2><p class="mut" id="fsub">Looking through Downloads, Documents, Desktop and your Steam library&hellip;</p></div><div class="sp"></div><button id="fAll" class="hide">Set up everything I can</button><button class="ghost" id="fRescan">Look again</button></div>
+  <div id="fList"></div><div id="fMsg"></div>
+</section>
 <section id="compat" class="card hide">
   <h2>Compatibility</h2>
   <p class="mut">Games the helper has seen set up on your PS5, with the console firmware and the file you used. Community reports from the project's <code>compat/</code> folder are counted next to them. Reports you export contain no address, file name, folder or account.</p>
@@ -241,7 +251,7 @@ const gb=b=>b>=1e9?(b/1e9).toFixed(1)+" GB":(b/1e6).toFixed(0)+" MB",esc=s=>Stri
 const KIND={snes:"SNES",n64:"N64",xbox360:"XBOX 360",xbox:"XBOX",gamecube:"GAMECUBE",wii:"WII",ps2:"PS2",ps3:"PS3",ps1:"PS1",psp:"PSP",gba:"GBA","3ds":"3DS",xbox360pkg:"XBOX 360",folder:"FOLDER",file:"FILE",apk:"ANDROID",ipa:"IOS",jar:"JAVA",unknown:"?"};
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)}
 const NAMES=["Console","Game","Files","Finish"];
-function show(n){$("browse").classList.add("hide");$("compat").classList.add("hide");$("stepper").classList.toggle("hide",n<3);setTab("my");[1,2,3,4].forEach(i=>$("s"+i).classList.toggle("hide",i!==n));
+function show(n){$("files").classList.add("hide");$("browse").classList.add("hide");$("compat").classList.add("hide");$("stepper").classList.toggle("hide",n<3);setTab("my");[1,2,3,4].forEach(i=>$("s"+i).classList.toggle("hide",i!==n));
  S.step=n;$("stepper").innerHTML=NAMES.map((x,i)=>`<div class="st ${i+1===n?"on":i+1<n?"done go":""}" ${i+1<n?`data-step="${i+1}"`:""}><b>${i+1<n?"✓":i+1}</b>${x}</div>`+(i<3?'<div class="ln"></div>':"")).join("")}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-step]");if(t){const n=+t.dataset.step;if(n===3&&S.game){S.noauto=true;pickDisc()}else show(n)}});
 function creds(){return{ip:$("ip").value.trim(),port:+$("port").value||2121,user:$("user").value,password:$("pw").value}}
@@ -397,6 +407,36 @@ async function precheck(){
   const risky=w.some(x=>x.level==="installed"||x.level==="staged"||x.level==="waiting");
   const btn=$("goBtn");btn.disabled=S.blocked;btn.textContent=risky?"Send it anyway":"Add to queue";btn.classList.toggle("ghost",risky);
   if(!risky&&!S.blocked)$("warn").innerHTML+=`<div class="good">${esc(r.item||S.game.name)} is not on your PS5 yet. Good to go.</div>`}
+
+// ---- My files: everything found on this computer, matched to games, with a one-click "set up everything I can"
+$("tabFiles").onclick=()=>openFiles();$("fRescan").onclick=()=>openFiles(true);
+function leaveToFiles(){[1,2,3,4].forEach(i=>$("s"+i).classList.add("hide"));$("stepper").classList.add("hide");$("browse").classList.add("hide");$("compat").classList.add("hide");$("files").classList.remove("hide");setTab("files")}
+async function openFiles(again){
+  leaveToFiles();if(!S.games)S.games=await api("/api/games");
+  if(again||!S.filesDone){$("fList").innerHTML=skeleton(4,"Looking for your game files");$("fAll").classList.add("hide");$("fsub").textContent="Looking through Downloads, Documents, Desktop and your Steam library\u2026";
+    await api("/api/scan",{});await new Promise(res=>{const t=setInterval(async()=>{const r=await api("/api/scan");if(r.running)return;clearInterval(t);res()},700)});S.filesDone=true}
+  const r=await api("/api/library",{});const rows=(r.rows||[]).filter(x=>x.disc.kind!=="unknown"||x.games.length);S.libRows=rows;rows.forEach(x=>{if(x.disc.id==="prod.keys"){x.keys=x.games.length;x.games=[]}});
+  const hit=rows.filter(x=>x.games.length),one=hit.filter(x=>x.games.length===1);
+  $("fsub").textContent=rows.length?`Found ${rows.length} file${rows.length===1?"":"s"} on this computer. ${hit.length} ${hit.length===1?"fits":"fit"} a game with a recipe.`:"Nothing found yet. Put your game files in Downloads or Documents, then press Look again.";
+  $("fAll").classList.toggle("hide",!(one.length&&S.connected));$("fAll").textContent=`Set up ${one.length} game${one.length===1?"":"s"} in one go`;
+  $("fList").innerHTML=rows.length?`<div class="flist">`+rows.map((x,i)=>{const d=x.disc;return `<div class="frow ${x.games.length||x.keys?"":"dim"}"><span class="dk">${KIND[d.kind]||d.kind}</span><div class="fi"><b>${esc(d.label||d.name)}</b><small>${esc(d.name||"")}${d.size?" · "+gb(d.size):""}</small></div>
+    <div class="fg">${x.games.length?x.games.map(g=>`<button class="ghost sm" data-fg="${i}" data-gid="${g.id}">${x.games.length>1?esc(g.name):"Set up "+esc(g.name)}</button>`).join(""):x.keys?`<span class="mut">sent with each Switch game that needs it (${x.keys} games)</span>`:'<span class="mut">no recipe for this one yet</span>'}</div></div>`}).join("")+`</div>`
+    :`<div class="empty">No game files found.<br>I look in Downloads, Documents, Desktop, Games and your Steam library.</div>`;
+  document.querySelectorAll("[data-fg]").forEach(b=>b.onclick=async()=>{if(!S.connected){toast("Connect your PS5 first");show(1);return}
+    S.game=S.games.find(g=>g.id===b.dataset.gid);S.noauto=false;choose(S.libRows[+b.dataset.fg].disc)})}
+$("fAll").onclick=async()=>{
+  const one=(S.libRows||[]).filter(x=>x.games.length===1);let ok=0;const skipped=[];$("fAll").disabled=true;
+  for(const x of one){const g=S.games.find(y=>y.id===x.games[0].id);
+    const p=await api("/api/prepare",{...creds(),game:g.id,disc:x.disc});
+    if(!p.ok){skipped.push(g.name+": "+(p.error||"not accepted"));continue}
+    const miss=p.extras.filter(e=>e.required&&!e.on_console&&!e.found.length);if(miss.length){skipped.push(g.name+": still needs "+miss.map(e=>e.label).join(", "));continue}
+    const paths=[];p.extras.forEach(e=>{if(!e.on_console&&e.found.length)(e.multi||e.found.every(f=>f.split("/").pop().length>20)?e.found:[e.found[0]]).forEach(f=>paths.push(f))});
+    if(S.apps&&g.title&&!S.apps[g.title]){const a=await api("/api/appinstall",{...creds(),game:g.id});if(!a.ok&&!/already being installed/.test(a.error||"")){skipped.push(g.name+": "+a.error);continue}}
+    const body={...creds(),game:g.id,disc:x.disc,extras:paths},r=await api("/api/start",body);
+    if(r.ok){S.sub[r.id]=body;ok++}else skipped.push(g.name+": "+(r.error||"could not queue"))}
+  $("fAll").disabled=false;refreshJobs();
+  $("fMsg").innerHTML=`<div class="${ok?"good":"note"}"><b>${ok} queued.</b> They send one after another, see Transfers.${skipped.length?`<br><br>Skipped:<br>${skipped.map(esc).join("<br>")}`:""}</div>`;
+  toast(ok?`Queued ${ok} game${ok===1?"":"s"}`:"Nothing could be queued")};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(+b.dataset.go));
 $("chgDisc").onclick=()=>{S.noauto=true;pickDisc()};
 
@@ -413,7 +453,7 @@ const PLAT={"":"Other",pc:"PC",x360:"Xbox 360",xbox:"Xbox",mobile:"Mobile",n64:"
 const CATS=[["games","Games"],["emulators","Emulators"],["apps","Apps"],["tools","Tools"]];
 const B={items:null,cat:"games",plat:"",q:"",sort:"featured",only:"",shown:48,cache:{}};
 const onPS5=id=>!!(S.apps&&S.apps[id]),hue=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;return h};
-function setTab(n){$("tabCompat").classList.toggle("on",n==="compat");$("tabMy").classList.toggle("on",n==="my");$("tabBrowse").classList.toggle("on",n==="browse")}
+function setTab(n){$("tabFiles").classList.toggle("on",n==="files");$("tabCompat").classList.toggle("on",n==="compat");$("tabMy").classList.toggle("on",n==="my");$("tabBrowse").classList.toggle("on",n==="browse")}
 async function loadApps(){const r=await api("/api/apps",creds());if(r.apps){S.apps=r.apps;renderGames();if(!$("browse").classList.contains("hide"))drawBrowse()}}
 async function openBrowse(q){
   $("compat").classList.add("hide");[1,2,3,4].forEach(i=>$("s"+i).classList.add("hide"));$("stepper").classList.add("hide");$("browse").classList.remove("hide");setTab("browse");
@@ -450,17 +490,18 @@ function bcard(i){
 $("bq").oninput=e=>{B.q=e.target.value;B.shown=48;drawBrowse()};$("bsort").onchange=e=>{B.sort=e.target.value;drawBrowse()};
 $("tabBrowse").onclick=()=>openBrowse();$("tabCompat").onclick=()=>openCompat();
 async function openCompat(){
-  [1,2,3,4].forEach(i=>$("s"+i).classList.add("hide"));$("stepper").classList.add("hide");$("browse").classList.add("hide");$("compat").classList.remove("hide");setTab("compat");
+  $("files").classList.add("hide");[1,2,3,4].forEach(i=>$("s"+i).classList.add("hide"));$("stepper").classList.add("hide");$("browse").classList.add("hide");$("compat").classList.remove("hide");setTab("compat");
   if(!S.games)S.games=await api("/api/games");const r=await api("/api/tested",{});S.tested=r.tested||{};$("fw").value=r.firmware||"";$("model").value=r.model||"";$("fwMsg").textContent=r.auto?"Firmware read from your console":(r.firmware?"Set by hand (clear the box and Save to detect again)":"");const com=r.community||{};
   const ids=Object.keys(S.tested).sort((a,b)=>S.tested[b].last.localeCompare(S.tested[a].last));
   const fmt=f=>f?esc((f.format||"file").toUpperCase())+(f.kind?" · "+esc(f.kind):"")+(f.size?" · "+(f.size/1e9).toFixed(1)+" GB":""):"seen already set up (no file sent by this helper)";
   $("cmpList").innerHTML=ids.length?`<div class="cmp">`+ids.map(id=>{const g=(S.games||[]).find(x=>x.id===id),t=S.tested[id],f=(t.files||[])[0],c=com[id];
     return `<div class="cr" data-id="${id}"><div class="cn"><b>${esc(g?g.name:id)}</b><small>${t.how==="sent"?"Sent and verified":"Setup verified"} ${esc(t.last)}${t.fw?" · firmware "+esc(t.fw):""}${t.model?" · "+esc(t.model):""}</small><small>${fmt(f)}</small></div>
       <div class="cs"><select data-res="${id}"><option value="">Not tried yet</option><option value="plays"${t.result==="plays"?" selected":""}>Plays fine</option><option value="problems"${t.result==="problems"?" selected":""}>Has problems</option></select>
-      <input data-note="${id}" placeholder="Note (optional)" value="${esc(t.notes||"")}" maxlength="300"><button class="ghost" data-rep="${id}">Copy report</button></div>
+      <input data-note="${id}" placeholder="Note (optional)" value="${esc(t.notes||"")}" maxlength="300"><button class="ghost" data-rep="${id}">Copy report</button><button class="ghost" data-share="${id}" title="Opens GitHub with the report filled in. You review it and send it as a pull request.">Share on GitHub</button></div>
       <div class="cc">${c?`${c.count} community report${c.count===1?"":"s"}${c.firmware.length?" · fw "+c.firmware.map(esc).join(", "):""}`:"No community reports yet"}</div></div>`}).join("")+`</div>`
     :`<div class="empty">Nothing yet. Games show up here once the helper has seen them fully set up on your PS5.</div>`;
   document.querySelectorAll("[data-res],[data-note]").forEach(el=>el.onchange=async()=>{const id=el.dataset.res||el.dataset.note;const row=el.closest(".cr");await api("/api/compat/result",{game:id,result:row.querySelector("select").value,notes:row.querySelector("input").value});toast("Saved")});
+  document.querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{const r=await api("/api/compat/report",{game:b.dataset.share});if(!r.ok)return toast("Nothing to report yet");window.open(r.url,"_blank","noopener");toast("GitHub opened with your report filled in. Check it, then press Propose new file")});
   document.querySelectorAll("[data-rep]").forEach(b=>b.onclick=async()=>{const r=await api("/api/compat/report",{game:b.dataset.rep});if(!r.ok)return toast("Nothing to report yet");const txt=JSON.stringify(r.report,null,2);try{await navigator.clipboard.writeText(txt);toast("Report copied. Save it as compat/reports/"+r.filename)}catch(e){prompt("Copy this report and save it as compat/reports/"+r.filename,txt)}})}
 $("fwSave").onclick=async()=>{const r=await api("/api/firmware",{firmware:$("fw").value,model:$("model").value});$("fwMsg").textContent=r.ok?"Saved":"Could not save"};$("tabMy").onclick=()=>show(S.connected?2:1);
 function setupFlow(rid){
@@ -530,5 +571,5 @@ async function retry(id){const r=await api("/api/start",S.sub[id]);if(r.ok){S.su
 $("clearBtn").onclick=async()=>{await api("/api/clear",{});refreshJobs()};
 setInterval(refreshJobs,1200);
 
-(async()=>{const c=await api("/api/config");if(c.ip){$("ip").value=c.ip;$("port").value=c.port;$("user").value=c.user||""}show(1);refreshJobs();if(c.ip)await connect(true);const h=decodeURIComponent(location.hash.slice(1));if(h==="transfers"){$("side").classList.add("open")}else if(h==="compat"){await openCompat()}else if(h.startsWith("browse")){await openBrowse(h.slice(7)||undefined)}else if(h.startsWith("game:")){S.game=S.games.find(g=>g.id===h.slice(5));if(S.game&&S.connected){S.noauto=true;pickDisc()}}else if(h.startsWith("item:")){await openBrowse();showItem(h.slice(5).replace(/[^A-Za-z0-9_-]/g,""))}})();
+(async()=>{const c=await api("/api/config");if(c.ip){$("ip").value=c.ip;$("port").value=c.port;$("user").value=c.user||""}show(1);refreshJobs();if(c.ip)await connect(true);const h=decodeURIComponent(location.hash.slice(1));if(h==="transfers"){$("side").classList.add("open")}else if(h==="compat"){await openCompat()}else if(h==="files"){await openFiles()}else if(h.startsWith("browse")){await openBrowse(h.slice(7)||undefined)}else if(h.startsWith("game:")){S.game=S.games.find(g=>g.id===h.slice(5));if(S.game&&S.connected){S.noauto=true;pickDisc()}}else if(h.startsWith("item:")){await openBrowse();showItem(h.slice(5).replace(/[^A-Za-z0-9_-]/g,""))}})();
 </script></body></html>
