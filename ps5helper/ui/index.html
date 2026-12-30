@@ -432,7 +432,7 @@ function drawBrowse(){
   const base=bFiltered(true),cnt={};base.forEach(i=>cnt[i.console]=(cnt[i.console]||0)+1);
   const plats=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
   const mine=B.items.filter(i=>i.category===B.cat&&onPS5(i.id)).length,guided=B.items.filter(i=>i.category===B.cat&&i.recipe).length;
-  $("bplats").innerHTML=`<span class="pc ${!B.plat&&!B.only?"on":""}" data-p="">All<em>${base.length}</em></span>`+(S.apps?`<span class="pc ${B.only==="mine"?"on":""}" data-o="mine">On my PS5<em>${mine}</em></span>`:"")+`<span class="pc ${B.only==="guided"?"on":""}" data-o="guided" title="Games where this app takes your disc or ROM and puts it in the right place">Guided setup<em>${guided}</em></span>`+plats.map(p=>{const k=p||"_";return `<span class="pc ${B.plat===k?"on":""}" data-p="${k}">${PLAT[p]||"Other"}<em>${cnt[p]}</em></span>`}).join("");
+  $("bplats").innerHTML=`<span class="pc ${!B.plat&&!B.only?"on":""}" data-p="">All<em>${base.length}</em></span>`+(S.apps?`<span class="pc ${B.only==="mine"?"on":""}" data-o="mine">On my PS5<em>${mine}</em></span>`:"")+`<span class="pc ${B.only==="guided"?"on":""}" data-o="guided" title="Games where this app takes your disc or ROM and puts it in the right place">Has a recipe<em>${guided}</em></span>`+plats.map(p=>{const k=p||"_";return `<span class="pc ${B.plat===k?"on":""}" data-p="${k}">${PLAT[p]||"Other"}<em>${cnt[p]}</em></span>`}).join("");
   const L=bFiltered(),show=L.slice(0,B.shown);
   $("bcount").textContent=B.err?B.err+" ("+L.length+" saved):":`${L.length} ${L.length===1?"result":"results"}`;
   $("bgrid").innerHTML=L.length?`<div class="bgrid">${show.map(bcard).join("")}</div>`+(L.length>show.length?`<div class="actions" style="justify-content:center"><button class="ghost" id="moreBtn">Show ${Math.min(48,L.length-show.length)} more</button></div>`:""):`<div class="empty">Nothing matches. Try another search or platform.</div>`;
@@ -444,8 +444,8 @@ function drawBrowse(){
   if($("moreBtn"))$("moreBtn").onclick=()=>{B.shown+=48;drawBrowse()}}
 function bcard(i){
   const on=onPS5(i.id),v=on&&S.apps[i.id].version;
-  const foot=on?`<span class="mut" style="font-size:12.5px">${v?"v"+esc(v.replace(/^v/,"")):"Installed"}</span>${i.recipe?`<span class="tagg">Guided setup</span>`:""}`
-   :`${i.recipe?`<span class="tagg">Guided setup</span>`:i.installable?`<span class="tagg plain">Add your files by hand</span>`:`<span class="tagg plain">Not installable here</span>`}${i.recipe?`<button class="sm" data-set="${i.recipe}">Install</button>`:i.installable?`<button class="sm" data-get="${i.id}">Install</button>`:""}`;
+  const foot=on?`<span class="mut" style="font-size:12.5px">${v?"v"+esc(v.replace(/^v/,"")):"Installed"}</span>${i.recipe?`<span class="tagg">Setup recipe</span>`:""}`
+   :`${i.recipe?`<span class="tagg">Setup recipe</span>`:i.installable?`<span class="tagg plain">Add your files by hand</span>`:`<span class="tagg plain">Not installable here</span>`}${i.recipe?`<button class="sm" data-set="${i.recipe}">Install</button>`:i.installable?`<button class="sm" data-get="${i.id}">Install</button>`:""}`;
   return `<div class="bc" data-b="${i.id}"><div class="bart" style="--h:${hue(i.id)}"><span>${esc(i.name[0]||"?")}</span><img loading="lazy" src="/art/${i.id}.jpg" alt="" onerror="this.remove()"><span class="plat">${esc(PLAT[i.console]||"Other")}</span>${on?'<span class="onps">On your PS5</span>':""}</div><div class="bi"><b>${esc(i.name)}</b><small>${esc(i.blurb)}</small><div class="bf">${foot}</div></div></div>`}
 $("bq").oninput=e=>{B.q=e.target.value;B.shown=48;drawBrowse()};$("bsort").onchange=e=>{B.sort=e.target.value;drawBrowse()};
 $("tabBrowse").onclick=()=>openBrowse();$("tabCompat").onclick=()=>openCompat();

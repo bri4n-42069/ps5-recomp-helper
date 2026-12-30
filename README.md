@@ -19,6 +19,17 @@ A local helper (Python 3, standard library only) that sets up PS5 game recompila
 - `python3 run.py --offline` (or `PS5H_OFFLINE=1`) never contacts recompstore.com: it uses the catalog and artwork already on disk. Without it, a catalog copy younger than 6 hours is also used as it is, so restarting the helper does not ask the store again.
 - `python3 run.py tested` lists the games seen working on your console. Community reports live in `compat/` (see `compat/README.md`).
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Browse the store](docs/screenshots/browse-store.png) | ![A game page](docs/screenshots/game-page.png) |
+| Every game in the catalog, with the ones that have a setup recipe marked. | What a recipe needs from you, in plain words. |
+| ![Guided steps](docs/screenshots/guided-steps.png) | ![Compatibility tab](docs/screenshots/compatibility.png) |
+| Games that need preparation on a computer show the exact steps. | What has worked on your own console, with firmware and the file used. |
+
+Screenshots were taken from a copy of the helper that is not connected to a console. Game artwork belongs to its owners and comes from RecompStore's public catalog.
+
 ## What it does
 
 - Finds your PS5 on the network and lists the recomps from RecompStore's public catalog.
