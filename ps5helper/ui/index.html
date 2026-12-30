@@ -186,7 +186,8 @@ html,body{background:#050a1c}
 body{background:linear-gradient(165deg,hsl(var(--h) 78% 24%) 0%,hsl(calc(var(--h) + 14) 80% 12%) 55%,hsl(calc(var(--h) + 28) 85% 6%) 100%) fixed!important;font-weight:400;transition:background .6s}
 body:before{display:none!important}
 #wave{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.top,.xmb,.layout,.modal,.toast{position:relative;z-index:1}
+.top,.xmb,.layout{position:relative;z-index:1}
+.modal{position:fixed!important;z-index:30!important}.toast{position:fixed!important;z-index:40!important}
 .top{border-bottom:0;background:transparent;backdrop-filter:none;padding:16px 34px 6px}
 .logo{width:34px;height:34px;filter:drop-shadow(0 0 12px rgba(150,200,255,.8))}
 .brand b{font-weight:600;letter-spacing:.4px;font-size:17px}.brand span{color:var(--mut);letter-spacing:.3px}
