@@ -386,7 +386,7 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
   <div class="row"><input type="text" id="manual" placeholder="/home/you/Downloads/Game.iso"><button class="ghost" id="manualBtn" style="flex:0">Check</button></div>
   <div id="s3msg"></div><div class="actions"><button class="ghost" data-go="2">&larr; Back to games</button></div></section>
 
- <section id="s4" class="card hide"><button class="crumb" data-go="2">&larr; All games</button><h2>Almost there</h2><div id="warn"></div><div id="extras"></div><div id="s4msg"></div>
+ <section id="s4" class="card hide"><button class="crumb" data-go="2">&larr; All games</button><div class="ghero"><img id="s4art" alt="" class="hide"><div><h2>Almost there</h2><p class="mut" id="s4name"></p></div></div><div id="warn"></div><div id="extras"></div><div id="s4msg"></div>
   <div class="actions"><button class="ghost" data-go="2">&larr; Back to games</button><button class="ghost" id="chgDisc">Change file</button><button id="goBtn">Add to queue</button></div></section>
 <section id="files" class="card hide">
   <div class="fhead"><div><h2>My files</h2><p class="mut" id="fsub">Looking through Downloads, Documents, Desktop and your Steam library&hellip;</p></div><div class="sp"></div><button id="fAll" class="hide">Set up everything I can</button><button class="ghost" id="fRescan">Look again</button></div>
@@ -425,7 +425,8 @@ let NAV=0; // bumped whenever the person leaves a game flow, so slow replies fro
 const KIND={snes:"SNES",n64:"N64",xbox360:"XBOX 360",xbox:"XBOX",gamecube:"GAMECUBE",wii:"WII",ps2:"PS2",ps3:"PS3",ps1:"PS1",psp:"PSP",gba:"GBA","3ds":"3DS",xbox360pkg:"XBOX 360",folder:"FOLDER",file:"FILE",apk:"ANDROID",ipa:"IOS",jar:"JAVA",unknown:"?"};
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)}
 const NAMES=["Console","Game","Files","Finish"];
-function show(n){if(n<3)NAV++;if(n<3){const b=$("bgart");b&&b.classList.remove("on")}$("files").classList.add("hide");$("browse").classList.add("hide");$("compat").classList.add("hide");$("stepper").classList.toggle("hide",n<3);setTab("my");[1,2,3,4].forEach(i=>$("s"+i).classList.toggle("hide",i!==n));
+function show(n){if(n<3)NAV++;if(n<3){const b=$("bgart");b&&b.classList.remove("on")}if(n>=3&&S.game&&S.game.title){const u="/art/"+S.game.title+".jpg",b=$("bgart");$("s4name").textContent=S.game.name;["s3art","s4art"].forEach(id=>{const im=$(id);im.classList.add("hide");im.onload=()=>im.classList.remove("hide");im.onerror=()=>im.classList.add("hide");im.src=u});
+  const t=new Image();t.onload=()=>{b.style.backgroundImage="url('"+u+"')";b.classList.add("on")};t.src=u}$("files").classList.add("hide");$("browse").classList.add("hide");$("compat").classList.add("hide");$("stepper").classList.toggle("hide",n<3);setTab("my");[1,2,3,4].forEach(i=>$("s"+i).classList.toggle("hide",i!==n));
  S.step=n;$("stepper").innerHTML=NAMES.map((x,i)=>`<div class="st ${i+1===n?"on":i+1<n?"done go":""}" ${i+1<n?`data-step="${i+1}"`:""}><b>${i+1<n?"✓":i+1}</b>${x}</div>`+(i<3?'<div class="ln"></div>':"")).join("")}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-step]");if(t){const n=+t.dataset.step;if(n===3&&S.game){S.noauto=true;pickDisc()}else show(n)}});
 function creds(){return{ip:$("ip").value.trim(),port:+$("port").value||2121,user:$("user").value,password:$("pw").value}}
@@ -520,7 +521,7 @@ function showDetails(id){
 $("modal").onclick=e=>{if(e.target.id==="modal"){MOD++;$("modal").classList.add("hide")}};
 
 async function pickDisc(){
-  const my=++NAV,G=S.game;show(3);$("s3t").textContent=S.game.name;{const im=$("s3art"),u="/art/"+G.title+".jpg";im.classList.add("hide");im.onload=()=>{im.classList.remove("hide");const b=$("bgart");b.style.backgroundImage="url('"+u+"')";b.classList.add("on")};im.onerror=()=>im.classList.add("hide");im.src=u}$("s3hint").textContent="";$("s3msg").innerHTML="";$("discs").innerHTML="";$("s3status").innerHTML="";
+  const my=++NAV,G=S.game;show(3);$("s3t").textContent=S.game.name;$("s3hint").textContent="";$("s3msg").innerHTML="";$("discs").innerHTML="";$("s3status").innerHTML="";
   {
     $("scanning").classList.remove("hide");await api("/api/scan",{});if(my!==NAV)return;
     await new Promise(res=>{const t=setInterval(async()=>{if(my!==NAV){clearInterval(t);return res()}const r=await api("/api/scan");if(r.running)return;clearInterval(t);S.scanRes=r.results;res()},700)})}
