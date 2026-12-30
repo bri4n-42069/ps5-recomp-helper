@@ -527,5 +527,27 @@ class CdImageTest(unittest.TestCase):
         r = disc.identify(d + "/Shining Force III (Scenario 1).chd")
         self.assertEqual([g["id"] for g in games.GAMES if games.match_disc(g, r)], ["sf3"])
 
+
+class SwitchTest(unittest.TestCase):
+    def _nsp(self, path, tid):
+        import struct
+        name = (tid + "0" * 16 + ".tik").encode() + b"\0"
+        hdr = b"PFS0" + struct.pack("<III", 1, len(name), 0) + struct.pack("<QQII", 0, 4, 0, 0) + name
+        open(path, "wb").write(hdr + b"abcd")
+
+    def test_nsp_title_id_and_recipe(self):
+        import tempfile
+        from ps5helper import disc, games
+        d = tempfile.mkdtemp()
+        self._nsp(d + "/base.nsp", "010093801237C000")
+        self._nsp(d + "/upd.nsp", "010093801237C800")
+        self._nsp(d + "/other.nsp", "0100000000010000")
+        open(d + "/prod.keys", "w").write("master_key_00 = 00\n")
+        ids = lambda f: [(x["label"]) for g in games.GAMES if g["id"] == "metroiddread" for dd in g["discs"] if games.disc_matches(dd, disc.identify(d + "/" + f)) for x in [dd]]
+        self.assertEqual(ids("base.nsp"), ["Metroid Dread (base game)"])
+        self.assertEqual(ids("upd.nsp"), ["Metroid Dread 2.1.0 update"])
+        self.assertEqual(ids("other.nsp"), [])
+        self.assertEqual(ids("prod.keys"), ["Your Switch keys (prod.keys)"])
+
 if __name__ == "__main__":
     unittest.main()

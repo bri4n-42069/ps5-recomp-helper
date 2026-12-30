@@ -402,6 +402,18 @@ def _cdimage(gid, name, title, source, blurb, titles, dest, regions=(), subfolde
     return g
 
 
+def _switch(gid, name, title, source, dest, base_tid, upd_tid, upd_ver, blurb, base_exts=(".nsp", ".xci"), after=()):
+    """Switch ports that read your base game, its update and prod.keys from one folder on the console."""
+    exts = lambda e: {"exts": list(e), "allow_blank": True}
+    discs = [dict(kind="switch", ids=[base_tid], label=name + " (base game)", **exts(base_exts)),
+             dict(kind="switch", ids=[upd_tid], label="%s %s update" % (name, upd_ver), **exts((".nsp",))),
+             {"kind": "file", "ids": ["prod.keys"], "label": "Your Switch keys (prod.keys)"}]
+    g = _simple(gid, name, blurb, title, discs, target_abs=dest, patterns=("*.nsp", "*.xci", "prod.keys"), min_size=1, need=3, source=source, after=list(after))
+    g["check"][0]["todo"] = "needs the game, its %s update and prod.keys" % upd_ver
+    g["unverified"] = "which title id your file has: a stripped NSP or an XCI cannot be read, so those are accepted without checking"
+    return g
+
+
 def _mobile(gid, name, title, source, kind="apk", package="", sub="game", dest="", rename="", note=""):
     """Android and iOS games the app wraps: your own APK/XAPK (or IPA) goes into the app's game folder."""
     exts = {"apk": ("*.apk", "*.xapk", "*.apks", "*.apkm"), "ipa": ("*.ipa",), "jar": ("*.jar",)}[kind]
@@ -505,13 +517,6 @@ GAMES += [
             "Your installed PC copy of OutRun 2006: Coast 2 Coast (the folder with OR2006C2C.EXE)", sub="pc"),
     _folder("nfsse", "The Need for Speed SE", "PPSA99786", "tibelchior/NFS-PS5", "", "NFS_DOS.EXE",
             "The Special Edition CD's files (NFS_DOS.EXE, FRONTEND, GAMEDATA, SIMDATA) copied into one folder", sub="NFSSE"),
-    _guide("savagewind", "Breath of the Wild (SavageWind)", "PPSA90212", "bizkut/SavageWindRecomp", "Needs your Switch NSP/XCI, the 1.9.0 update and prod.keys",
-           ["Make the folder /data/savagewind/import/ on the PS5 and copy into it your own base game (.nsp or .xci), the 1.9.0 update (.nsp) and prod.keys from your own Switch.",
-            "Open the app on the PS5. The first start builds the game code from your files; it takes a while.",
-            "Afterwards you can delete what is in the import folder."], asset=r"SavageWind-PS5.*\.zip"),
-    _guide("superodyssey", "Super Mario Odyssey (Super Odyssey)", "PPSA90310", "MooBooMaboo/super-odyssey-ps5", "Needs your Switch game, the 1.4.1 update and prod.keys",
-           ["Make the folder /data/odyssey/import/ on the PS5 and copy into it your own Super Mario Odyssey (.nsp or .xci), the 1.4.1 update and prod.keys.",
-            "Open the app. If the import fails, the screen says why. An already-extracted game works too: exefs/ and romfs.bin in /data/odyssey/extracted/."], asset=r"SuperOdyssey-PS5.*\.zip"),
     _guide("smashstation", "SmashStation Ultimate", "PPSA96505", "geeohgeesus/SmashStation-Ultimate", "Needs your Smash Ultimate XCI, the 13.0.5 update and prod.keys",
            ["Open the app and use its import page from a browser on the same network, or copy your own .xci, the 13.0.5 update .nsp and prod.keys as its README describes.",
             "Mods and DLC are added from inside the app."], asset=r"PPSA96505\.zip"),
@@ -614,8 +619,6 @@ GAMES += [
            ["On a Windows PC use the project's tools with your own decrypted European 3DS copy (title 0004000000053F00), then copy the result to the PS5 as its page says."]),
     _guide('stickerstar', 'Paper Mario Sticker Star Remastered', 'PPSA93160', 'meandmydawgcoco-collab/sticker-star-ps5', 'A jailbroken PS5, a Windows PC, and your own decrypted European 3DS copy (00040000000A5F00)',
            ["On a Windows PC use the project's tools with your own decrypted European 3DS copy (title 00040000000A5F00), then copy the result to the PS5 as its page says."]),
-    _guide('metroiddread', 'Metroid Dread', 'PPSA96410', 'ayanemran/dread-ps5', 'Metroid Dread .nsp, its 2.1.0 update and your Switch keys, 7 GB free',
-           ["Make the folder /data/dread/nsp on the PS5 and copy three files into it: the game (.nsp), its 2.1.0 update (.nsp) and prod.keys from your own Switch. .nsz and .xci do not work.", "Open Dread and press Cross. The first time takes about 10 minutes. Leave the files there: the game reads them every time."]),
     _guide('motorstorm', 'MotorStorm', 'PPSA98137', 'JohnsGoated/motorstorm-ps5-recomp', 'MotorStorm US disc (BCUS98137) as a decrypted .iso, and a PC with Python and RPCS3',
            ["On a PC unpack the project's release zip and run setup.py with your decrypted MotorStorm US .iso (BCUS98137) and your RPCS3 folder. It copies 5.3 GB into the PPSA98137 folder.", "Copy that folder over the installed one in /data/homebrew."]),
     _guide('motorstormapoc', 'MotorStorm: Apocalypse', 'PPSA30484', 'JohnsGoated/motorstorm-apocalypse-ps5-recomp', 'European disc (BCES00484 v01.00) as a decrypted ISO or folder, and a PC with Python and RPCS3 (PS3 firmware in',
@@ -859,6 +862,15 @@ GAMES += [
     _cdimage("mcm2", "Motocross Madness 2 (OpenMCM2)", "PPSA20002", "Stormy-Dev/openmcm2-ps5", "Motocross Madness 2 CD image (.cue and .bin)",
              ["MOTOCROSSMADNESS2", "MCM2"], "/data/homebrew/PPSA20002/GameData",
              after=["On the PS5, start Motocross Madness 2 (OpenMCM2)."]),
+    _switch("metroiddread", "Metroid Dread", "PPSA96410", "ayanemran/dread-ps5", "/data/dread/nsp", "010093801237C000", "010093801237C800", "2.1.0",
+            "Switch game (.nsp), its 2.1.0 update (.nsp) and your prod.keys", base_exts=(".nsp",),
+            after=["Open Dread on the PS5 and press Cross. The first start takes about 10 minutes. Leave the files there: the game reads them every time. .nsz and .xci do not work."]),
+    _switch("savagewind", "Breath of the Wild (SavageWind)", "PPSA90212", "bizkut/SavageWindRecomp", "/data/savagewind/import", "01007EF00011E000", "01007EF00011E800", "1.9.0",
+            "Switch game (.nsp or .xci), its 1.9.0 update (.nsp) and your prod.keys",
+            after=["Open the app on the PS5. The first start builds the game code from your files and takes a while. Afterwards you can delete what is in the import folder."]),
+    _switch("superodyssey", "Super Mario Odyssey (Super Odyssey)", "PPSA90310", "MooBooMaboo/super-odyssey-ps5", "/data/odyssey/import", "0100000000010000", "0100000000010800", "1.4.1",
+            "Switch game (.nsp or .xci), its 1.4.1 update and your prod.keys",
+            after=["Open the app. If the import fails, the screen says why."]),
     _x360_assets("burnoutrevenge", "Burnout Revenge", "PPSA92006", "bystritskiy/xerenge-ps5", dest="/data/xerenge/game", skip=(),
                  unverified="the USA Xbox 360 release", after=["On the PS5, open Burnout Revenge. The disc's files are already in place."]),
     _x360_assets("nbajam", "NBA Jam: On Fire Edition", "PPSA91010", "elripalda/nbajam-ps5", unverified="the Xbox 360 release",
@@ -1049,7 +1061,8 @@ for _g in GAMES:
         _g["unverified"] = "a USA disc (its instructions give no serial number)"
 from . import disc as _discmod
 _discmod.ARCADE_ZIPS = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "file" for i in _d.get("ids", []) if i.endswith(".zip")}
-_discmod.FILE_NAMES = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "file" for i in _d.get("ids", []) if i.endswith((".bin", ".cue"))}
+_discmod.KNOWN_SWITCH.update({"01007EF00011E000": "Breath of the Wild", "01007EF00011E800": "Breath of the Wild update", "0100000000010000": "Super Mario Odyssey", "0100000000010800": "Super Mario Odyssey update", "010093801237C000": "Metroid Dread", "010093801237C800": "Metroid Dread update"})
+_discmod.FILE_NAMES = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "file" for i in _d.get("ids", []) if i.endswith((".bin", ".cue", ".keys"))}
 _discmod.MARKERS = {m for _g in GAMES for _d in _g["discs"] for m in _d.get("markers", [])} | {"ps3_disc.sfb"}
 _discmod.APK_PACKAGES = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "apk" for i in _d.get("ids", [])}
 BY_ID = {g["id"]: g for g in GAMES}

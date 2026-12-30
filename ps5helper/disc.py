@@ -358,6 +358,35 @@ def _identify_cdimage(path, base):
                 label=("CD: %s (named by its volume label and file name)" % title.title()) if system == "cd" else "%s disc: %s" % (system.capitalize(), title.title() or serial))
 
 
+def _identify_switch(path, base):
+    """A Switch .nsp (read for its ticket's title id) or .xci / .nsz (title not readable without keys)."""
+    low = path.lower()
+    tid = ""
+    if low.endswith(".nsp"):
+        try:
+            with open(path, "rb") as f:
+                h = f.read(16)
+                if h[:4] != b"PFS0":
+                    return dict(base, kind="unknown", id="", label="Not a valid NSP file")
+                n, st = struct.unpack_from("<II", h, 4)
+                ents = f.read(24 * n)
+                strs = f.read(st)
+            for i in range(min(n, 64)):
+                so = struct.unpack_from("<I", ents, i * 24 + 16)[0]
+                name = strs[so:strs.index(b"\0", so)].decode("ascii", "replace")
+                m = re.fullmatch(r"([0-9a-fA-F]{16})[0-9a-fA-F]{16}\.tik", name)
+                if m:
+                    tid = m.group(1).upper()
+                    break
+        except (OSError, ValueError, struct.error):
+            pass
+    ext = os.path.splitext(low)[1].lstrip(".")
+    return dict(base, kind="switch", id=tid, ext=ext, label=("Switch %s: %s" % (ext.upper(), KNOWN_SWITCH.get(tid, tid or "title not readable (stripped or XCI)"))))
+
+
+KNOWN_SWITCH = {}
+
+
 def _identify(path):
     """-> dict(kind, id, label, size) or dict(kind="unknown"). kind: xbox360, xbox (original), gamecube, ps2."""
     if os.path.isdir(path):
@@ -366,6 +395,8 @@ def _identify(path):
     base = {"path": path, "size": size, "name": os.path.basename(path)}
     if path.lower().endswith(FILE_EXT) or os.path.basename(path).lower() in FILE_NAMES:
         return dict(base, kind="file", id=os.path.basename(path).lower(), label=os.path.basename(path))
+    if path.lower().endswith((".nsp", ".xci", ".nsz", ".xcz")):
+        return _identify_switch(path, base)
     if path.lower().endswith(CD_EXT):
         return _identify_cdimage(path, base) or dict(base, kind="unknown", id="", label="Not a readable disc sheet")
     if path.lower().endswith(APK_EXT + (".ipa", ".jar")):
@@ -620,6 +651,12 @@ def scan_for_isos(folders, limit=60):
                 continue
             for fn in files:
                 if "." not in fn and p_is_pkg(os.path.join(dirpath, fn)):
+                    p = os.path.join(dirpath, fn)
+                    if p not in seen:
+                        seen.add(p)
+                        out.append(identify(p))
+                    continue
+                if fn.lower().endswith((".nsp", ".xci", ".nsz", ".xcz")) or fn.lower() == "prod.keys":
                     p = os.path.join(dirpath, fn)
                     if p not in seen:
                         seen.add(p)

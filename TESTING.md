@@ -172,3 +172,8 @@ Every installable *game* in the catalog now has a recipe (checked against the sa
 - New image kind `cdimage`: a `.gdi` (Dreamcast) or `.cue` (Saturn / PC CD) is read for the disc's own header (SEGA SEGAKATANA / SEGASATURN title and region), then the sheet and every track file it names are sent together into one folder. A `.chd` is only recognised by its file name (the helper cannot unpack CHD), and says so on screen.
 - Recipes: Ecco the Dolphin (European Dreamcast, needs region E), Shining Force III (Saturn, one folder per disc), A2 Racer II and Motocross Madness 2 (PC CDs matched by volume label + file name, flagged unverified). Check on a console: does ShadowMountPlus / the app find the files where they are sent?
 - Left as guides: Soul Calibur (Voldorium builds on a Windows/Linux PC from the .gdi), Mario Kart Wii (needs Dolphin to decrypt the data partition), The Bigs 2 (the PC app extracts the ISO), Blue Dragon.
+
+## Switch files (new, untested on a real console)
+- New kind `switch`: an `.nsp` is read for its ticket's title id (from the `<rightsid>.tik` entry name); an `.xci`/stripped NSP cannot be read and is accepted without a check (flagged "unverified" on the game page).
+- Metroid Dread (010093801237C000 / update ...C800), Breath of the Wild SavageWind (01007EF00011E000 / ...E800), Super Mario Odyssey (0100000000010000 / ...10800) are automatic now: base + update + `prod.keys` go into the project's import folder. Title ids are from memory of the public Switch title-id lists, not from the READMEs: if a real file is refused, the id is wrong.
+- `prod.keys` is only copied, never read or logged.
