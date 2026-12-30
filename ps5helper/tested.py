@@ -136,6 +136,8 @@ def community(dirpath):
         c["problems"] += res == "problems"
         if res == "plays":
             c.setdefault("plays_on", []).append([str(r.get("firmware", ""))[:20], str(r.get("console", ""))[:30]])
+        c.setdefault("reports", []).append({"result": str(res or "")[:16], "firmware": str(r.get("firmware", ""))[:20], "console": str(r.get("console", ""))[:30], "date": str(r.get("date", ""))[:10],
+                                            "format": (str(r["file"].get("format", ""))[:12] if isinstance(r.get("file"), dict) else ""), "note": str(r.get("notes", ""))[:200]})
         fw = str(r.get("firmware", ""))[:20]
         if fw and fw not in c["firmware"]:
             c["firmware"].append(fw)

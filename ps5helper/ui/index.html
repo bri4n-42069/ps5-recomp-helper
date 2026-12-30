@@ -410,6 +410,9 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
 .vd.bad{background:rgba(255,107,129,.14);color:#ff9aab}
 .cr .cn{display:flex;flex-direction:column;align-items:flex-start}
 .vsum{margin:14px 0 4px;color:var(--mut)}
+
+.rpts{margin-top:4px;font-size:12.5px;color:var(--mut)}.rpts summary{cursor:pointer;list-style:none;padding:2px 0}.rpts summary:before{content:"\25B8  "}.rpts[open] summary:before{content:"\25BE  "}
+.rp{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:5px 0;color:var(--txt)}.rp .vd{margin:0}.rp em{flex-basis:100%;color:var(--mut);font-style:normal}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.xmb{gap:6px}.xmb .tab em{font-size:11px}.xmb .tab .ic{width:36px;height:36px}.top{padding:12px 14px 4px}}
 </style></head><body class="settled"><div id="bgart" aria-hidden="true"></div><canvas id="wave" aria-hidden="true"></canvas>
@@ -847,7 +850,7 @@ async function openCompat(){
   const okIds=ids.filter(id=>S.tested[id].result==="plays"||S.tested[id].result==="works");
   $("cmpWall").innerHTML=ids.length?`<p class="vsum"><span class="vd ok">&#10003; ${nOk} of ${ids.length}</span> verified on ${esc(myFw||"your firmware")}${myModel?" · "+esc(myModel):""}</p>`:"";void 0&&okIds.length?`<div class="sec">Working on your PS5 · ${okIds.length}</div><div class="wall">${okIds.map(id=>{const g=(S.games||[]).find(x=>x.id===id);return g?`<div class="wc" title="${esc(g.name)}"><img src="/art/${g.title}.jpg" alt="" onerror="this.src='/art/${g.id}.jpg'"><small>${esc(g.name)}</small></div>`:""}).join("")}</div>`:"";
   $("cmpList").innerHTML=ids.length?`<div class="cmp">`+ids.map(id=>{const g=(S.games||[]).find(x=>x.id===id),t=S.tested[id],f=(t.files||[])[0],c=com[id];
-    return `<div class="cr" data-id="${id}"><img class="cth" src="/art/${g?g.title:id}.jpg" alt="" onerror="this.style.visibility='hidden'"><div class="cn"><b>${esc(g?g.name:id)}</b>${verdict(id,t,c)}<small>${t.how==="sent"?"Sent":"Verified"} ${esc(t.last)}${c?" · "+c.count+" community report"+(c.count===1?"":"s"):""}</small>${f?`<small>${fmt(f)}</small>`:""}</div>
+    return `<div class="cr" data-id="${id}"><img class="cth" src="/art/${g?g.title:id}.jpg" alt="" onerror="this.style.visibility='hidden'"><div class="cn"><b>${esc(g?g.name:id)}</b>${verdict(id,t,c)}<small>${t.how==="sent"?"Sent":"Verified"} ${esc(t.last)}</small>${f?`<small>${fmt(f)}</small>`:""}${c&&c.reports&&c.reports.length?`<details class="rpts"><summary>${c.count} community report${c.count===1?"":"s"}</summary>${c.reports.map(r=>`<div class="rp"><span class="${r.result==="plays"?"vd ok":r.result==="problems"?"vd bad":"vd"}">${r.result==="plays"?"&#10003; Plays":r.result==="problems"?"Problems":"Set up"}</span><span>fw ${esc(r.firmware||"?")}${r.console?" · "+esc(r.console):""}</span><span class="mut">${esc(r.date)}${r.format?" · "+esc(r.format):""}</span>${r.note?`<em>${esc(r.note)}</em>`:""}</div>`).join("")}</details>`:""}</div>
       <div class="cs"><select data-res="${id}"><option value="">Not tried yet</option><option value="plays"${t.result==="plays"?" selected":""}>Plays fine</option><option value="problems"${t.result==="problems"?" selected":""}>Has problems</option></select>
       <input data-note="${id}" placeholder="Note (optional)" value="${esc(t.notes||"")}" maxlength="300"></div><div class="ca"><button class="ghost sm" data-rep="${id}">Copy report</button><button class="ghost sm" data-share="${id}" title="Opens GitHub with the report filled in. You review it and send it as a pull request.">Share on GitHub</button></div>
       </div>`}).join("")+`</div>`
