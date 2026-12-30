@@ -347,13 +347,17 @@ def _rom64(gid, name, title, sha1, rename, source, sub="", after=(), label=None)
                    sub=sub, source=source, after=after or ["On the PS5, open %s from the home screen. The first start checks and converts your ROM." % name])
 
 
-def _folder(gid, name, title, source, dest, marker, what, after=(), sub=""):
+def _folder(gid, name, title, source, dest, marker, what, after=(), sub="", include=()):
     """A PC game: the folder of an installed copy (the one that holds `marker`) is copied into one folder on the console."""
     disc = {"kind": "folder", "markers": [marker.lower()], "label": "%s (installed game folder)" % name}
     g = _simple(gid, name, what, title, [disc], sub=sub, target_abs=dest, patterns=(marker,), min_size=1, source=source,
                 after=list(after) or ["On the PS5, open %s." % name])
     g["method"] = "folder"
     g["marker"] = marker
+    if include:  # the marker file itself is not sent, so "set up" means the first listed folder has files in it
+        g["include"] = list(include)
+        base = dest or "{app}" + ("/" + sub if sub else "")
+        g["check"][0]["installed"] = [{"extra": base + "/" + include[0]}]
     return g
 
 
@@ -371,6 +375,16 @@ def _file(gid, name, title, source, filename, what, sub="", dest="", after=()):
     disc = {"kind": "file", "ids": [filename.lower()], "rename": filename, "label": "%s (%s)" % (name, filename)}
     return _simple(gid, name, what, title, [disc], sub=sub, target_abs=dest, patterns=(filename,), min_size=1000, source=source,
                    after=list(after) or ["On the PS5, open %s." % name])
+
+
+def _isofiles(gid, name, title, source, dest, serial, label, files, after=()):
+    """A PS2 disc image whose only needed files (not the whole disc) are read out of the image and sent into one folder."""
+    disc = {"kind": "ps2", "ids": [serial], "label": label + " (PS2 disc image)"}
+    g = _simple(gid, name, "PlayStation 2 disc image (.iso)", title, [disc], target_abs=dest, patterns=tuple(n for _p, n in files), min_size=1000,
+                need=len(files), source=source, after=list(after))
+    g["method"] = "isofiles"
+    g["iso_files"] = files
+    return g
 
 
 def _mobile(gid, name, title, source, kind="apk", package="", sub="game", dest="", rename="", note=""):
@@ -527,8 +541,6 @@ GAMES += [
             after=["On the PS5, open Parasite Eve 2. The HD pack is optional and downloads from its Mods menu."]),
     _guide('linksawakening', "Link's Awakening", 'PPSA99670', 'mshivam019/la-ps5', "Needs a PC step first: on a Linux or WSL2 PC, run the project's extractor on your own Switch 1.0.0 dump and ke",
            ["On a Linux PC (or WSL2) run the project's extractor on your own Switch 1.0.0 dump and keys (about 35 GB free).", "Copy the extracted folder into the game's folder on the PS5 over FTP."]),
-    _guide('doom3bfg', 'Doom 3 BFG', 'PPSA99313', 'griches/PS5_Doom3', "Copy the base folder from your Doom 3 BFG Edition (Steam or GOG) into the game's base folder with FTP, plus th",
-           ["Copy your Doom 3 BFG Edition 'base' folder (Steam: DOOM 3, app 208200; or GOG) into /data/homebrew/PPSA99313/base over FTP. Replacing files is fine.", "Also copy the three _rbdoom_core.pk4, _rbdoom_blood.pk4 and _rbdoom_global_illumination_data.pk4 files from RBDoom3BFG 1.6.0's release into the same base folder."]),
     _guide('futbol13', 'FUTBOL13', 'PPSA99405', '7tg/futbol13', 'PES 2013 PC folder (with pes2013.exe) and its product code',
            ["Put your PES 2013 product code on one line in a file named code.txt next to pes2013.exe in your PES 2013 folder.", "Copy your PES 2013 folder to the PS5 and open FUTBOL13, then press Install.", "To bring saves and squads, first copy the PC's Documents\\KONAMI\\Pro Evolution Soccer 2013\\save folder to /data/futbol13/saves/PES2013/save/."]),
     _guide('naruto', 'Naruto: Rise of a Ninja', 'PPSA99680', 'mshivam019/naruto-ps5', 'Xbox 360 disc image (ISO) of Naruto: Rise of a Ninja',
@@ -617,16 +629,12 @@ GAMES += [
            ["On a Windows PC use RPCS3 and the project's tools with your European LittleBigPlanet disc (BCES00141) and the 1.30 update to make the game files, then copy them to the PS5."]),
     _guide('shar', 'The Simpsons: Hit & Run', 'PPSA99317', 'skidgfx/SHAR-PS5', 'PC copy of the game, a computer, and about 15 GB free',
            ["On a computer with Python and FFmpeg copy everything from your installed game folder into PPSA99317/assets, then run: python convert_fmv.py --install PPSA99317", "Copy the whole PPSA99317 folder to /data/homebrew/ on the PS5."]),
-    _guide('mikupan', 'Fatal Frame (MikuPan)', 'PPSA39390', 'Nikoru14/MikuPan-OTS-Prospero', 'US PS2 disc of Fatal Frame',
-           ["Copy IMG_HD.BIN and IMG_BD.BIN from your US Fatal Frame disc to /data/MikuPan/ on the PS5. For the cutscenes also copy the MOVIE and MOVIE2 folders there."]),
     _guide('tabletennis', 'Rockstar Games Presents Table Tennis', 'PPSA99911', 'dr00tb/Table-Tennis-Rockstar-Prospero', 'USA/Europe Xbox 360 disc image, a computer, about 7 GB free',
            ["On a computer with Python unpack the project's zip and run: python3 add-game-data.py --iso TableTennis.iso", "Copy the PPSA99911 folder to /data/homebrew/ on the PS5."]),
     _guide('sims1', 'The Sims', 'PPSA99817', 'tibelchior/Sims-PS5', 'Steam version of `The Sims Legacy Collection`',
            ["On a computer build the title from your Steam copy of The Sims Legacy Collection as the project's page says, then copy dist/PPSA99817 to /data/homebrew/."]),
     _guide('armoredcore', 'MechanizedRecomp', 'PPSA99413', 'Dimi-Sama/MechanizedRecomp', 'decrypted Armored Core: Verdict Day PS3 disc image (.iso, USA or Europe), a PC with RPCS3 to prepare the file ',
            ["On a PC with RPCS3 prepare the file once from your decrypted Armored Core: Verdict Day .iso (USA or Europe), then copy it to the PS5 by USB (exFAT) or FTP as the page says."]),
-    _guide('lba2', 'Little Big Adventure 2', 'PPSA99819', 'tibelchior/LBA2-PS5', 'TWINSEN.BIN + TWINSEN.CUE',
-           ["Rip your CD to BIN/CUE (not ISO) named TWINSEN.BIN and TWINSEN.CUE, with the FILE line of the cue saying TWINSEN.BIN.", "Put both in /data/homebrew/PPSA99819/game/."]),
     _guide('yoshibook', 'Yoshi and the Mysterious Book', 'PPSA99260', 'PashaKagan/YATMB-PS5', 'dump of Yoshi and the Mysterious Book as one .nup with update 1.0.2 merged (about 19.5 GB), about 1.5 GB free ',
            ["Build the title with the project's builder from your Yoshi and the Mysterious Book .nup (with update 1.0.2 merged, about 19.5 GB), then copy the result to the PS5."]),
     _guide('pandemonium', 'Pandemonium!', 'PPSA99820', 'tibelchior/Pandemonium-PS5', 'Pandemonium cue + bin',
@@ -714,8 +722,6 @@ GAMES += [
            ["Nothing to send: this one needs no files from you. Open it on the PS5."]),
     _guide('forzahorizon', 'Forza Horizon for PS5', 'PPSA99690', 'mshivam019/fh-ps5', 'Needs your own game files',
            ["On a computer run the project's setup with your Forza Horizon Xbox 360 disc 1 image (USA). It makes a checked PPSA99690 folder: copy it to /data/homebrew/ on the PS5."]),
-    _guide('hl2', 'Source Port (alpha)', 'PPSA20040', 'gmorb/source-port-ps5', 'Needs your own game files',
-           ["Switch Half-Life 2 on Steam to the steam_legacy beta, then copy only the hl2 and platform folders into /data/homebrew/PPSA20040/game/ (skip bin and the .exe files)."]),
     _guide('appppsa99616', 'I Wanna Be The Guy: Remastered Tribute Edition', 'PPSA99616', 'kaizerfcm/iwbtg-remastered-tribute-edition', 'Nothing to bring',
            ["Nothing to send: this one needs no files from you. Open it on the PS5."]),
     _guide('bedlam2', 'Bedlam 2: Absolute Bedlam (PS5)', 'PPSA94003', 'ChaDea1/Bedlam2-PS5', 'Needs your own game files',
@@ -792,8 +798,6 @@ GAMES += [
            ["Nothing to send: this one needs no files from you. Open it on the PS5."]),
     _guide('propinballts', 'Pro Pinball: Timeshock!', 'PPSA99823', 'tibelchior/Timeshock-PS5', 'Needs your own game files',
            ["Copy your own Pro Pinball: Timeshock! game files into /data/homebrew/PPSA99823/TS/."]),
-    _guide('propinballfj', 'Pro Pinball: Fantastic Journey', 'PPSA99822', 'tibelchior/ProPinball-PS5', 'Needs your own game files',
-           ["Copy dat/, FJOURNEY.EXE, PICN1113.DLL and winst.cfg from your own Pro Pinball: Fantastic Journey into /data/homebrew/PPSA99822/game/FJ/ as the project's page says."]),
     _file("mm64", "Majora's Mask (2 Ship 2 Harkinian)", "PPSA99621", "mshivam019/tmm64-ps5", "mm.o2r", "mm.o2r, extracted from your own Majora's Mask ROM with desktop 2Ship 5.0.1", sub="assets"),
     _simple("lamborghini", "Automobili Lamborghini: Recompiled", "USA Nintendo 64 ROM", "PPSA91300",
             [{"kind": "n64", "sha256s": ["cab2467684a58bc19c787423d704a961aa497629763367d9fe691172de58591c"], "label": "Automobili Lamborghini (USA)", "rename": "Automobili Lamborghini (USA).z64"}],
@@ -816,6 +820,23 @@ GAMES += [
              {"kind": "n64", "n64codes": ["NGEE"], "label": "GoldenEye 007 (USA)", "rename": "goldeneye.z64"}],
             patterns=("*.z64", "*.n64", "*.v64"), min_size=8000000, need=2, source="thesmokesession-bit/perfect-eye",
             after=["On the PS5, open GoldenEye. It runs on the Perfect Dark engine, so it needs both ROMs. The first start converts the levels (about a minute)."]),
+    _folder("hl2", "Half-Life 2 (Source Port)", "PPSA20040", "gmorb/source-port-ps5", "", "hl2.exe",
+            "Your Steam copy of Half-Life 2 on the steam_legacy beta (only its hl2 and platform folders are sent)", sub="game", include=("hl2", "platform"),
+            after=["On the PS5, open Source Port. Use the pre-anniversary (steam_legacy) build of Half-Life 2: the newer files give a black menu."]),
+    _folder("doom3bfg", "Doom 3 BFG", "PPSA99313", "griches/PS5_Doom3", "", "_common.resources",
+            "The 'base' folder of Doom 3 BFG Edition (Steam: DOOM 3, app 208200; or GOG)", sub="base",
+            after=["Also copy _rbdoom_core.pk4, _rbdoom_blood.pk4 and _rbdoom_global_illumination_data.pk4 from RBDoom3BFG 1.6.0's release into /data/homebrew/PPSA99313/base/ yourself.",
+                   "On the PS5, open Doom 3 BFG."]),
+    _folder("propinballfj", "Pro Pinball: Fantastic Journey", "PPSA99822", "tibelchior/ProPinball-PS5", "", "FJOURNEY.EXE",
+            "Your Pro Pinball: Fantastic Journey folder (with FJOURNEY.EXE, PICN1113.DLL, winst.cfg and the dat folder)", sub="game/FJ"),
+    _simple("lba2", "Little Big Adventure 2", "Your CD as TWINSEN.BIN and TWINSEN.CUE (BIN/CUE, not ISO)", "PPSA99819",
+            [{"kind": "file", "ids": ["twinsen.bin"], "rename": "TWINSEN.BIN", "label": "Little Big Adventure 2 CD image (TWINSEN.BIN)"},
+             {"kind": "file", "ids": ["twinsen.cue"], "rename": "TWINSEN.CUE", "label": "Little Big Adventure 2 cue sheet (TWINSEN.CUE)"}],
+            sub="game", patterns=("TWINSEN.BIN", "TWINSEN.CUE"), min_size=100, need=2, source="tibelchior/LBA2-PS5",
+            after=["The FILE line in the .cue must say TWINSEN.BIN. On the PS5, open Little Big Adventure 2."]),
+    _isofiles("mikupan", "Fatal Frame (MikuPan)", "PPSA39390", "Nikoru14/MikuPan-OTS-Prospero", "/data/MikuPan", "SLUS-20388", "Fatal Frame (USA)",
+              [(["IMG_HD.BIN"], "IMG_HD.BIN"), (["IMG_BD.BIN"], "IMG_BD.BIN")],
+              after=["On the PS5, open MikuPan. For the cutscenes, also copy the MOVIE and MOVIE2 folders from your disc into /data/MikuPan/ yourself."]),
     _x360_assets("burnoutrevenge", "Burnout Revenge", "PPSA92006", "bystritskiy/xerenge-ps5", dest="/data/xerenge/game", skip=(),
                  unverified="the USA Xbox 360 release", after=["On the PS5, open Burnout Revenge. The disc's files are already in place."]),
     _x360_assets("nbajam", "NBA Jam: On Fire Edition", "PPSA91010", "elripalda/nbajam-ps5", unverified="the Xbox 360 release",
@@ -1004,6 +1025,7 @@ for _g in GAMES:
         _g["unverified"] = "a USA disc (its instructions give no serial number)"
 from . import disc as _discmod
 _discmod.ARCADE_ZIPS = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "file" for i in _d.get("ids", []) if i.endswith(".zip")}
+_discmod.FILE_NAMES = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "file" for i in _d.get("ids", []) if i.endswith((".bin", ".cue"))}
 _discmod.MARKERS = {m for _g in GAMES for _d in _g["discs"] for m in _d.get("markers", [])} | {"ps3_disc.sfb"}
 _discmod.APK_PACKAGES = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "apk" for i in _d.get("ids", [])}
 BY_ID = {g["id"]: g for g in GAMES}

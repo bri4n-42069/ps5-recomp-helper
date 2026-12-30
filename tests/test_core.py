@@ -455,5 +455,44 @@ class SnesCrcTest(unittest.TestCase):
         self.assertEqual(a["crc32"], b["crc32"])
         self.assertEqual(a["crc32"], "%08x" % (zlib.crc32(body) & 0xFFFFFFFF))
 
+
+class SliceAndFolderIncludeTest(unittest.TestCase):
+    def test_slice_reads_and_resumes(self):
+        import tempfile
+        from ps5helper.engine import _Slice
+        d = tempfile.mkdtemp()
+        open(d + "/x", "wb").write(b"0123456789" * 10)
+        s = _Slice(d + "/x", 5, 20)
+        self.assertEqual(s.read(8), b"56789012")
+        s.seek(15)
+        self.assertEqual(s.read(100), b"01234")
+        self.assertEqual(s.read(5), b"")
+
+    def test_folder_include_sends_only_listed_top_level(self):
+        import os, tempfile, threading
+        from ps5helper import games, engine
+        d = tempfile.mkdtemp()
+        for n in ("hl2/a.vpk", "platform/b.vpk", "bin/c.dll", "hl2.exe"):
+            os.makedirs(os.path.dirname(os.path.join(d, n)), exist_ok=True)
+            open(os.path.join(d, n), "wb").write(b"x")
+        sent = []
+
+        class C:
+            def makedirs(self, p): pass
+
+        class J:
+            cancel = threading.Event()
+            def step(self, *a): pass
+            def say(self, *a): pass
+            def set_progress(self, *a): pass
+        real = engine._upload_files
+        engine._upload_files = lambda job, con, items: sent.extend(i[1] for i in items)
+        try:
+            g = dict(games.BY_ID["hl2"], target="/t")
+            engine._copy_folder(J(), g, {"path": d}, C())
+        finally:
+            engine._upload_files = real
+        self.assertEqual(sorted(sent), ["/t/hl2/a.vpk", "/t/platform/b.vpk"])
+
 if __name__ == "__main__":
     unittest.main()

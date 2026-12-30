@@ -200,6 +200,8 @@ def _run(job):
                 _copy_folder(job, dict(game, target=game["target"] + "/" + "disc-" + re.sub(r"[^A-Za-z0-9_-]", "", disc.get("id", "")), marker="PS3_DISC.SFB"), disc, con)
             elif game["method"] == "copy":
                 _copy(job, game, disc, extras, con)
+            elif game["method"] == "isofiles":
+                _copy_iso_files(job, game, disc, con)
             elif game["method"] == "folder":
                 _copy_folder(job, game, disc, con)
             else:
@@ -280,6 +282,50 @@ def _copy(job, game, disc, extras, con):
     _upload_files(job, con, items)
 
 
+class _Slice:
+    """A read-only window onto part of a file (one file inside a disc image), seekable so an interrupted send can continue."""
+    def __init__(self, path, start, size):
+        self.f, self.start, self.size, self.pos = open(path, "rb"), start, size, 0
+        self.f.seek(start)
+
+    def read(self, n=-1):
+        left = self.size - self.pos
+        n = left if n is None or n < 0 else min(n, left)
+        d = self.f.read(n) if n > 0 else b""
+        self.pos += len(d)
+        return d
+
+    def seek(self, off, whence=0):
+        self.pos = max(0, min(self.size, off if whence == 0 else self.pos + off if whence == 1 else self.size + off))
+        self.f.seek(self.start + self.pos)
+        return self.pos
+
+    def tell(self):
+        return self.pos
+
+    def close(self):
+        self.f.close()
+
+
+def _copy_iso_files(job, game, disc, con):
+    """Send chosen files out of a disc image (ISO 9660) into one folder, without unpacking anything on this computer."""
+    from .disc import _iso_find
+    job.step("Reading the files inside the disc image")
+    items = []
+    with open(disc["path"], "rb") as f:
+        for parts, name in game["iso_files"]:
+            hit = _iso_find(f, parts)
+            if not hit:
+                if name in game.get("optional_files", ()):
+                    continue
+                raise FTPError("%s is not on this disc image, so it may be the wrong one." % "/".join(parts))
+            items.append((lambda lba=hit[0], sz=hit[1]: _Slice(disc["path"], lba * 2048, sz), game["target"] + "/" + name, hit[1], name))
+    job.step("Creating the folder on the console")
+    con.makedirs(game["target"])
+    job.step("Sending %d files from the disc" % len(items))
+    _upload_files(job, con, items)
+
+
 def _copy_folder(job, game, disc, con):
     """Send a folder of game files from this computer into one folder on the console. The marker file goes last, so
     seeing it on the console means the whole folder arrived."""
@@ -288,7 +334,12 @@ def _copy_folder(job, game, disc, con):
         raise FTPError("%s is no longer on this computer." % root)
     job.step("Reading the folder on this computer")
     dirs, files = [], []
+    inc = {x.lower() for x in game.get("include", ())}
     for dp, dn, fn in os.walk(root):
+        rel = os.path.relpath(dp, root)
+        if inc and rel == ".":  # only the listed top-level folders and files are wanted
+            dn[:] = [d for d in dn if d.lower() in inc]
+            fn = [f for f in fn if f.lower() in inc]
         rel = os.path.relpath(dp, root)
         rel = "" if rel == "." else rel.replace(os.sep, "/")
         dn[:] = [d for d in dn if not os.path.islink(os.path.join(dp, d))]

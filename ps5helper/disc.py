@@ -188,6 +188,7 @@ def _wii_header(path):
 
 MARKERS = set()  # lower-case file names that mark a game folder; games.py fills this in from the folder recipes
 FILE_EXT = (".mpq", ".pak", ".pk3", ".wad", ".o2r")
+FILE_NAMES = set()  # whole file names (lower case) that recipes know, such as twinsen.bin; games.py fills this in
 
 
 APK_PACKAGES = set()  # Android package names the recipes know; games.py fills this in
@@ -269,7 +270,7 @@ def _identify(path):
         return _identify_folder(path, {"path": path, "size": 0, "name": os.path.basename(path.rstrip("/"))})
     size = os.path.getsize(path)
     base = {"path": path, "size": size, "name": os.path.basename(path)}
-    if path.lower().endswith(FILE_EXT):
+    if path.lower().endswith(FILE_EXT) or os.path.basename(path).lower() in FILE_NAMES:
         return dict(base, kind="file", id=os.path.basename(path).lower(), label=os.path.basename(path))
     if path.lower().endswith(APK_EXT + (".ipa", ".jar")):
         return _identify_mobile(path, base)
@@ -528,8 +529,10 @@ def scan_for_isos(folders, limit=60):
                         seen.add(p)
                         out.append(identify(p))
                     continue
-                if fn.lower().endswith((".iso", ".img", ".bin", ".rvz", ".wia", ".wbfs", ".ciso", ".gcm", ".gba", ".3ds", ".cci", ".mpq", ".pak", ".pk3", ".wad", ".o2r", ".apk", ".xapk", ".apks", ".apkm", ".ipa", ".jar", ".z64", ".v64", ".n64", ".sfc", ".smc", ".zip")):
+                if fn.lower().endswith((".iso", ".img", ".bin", ".rvz", ".wia", ".wbfs", ".ciso", ".gcm", ".gba", ".3ds", ".cci", ".mpq", ".pak", ".pk3", ".wad", ".o2r", ".apk", ".xapk", ".apks", ".apkm", ".ipa", ".jar", ".z64", ".v64", ".n64", ".sfc", ".smc", ".zip", ".cue")):
                     p = os.path.join(dirpath, fn)
+                    if fn.lower().endswith(".cue") and fn.lower() not in FILE_NAMES:
+                        continue
                     try:
                         if fn.lower().endswith(".zip"):
                             if p in seen or not (100 << 10) < os.path.getsize(p) < (400 << 20):
@@ -541,7 +544,7 @@ def scan_for_isos(folders, limit=60):
                             elif r.get("zip") and not any(o.get("id") and o["id"] == r["id"] and o["kind"] == r["kind"] for o in out):
                                 out.append(r)
                             continue
-                        if p in seen or os.path.getsize(p) < (256 << 10 if fn.lower().endswith((".sfc", ".smc")) else 4 << 20 if fn.lower().endswith((".z64", ".v64", ".n64")) else 1 << 20 if fn.lower().endswith((".gba", ".mpq", ".pak", ".pk3", ".wad", ".o2r", ".apk", ".xapk", ".apks", ".apkm", ".ipa", ".jar")) else 100 << 20):
+                        if p in seen or os.path.getsize(p) < (0 if fn.lower().endswith(".cue") else 256 << 10 if fn.lower().endswith((".sfc", ".smc")) else 4 << 20 if fn.lower().endswith((".z64", ".v64", ".n64")) else 1 << 20 if fn.lower().endswith((".gba", ".mpq", ".pak", ".pk3", ".wad", ".o2r", ".apk", ".xapk", ".apks", ".apkm", ".ipa", ".jar")) else 100 << 20):
                             continue
                     except OSError:
                         continue
