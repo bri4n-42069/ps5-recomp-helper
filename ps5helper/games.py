@@ -694,8 +694,6 @@ GAMES += [
            ["Nothing to send: this one needs no files from you. Open it on the PS5."]),
     _guide('appppsa47402', 'Syobon Action', 'PPSA47402', 'kvaps/syobon-action-ps5', 'Nothing to bring',
            ["Nothing to send: this one needs no files from you. Open it on the PS5."]),
-    _guide('raptor', 'Raptor: Call of the Shadows', 'PPSA94002', 'ChaDea1/RaptorPS5', 'Needs your own game files',
-           ["The app can download the free Apogee shareware itself. To use your own full game, add your DOS game files as the project's page says."]),
     _guide('appppsa28319', 'Middle Ages Ping Pong', 'PPSA28319', 'STL1te/MedievalTennis', 'Nothing to bring',
            ["Nothing to send: this one needs no files from you. Open it on the PS5."]),
     _guide('appppsa99993', 'Pulse', 'PPSA99993', 'shwan-ps5/pulse', 'Nothing to bring',
@@ -758,8 +756,6 @@ GAMES += [
            ["Nothing to send: this one needs no files from you. Open it on the PS5."]),
     _guide('appppsa58401', 'Suds & Sorcery', 'PPSA58401', 'RedHotBallBag/suds-and-sorcery', 'Nothing to bring',
            ["Nothing to send: this one needs no files from you. Open it on the PS5."]),
-    _guide('yamagiq2', 'Yamagi Quake II', 'PPSA99007', 'BlackBearRevived/ps5-yamagi-quake2', 'Needs your own game files',
-           ["The demo data is included. For your own retail Quake II, follow the project's game-data page."]),
     _guide('appppsa99009', 'ProsperoLichess', 'PPSA99009', 'BlackBearRevived/ProsperoLichess', 'Nothing to bring',
            ["Nothing to send: this one needs no files from you. Open it on the PS5."]),
     _guide('appcbtp00016', 'Clan Bomber 3:D', 'CBTP00016', 'GUMMIBRI/ClanBomber-3D-PS5', 'Nothing to bring',
@@ -905,6 +901,15 @@ GAMES += [
                   {"kind": "file", "ids": ["up0700-npub31366_00-sc2hdonlinegame1*.pkg"], "rename": "game.pkg", "label": "Soulcalibur II HD game package (sent as game.pkg)"}],
                  target_abs="/data/sc2hd", patterns=("game.pkg", "*.pkg"), min_size=1000000, need=1, source="codemasterv/Soulcalibur-II-HD-PS5",
                  after=["Soulcalibur II HD installs the packages into /data/sc2hd/hdd0 on the first start (once). Extract the app's PPSA77069 contents into /data first."]), unverified="the exact update package name"),
+    dict(_simple("raptor", "Raptor: Call of the Shadows", "Your DOS game files: FILE0000.GLB to FILE0004.GLB", "PPSA94002",
+                 [{"kind": "file", "ids": ["file000?.glb"], "label": "Raptor game data (FILE000x.GLB)"}],
+                 target_abs="/data/RaptorPS5/content", patterns=("FILE*.GLB",), min_size=10000, need=1, source="ChaDea1/RaptorPS5",
+                 after=["Send each FILEnnnn.GLB you have (send this again for the next one). The app also offers the free shareware itself if you have none. Open Raptor on the PS5."]),
+         unverified="that the .GLB is from the full game (the shareware has the same names)"),
+    dict(_folder("yamagiq2", "Yamagi Quake II", "PPSA99007", "BlackBearRevived/ps5-yamagi-quake2", "", "pak0.pak",
+                 "The baseq2 folder of your own Quake II (pak0.pak and the folders next to it)", sub="assets/baseq2",
+                 after=["The app ships with the demo's pak0.pak: this replaces it, do not mix demo and retail files. Retail campaigns are not tested on the PS5 by the project. Open Yamagi Quake II."]),
+         unverified="that this is the classic Quake II baseq2 (not the 2023 remaster, which the project does not test)"),
     _x360_assets("burnoutrevenge", "Burnout Revenge", "PPSA92006", "bystritskiy/xerenge-ps5", dest="/data/xerenge/game", skip=(),
                  unverified="the USA Xbox 360 release", after=["On the PS5, open Burnout Revenge. The disc's files are already in place."]),
     _x360_assets("nbajam", "NBA Jam: On Fire Edition", "PPSA91010", "elripalda/nbajam-ps5", unverified="the Xbox 360 release",
@@ -1100,7 +1105,7 @@ _discmod.ARCADE_ZIPS = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] ==
 _discmod.KNOWN_SWITCH.update({"01007EF00011E000": "Breath of the Wild", "01007EF00011E800": "Breath of the Wild update", "0100000000010000": "Super Mario Odyssey", "0100000000010800": "Super Mario Odyssey update", "010093801237C000": "Metroid Dread", "010093801237C800": "Metroid Dread update"})
 _discmod.FILE_GLOBS = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "file" for i in _d.get("ids", []) if "*" in i}
 _discmod.FILE_NAMES = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "file" for i in _d.get("ids", []) if i.endswith((".bin", ".cue", ".keys", ".pkg")) and "*" not in i}
-_discmod.MARKERS = {m for _g in GAMES for _d in _g["discs"] for m in _d.get("markers", [])} | {"ps3_disc.sfb"}
+_discmod.MARKERS = {m for _g in GAMES for _d in _g["discs"] for m in _d.get("markers", [])} - {"pak0.pak"} | {"ps3_disc.sfb"}  # pak0.pak also names Quake 1 / Quake 3 files, which must not be taken for a folder
 _discmod.APK_PACKAGES = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "apk" for i in _d.get("ids", [])}
 BY_ID = {g["id"]: g for g in GAMES}
 

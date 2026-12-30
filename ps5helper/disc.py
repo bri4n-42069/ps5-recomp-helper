@@ -661,7 +661,7 @@ def scan_for_isos(folders, limit=60):
                         seen.add(p)
                         out.append(identify(p))
                     continue
-                if fn.lower().endswith((".nsp", ".xci", ".nsz", ".xcz", ".nup", ".obb", ".pkg")) or fn.lower() == "prod.keys":
+                if fn.lower().endswith((".nsp", ".xci", ".nsz", ".xcz", ".nup", ".obb", ".pkg", ".glb")) or fn.lower() == "prod.keys":
                     p = os.path.join(dirpath, fn)
                     if p not in seen:
                         seen.add(p)

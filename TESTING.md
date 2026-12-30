@@ -189,3 +189,4 @@ Every installable *game* in the catalog now has a recipe (checked against the sa
 - SmashStation Ultimate: Smash Ultimate .xci, 13.0.5 update, prod.keys beside eboot.bin (title ids 01006A800016E000 / ...E800 from memory).
 - GTA Liberty City Stories (Android): APK + main.*.obb + patch.*.obb into game/ (file-name patterns, new `FILE_GLOBS`).
 - Soulcalibur II HD: game package renamed to game.pkg and the 01.01 update package into /data/sc2hd (update name is from the README, exact).
+- Raptor (FILE000x.GLB into /data/RaptorPS5/content, shareware has the same names so it cannot be told from the full game) and Yamagi Quake II (retail baseq2 folder into assets/baseq2, replaces the demo pak0.pak; pak0.pak is not used to auto-find folders so Quake 1 files are not mistaken for it).
