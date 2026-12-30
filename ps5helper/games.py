@@ -532,16 +532,10 @@ GAMES += [
             "Your installed PC copy of OutRun 2006: Coast 2 Coast (the folder with OR2006C2C.EXE)", sub="pc"),
     _folder("nfsse", "The Need for Speed SE", "PPSA99786", "tibelchior/NFS-PS5", "", "NFS_DOS.EXE",
             "The Special Edition CD's files (NFS_DOS.EXE, FRONTEND, GAMEDATA, SIMDATA) copied into one folder", sub="NFSSE"),
-    _guide("smashstation", "SmashStation Ultimate", "PPSA96505", "geeohgeesus/SmashStation-Ultimate", "Needs your Smash Ultimate XCI, the 13.0.5 update and prod.keys",
-           ["Open the app and use its import page from a browser on the same network, or copy your own .xci, the 13.0.5 update .nsp and prod.keys as its README describes.",
-            "Mods and DLC are added from inside the app."], asset=r"PPSA96505\.zip"),
     _guide("mhgu", "Monster Hunter Generations Ultimate", "PPSA99888", "Fiqiri-Arifi/MHGURecomp-PS5", "Needs your Switch dump (v1.4.0) and a PC to build once",
            ["On a Windows or Linux PC, download MHGU-PS5-Helper from the project's releases and point it at your own v1.4.0 dump (exefs and romfs, or .nsp/.xci with prod.keys).",
             "It builds /data/mhgu/mhgugame.so; copy what it produces to /data/mhgu/ on the PS5.",
             "Open the app: its first screen lists which files are still missing."], asset=r"PPSA99888.*\.zip"),
-    _guide("xenoblade", "Xenoblade Chronicles", "PPSA99426", "KongaTime/XBC-Recomp-PS5-Port", "Needs your Definitive Edition NSP, the 2.0.0 update and prod.keys",
-           ["Follow the app's page for where to put your own base game NSP, the 2.0.0 update NSP and your prod.keys.",
-            "Open the app on the PS5; it prepares the game on first start."], asset=r"XBC.*\.zip"),
     _simple("daytonausa", "Daytona USA", "Both arcade ROM zips: daytona.zip and daytona93.zip", "PPSA98638",
             [{"kind": "file", "ids": [w], "rename": w, "label": "Daytona USA arcade ROM (%s)" % w} for w in ("daytona.zip", "daytona93.zip")],
             sub="roms", patterns=("daytona*.zip",), min_size=1000000, need=2, source="JJBurtenshaw/DaytonaUSA-PS5",
@@ -607,8 +601,6 @@ GAMES += [
            ["Install the title, then add your own RVGL game files to it as the project's page describes. Cheat file unlock-all.txt (next to eboot.bin) opens all cars and tracks."]),
     _guide('scudrace', 'Scud Race', 'PPSA99816', 'tibelchior/ScudRace-PS5', 'scud.zip arcade ROM and the PC release',
            ["Copy scud.zip and the files from the Scud Race PC release (wanszai/Scud-Race on GitHub) into /data/homebrew/PPSA99816/pc. A text file in that folder lists what goes there."]),
-    _guide('lcs', 'GTA: Liberty City Stories', 'PPSA99253', 'Press5elect/LCS', 'Liberty City Stories for Android (2.4) or iOS',
-           ["Android: copy the 2.4 APK and its main and patch .obb files into /data/homebrew/PPSA99253/game, then start the game. The project's page lists the iOS files."]),
     _guide('fl27', 'FL 27 & PES 21', 'PPSA27027', 'youss17x/SP-FL-27-PS5', 'Football Life 2027 or PES 2021 for PC',
            ["Copy your PC game folder to /data/spfl27/game, named 'SP Football Life 2027' or 'eFootball PES 2021'. A USB drive works too. Needs kstuff-ng."]),
     _guide('roblox', 'Roblox', 'PPSA26384', 'OdobGames/roblox-ps5', 'Internet and a Roblox account',
@@ -683,8 +675,6 @@ GAMES += [
            ["Nothing to send. The app needs internet on the first start."]),
     _guide('mugen', 'MUGEN Unleashed', 'PPSA99736', 'scristopher/mugen-unleashed', 'To add characters, put them in the chars folder and stages in the stages folder, then list them in data/select',
            ["Characters go in the chars folder and stages in stages, listed in data/select.def. Copy everything back to /data/homebrew/PPSA99736."]),
-    _guide('sc2hd', 'Soulcalibur II HD Online for PS5', 'PPSA77069', 'codemasterv/Soulcalibur-II-HD-PS5', '1) game package  UP0700-NPUB31366_00-SC2HDONLINEGAME1*.pkg (Rename it to game.pkg)   2) 01.01 update package 3',
-           ["Copy your game package (UP0700-NPUB31366_00-SC2HDONLINEGAME1*.pkg, renamed game.pkg), the 01.01 update package and the RAP file as the project's page says."]),
     _guide('mvc2', 'Marvel vs. Capcom 2: New Age of Heroes', 'PPSA30068', 'codemasterv/Marvel_vs_Capcom_2_PS5', 'PPSA30068.zip extracted to /data/homebrew and psnr on my github if you want to play online with friends',
            ["Extract PPSA30068.zip into /data/homebrew."]),
     _guide('homebrewmania', 'Homebrew Mania', 'PPSA99707', 'ryonsagain/Homebrew-Mania-PS5', 'song packs',
@@ -894,6 +884,27 @@ GAMES += [
                  [{"kind": "file", "ids": ["outrun.zip"], "unzip_all": True, "label": "OutRun arcade ROM set (outrun.zip, sent unzipped)"}],
                  target_abs="/data/homebrew/PPSA98537/roms", patterns=("epr-*", "mpr-*"), min_size=1000, need=1, source="JJBurtenshaw/CannonBall-PS5",
                  after=["On the PS5, open CannonBall. If it says a ROM file is missing, the project's docs/ROM_REQUIREMENTS lists the exact names."]), unverified="that your zip holds the file names this port expects"),
+    dict(_simple("xenoblade", "Xenoblade Chronicles", "Base game NSP (uncompressed), the 2.0.0 update NSP and prod.keys", "PPSA99426",
+                 [{"kind": "switch", "exts": [".nsp"], "min_gb": 3.0, "rename": "base.nsp", "label": "Xenoblade Chronicles base game (.nsp, uncompressed)"},
+                  {"kind": "switch", "exts": [".nsp"], "max_gb": 3.0, "rename": "update.nsp", "label": "Xenoblade Chronicles 2.0.0 update (.nsp)"},
+                  {"kind": "file", "ids": ["prod.keys"], "label": "Your Switch keys (prod.keys)"}],
+                 target_abs="/data/homebrew/PPSA99426", patterns=("base.nsp", "update.nsp", "prod.keys"), min_size=1, need=3, source="KongaTime/XBC-Recomp-PS5-Port",
+                 after=["On the PS5, open Xenoblade Chronicles and choose Prepare Game with Cross. XCI and NSZ do not work, only plain NSP files."]),
+         unverified="which game the NSP is (told apart by size only: the base game is the big one, the update the small one)"),
+    _switch("smashstation", "SmashStation Ultimate", "PPSA96505", "geeohgeesus/SmashStation-Ultimate", "/data/homebrew/PPSA96505", "01006A800016E000", "01006A800016E800", "13.0.5",
+            "Smash Ultimate (.xci), the 13.0.5 update (.nsp) and your prod.keys", base_exts=(".xci", ".nsp"),
+            after=["On the PS5, open SmashStation Ultimate. Optional DLC goes in its dlc folder yourself. Mods are added from inside the app."]),
+    dict(_simple("lcs", "GTA: Liberty City Stories", "Android 2.4 APK with its main and patch .obb files", "PPSA99253",
+                 [{"kind": "apk", "ids": ["com.rockstargames.gtalcs"], "allow_blank": True, "label": "Liberty City Stories 2.4 (Android APK)"},
+                  {"kind": "file", "ids": ["main.*.obb"], "label": "Liberty City Stories main .obb"},
+                  {"kind": "file", "ids": ["patch.*.obb"], "label": "Liberty City Stories patch .obb"}],
+                 sub="game", patterns=("*.apk", "main.*.obb", "patch.*.obb"), min_size=1000, need=3, source="Press5elect/LCS",
+                 after=["On the PS5, open Liberty City Stories. Saves are in /data/lcs."]), unverified="that your APK is the 2.4 one"),
+    dict(_simple("sc2hd", "Soulcalibur II HD Online for PS5", "PS3 game package and the 01.01 update package (.pkg)", "PPSA77069",
+                 [{"kind": "file", "ids": ["up0700-npub31366_00-sc2hdonlinegame1-a0101-v0100-pe.pkg"], "label": "Soulcalibur II HD 01.01 update package"},
+                  {"kind": "file", "ids": ["up0700-npub31366_00-sc2hdonlinegame1*.pkg"], "rename": "game.pkg", "label": "Soulcalibur II HD game package (sent as game.pkg)"}],
+                 target_abs="/data/sc2hd", patterns=("game.pkg", "*.pkg"), min_size=1000000, need=1, source="codemasterv/Soulcalibur-II-HD-PS5",
+                 after=["Soulcalibur II HD installs the packages into /data/sc2hd/hdd0 on the first start (once). Extract the app's PPSA77069 contents into /data first."]), unverified="the exact update package name"),
     _x360_assets("burnoutrevenge", "Burnout Revenge", "PPSA92006", "bystritskiy/xerenge-ps5", dest="/data/xerenge/game", skip=(),
                  unverified="the USA Xbox 360 release", after=["On the PS5, open Burnout Revenge. The disc's files are already in place."]),
     _x360_assets("nbajam", "NBA Jam: On Fire Edition", "PPSA91010", "elripalda/nbajam-ps5", unverified="the Xbox 360 release",
@@ -1087,6 +1098,7 @@ for _g in GAMES:
 from . import disc as _discmod
 _discmod.ARCADE_ZIPS = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "file" for i in _d.get("ids", []) if i.endswith(".zip")}
 _discmod.KNOWN_SWITCH.update({"01007EF00011E000": "Breath of the Wild", "01007EF00011E800": "Breath of the Wild update", "0100000000010000": "Super Mario Odyssey", "0100000000010800": "Super Mario Odyssey update", "010093801237C000": "Metroid Dread", "010093801237C800": "Metroid Dread update"})
+_discmod.FILE_GLOBS = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "file" for i in _d.get("ids", []) if "*" in i}
 _discmod.FILE_NAMES = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "file" for i in _d.get("ids", []) if i.endswith((".bin", ".cue", ".keys"))}
 _discmod.MARKERS = {m for _g in GAMES for _d in _g["discs"] for m in _d.get("markers", [])} | {"ps3_disc.sfb"}
 _discmod.APK_PACKAGES = {i for _g in GAMES for _d in _g["discs"] if _d["kind"] == "apk" for i in _d.get("ids", [])}
@@ -1126,6 +1138,10 @@ def disc_matches(d, disc):
         if not any(t in flat for t in d["titles"]):
             return False
     if d.get("regions") and disc.get("system") != "chd" and not any(r in str(disc.get("region", "")) for r in d["regions"]):
+        return False
+    if d.get("min_gb") and disc.get("size", 0) < d["min_gb"] * 1e9:
+        return False
+    if d.get("max_gb") and disc.get("size", 0) > d["max_gb"] * 1e9:
         return False
     if d.get("exts") and not str(disc.get("name", "")).lower().endswith(tuple(d["exts"])):
         return False

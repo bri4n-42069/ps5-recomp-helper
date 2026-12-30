@@ -183,3 +183,9 @@ Every installable *game* in the catalog now has a recipe (checked against the sa
 - Every Extend Extra Extreme: package matched by Xbox title id 58410872 (from the project's README); "set up" means any extra file next to eboot.bin.
 - Forgotten Warrior: any `.jar` goes to /data/ForgottenWarrior (flagged unverified, a jar's game cannot be told apart).
 - Daytona USA 2: dayto2pe.zip + only the ui folder read out of the PC release zip (DaytonaUSA2-0.0.18-PC.zip), sent into pc/. CannonBall: outrun.zip is sent unzipped into roms/ (the file-name pattern epr-*/mpr-* for the "set up" check is a guess). Scud Race stays a guide (its PC release file list is not known).
+
+## More file recipes (new, untested on a real console)
+- Xenoblade Chronicles: base.nsp and update.nsp told apart by size only (base > 3 GB, update < 3 GB) and renamed to the canonical names the project's setup guide asks for; plus prod.keys.
+- SmashStation Ultimate: Smash Ultimate .xci, 13.0.5 update, prod.keys beside eboot.bin (title ids 01006A800016E000 / ...E800 from memory).
+- GTA Liberty City Stories (Android): APK + main.*.obb + patch.*.obb into game/ (file-name patterns, new `FILE_GLOBS`).
+- Soulcalibur II HD: game package renamed to game.pkg and the 01.01 update package into /data/sc2hd (update name is from the README, exact).

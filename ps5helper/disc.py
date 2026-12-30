@@ -188,6 +188,7 @@ def _wii_header(path):
 
 MARKERS = set()  # lower-case file names that mark a game folder; games.py fills this in from the folder recipes
 FILE_EXT = (".mpq", ".pak", ".pk3", ".wad", ".o2r", ".adf")
+FILE_GLOBS = set()  # file-name patterns (lower case, with *) that recipes know, such as main.*.obb; games.py fills this in
 FILE_NAMES = set()  # whole file names (lower case) that recipes know, such as twinsen.bin; games.py fills this in
 
 
@@ -395,6 +396,10 @@ def _identify(path):
     base = {"path": path, "size": size, "name": os.path.basename(path)}
     if path.lower().endswith(FILE_EXT) or os.path.basename(path).lower() in FILE_NAMES:
         return dict(base, kind="file", id=os.path.basename(path).lower(), label=os.path.basename(path))
+    import fnmatch
+    glob = max((g for g in FILE_GLOBS if fnmatch.fnmatch(os.path.basename(path).lower(), g)), key=len, default="")
+    if glob:
+        return dict(base, kind="file", id=glob, label=os.path.basename(path))
     if path.lower().endswith((".nsp", ".xci", ".nsz", ".xcz", ".nup")):
         return _identify_switch(path, base)
     if path.lower().endswith(CD_EXT):
@@ -656,7 +661,7 @@ def scan_for_isos(folders, limit=60):
                         seen.add(p)
                         out.append(identify(p))
                     continue
-                if fn.lower().endswith((".nsp", ".xci", ".nsz", ".xcz", ".nup")) or fn.lower() == "prod.keys":
+                if fn.lower().endswith((".nsp", ".xci", ".nsz", ".xcz", ".nup", ".obb", ".pkg")) or fn.lower() == "prod.keys":
                     p = os.path.join(dirpath, fn)
                     if p not in seen:
                         seen.add(p)
