@@ -178,13 +178,100 @@ button.big{padding:14px 26px;font-size:16px;border-radius:14px}
 .frow{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line,#232a3d);border-radius:14px;background:rgba(255,255,255,.02)}
 .frow.dim{opacity:.55}.frow .dk{flex:0 0 auto}.frow .fi{flex:1;min-width:0}.frow .fi b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.frow .fi small{color:#8a93ad;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .frow .fg{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:46%}
-</style></head><body>
+
+/* ===== XMB-flavoured theme: flowing ribbons, a cross-bar of icons, glass lists ===== */
+:root{--h:222;--panel:rgba(16,24,52,.38);--panel2:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--txt:#f2f6ff;--mut:#a9b6d6;--acc:#9fd0ff;--acc2:#7aa8ff;--glow:0 0 22px rgba(160,200,255,.45)}
+html,body{background:#050a1c}
+body{background:linear-gradient(165deg,hsl(var(--h) 78% 24%) 0%,hsl(calc(var(--h) + 14) 80% 12%) 55%,hsl(calc(var(--h) + 28) 85% 6%) 100%) fixed!important;font-weight:400;transition:background .6s}
+body:before{display:none!important}
+#wave{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.top,.xmb,.layout,.modal,.toast{position:relative;z-index:1}
+.top{border-bottom:0;background:transparent;backdrop-filter:none;padding:16px 34px 6px}
+.logo{width:34px;height:34px;filter:drop-shadow(0 0 12px rgba(150,200,255,.8))}
+.brand b{font-weight:600;letter-spacing:.4px;font-size:17px}.brand span{color:var(--mut);letter-spacing:.3px}
+.chip,.dockbtn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);transition:background .25s,border-color .25s,box-shadow .25s}
+.chip:hover,.dockbtn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.45);box-shadow:var(--glow)}
+
+.xmb{display:flex;justify-content:center;align-items:flex-end;gap:clamp(18px,5vw,74px);padding:6px 20px 14px;margin-bottom:4px}
+.xmb:after{content:"";position:absolute;left:8%;right:8%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent)}
+.xmb .tab{display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 6px;border:0;border-radius:16px;background:none;box-shadow:none;color:var(--mut);opacity:.62;transform:scale(.86);transition:transform .45s cubic-bezier(.2,.9,.2,1.15),opacity .3s,color .3s}
+.xmb .tab .ic{width:46px;height:46px;display:grid;place-items:center;color:inherit;filter:drop-shadow(0 0 0 transparent);transition:filter .4s}
+.xmb .tab .ic svg{width:100%;height:100%}
+.xmb .tab em{font-style:normal;font-size:12.5px;letter-spacing:.6px;font-weight:500;opacity:.8;transition:opacity .3s,letter-spacing .3s}
+.xmb .tab:hover{opacity:.95;transform:scale(.95);background:none;border:0;box-shadow:none;color:#fff}
+.xmb .tab.on{opacity:1;transform:scale(1.18);color:#fff;background:none;border:0}
+.xmb .tab.on .ic{filter:drop-shadow(0 0 10px rgba(190,225,255,.95)) drop-shadow(0 0 26px rgba(130,180,255,.6))}
+.xmb .tab.on em{opacity:1;letter-spacing:.9px}
+.xmb .tab:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
+
+.card{background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:26px;backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 18px 60px rgba(0,0,10,.35),inset 0 1px 0 rgba(255,255,255,.16)}
+h1,h2{font-weight:300;letter-spacing:.3px}h2{font-size:28px}
+.start h1{font-weight:300;letter-spacing:.2px}
+.sec{color:var(--mut);letter-spacing:1.4px;font-weight:500}.sec:after{background:linear-gradient(90deg,rgba(255,255,255,.25),transparent)}
+
+button{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.12));border:1px solid rgba(255,255,255,.5);color:#fff;font-weight:550;letter-spacing:.2px;border-radius:99px;padding:10px 24px;box-shadow:0 0 0 rgba(255,255,255,0),inset 0 1px 0 rgba(255,255,255,.4);text-shadow:0 1px 8px rgba(0,20,60,.45);transition:transform .25s cubic-bezier(.2,.9,.2,1.2),box-shadow .3s,background .3s,border-color .3s}
+button:hover{transform:translateY(-1px) scale(1.03);box-shadow:0 0 26px rgba(170,210,255,.55),inset 0 1px 0 rgba(255,255,255,.55);background:linear-gradient(180deg,rgba(255,255,255,.44),rgba(255,255,255,.18))}
+button:active{transform:scale(.98)}
+button.ghost{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.22);box-shadow:none;text-shadow:none}
+button.ghost:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5);box-shadow:0 0 20px rgba(170,210,255,.3)}
+button.sm{padding:6px 15px}.crumb,.tab{border-radius:16px}
+.crumb{background:none!important;border:0!important;box-shadow:none!important;text-shadow:none;color:var(--acc);padding:0 0 8px}
+input[type=text],input[type=password],select,textarea{background:rgba(5,12,34,.45);border:1px solid rgba(255,255,255,.18);border-radius:14px;transition:border-color .25s,box-shadow .25s,background .25s}
+input:focus,select:focus{border-color:rgba(190,225,255,.8);box-shadow:0 0 0 3px rgba(150,200,255,.2),0 0 22px rgba(150,200,255,.25);background:rgba(5,12,34,.6)}
+
+/* lists: XMB-style rows that light up under the cursor */
+.frow,.disc,.ncard,.cr,.job,.fnd,.note{border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);transition:background .3s,border-color .3s,box-shadow .3s,transform .35s cubic-bezier(.2,.9,.2,1.1)}
+.frow:hover,.disc:hover,.ncard:hover,.cr:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.36);box-shadow:0 0 30px rgba(150,200,255,.22),inset 0 0 22px rgba(255,255,255,.05);transform:translateX(5px)}
+.dk{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.18);color:#dfe9ff!important;letter-spacing:.8px}
+.tag.ok{background:rgba(120,255,200,.14);color:#8bf0c6;border:1px solid rgba(120,255,200,.35)}
+.badge2{backdrop-filter:blur(10px)}
+
+/* game cards */
+.game{border-radius:20px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);transition:transform .45s cubic-bezier(.2,.9,.2,1.15),border-color .3s,box-shadow .4s}
+.game:hover{transform:translateY(-8px) scale(1.035);border-color:rgba(255,255,255,.6);box-shadow:0 22px 50px rgba(0,0,20,.55),0 0 34px rgba(160,205,255,.35)}
+.art:after{background:radial-gradient(circle at 25% 15%,rgba(255,255,255,.22),transparent 55%)}
+.chip.on i,.chip i{box-shadow:0 0 12px currentColor}
+
+/* motion: pages drift in, grids fade up one by one */
+@keyframes drift{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+main>.card:not(.hide){animation:drift .55s cubic-bezier(.2,.8,.2,1) both}
+.game,.frow,.cr,.ncard,.disc{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.grid>.game:nth-child(2),.flist>.frow:nth-child(2){animation-delay:.04s}.grid>.game:nth-child(3),.flist>.frow:nth-child(3){animation-delay:.08s}.grid>.game:nth-child(4),.flist>.frow:nth-child(4){animation-delay:.12s}
+.grid>.game:nth-child(5),.flist>.frow:nth-child(5){animation-delay:.16s}.grid>.game:nth-child(6),.flist>.frow:nth-child(6){animation-delay:.2s}.grid>.game:nth-child(n+7),.flist>.frow:nth-child(n+7){animation-delay:.24s}
+.bar i{background:linear-gradient(90deg,#7fb8ff,#d9ecff)!important;box-shadow:0 0 14px rgba(170,210,255,.7)}
+.side .card{background:rgba(10,16,40,.5)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:99px}::-webkit-scrollbar-track{background:transparent}
+
+html{scroll-behavior:smooth}
+.card{backdrop-filter:blur(12px) saturate(1.15)!important}
+.game,.frow,.cr,.ncard,.disc{animation:none}
+body:not(.settled) .game,body:not(.settled) .frow,body:not(.settled) .cr,body:not(.settled) .ncard,body:not(.settled) .disc{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.game,.xmb .tab,.frow,button{will-change:transform}
+.bar i{transition:width .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes breathe{from{filter:drop-shadow(0 0 8px rgba(190,225,255,.8)) drop-shadow(0 0 18px rgba(130,180,255,.4))}to{filter:drop-shadow(0 0 14px rgba(215,238,255,1)) drop-shadow(0 0 34px rgba(130,180,255,.75))}}
+.xmb .tab.on .ic{animation:breathe 2.8s ease-in-out infinite alternate}
+.xmb .tab,.xmb .tab .ic,.xmb .tab em{transition-duration:.55s}
+.chip,.dockbtn,.game,.frow{transition-timing-function:cubic-bezier(.2,.8,.2,1)}
+
+input:not([type=checkbox]):not([type=radio]),select,textarea{font:inherit;color:var(--txt);background:rgba(5,12,34,.45);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 13px;transition:border-color .25s,box-shadow .25s,background .25s}
+input::placeholder{color:rgba(200,215,245,.45)}select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23cfe0ff' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;cursor:pointer}
+select option{background:#0c1634;color:#eaf1ff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:700px){.xmb{gap:6px}.xmb .tab em{font-size:11px}.xmb .tab .ic{width:36px;height:36px}.top{padding:12px 14px 4px}}
+</style></head><body class="settled"><canvas id="wave" aria-hidden="true"></canvas>
 <header class="top">
  <svg class="logo" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5aa9ff"/><stop offset="1" stop-color="#a06bff"/></linearGradient></defs><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="none" stroke="url(#g)" stroke-width="3"/><path d="M17 31V17h8a5 5 0 010 10h-8" fill="none" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round"/><circle cx="33" cy="32" r="2.4" fill="#5aa9ff"/></svg>
- <div class="brand" style="cursor:pointer" onclick="S.connected&&show(2)"><b>PS5 Recomp Helper</b><span>Your game, set up in one go &middot; v__VERSION__</span></div><nav class="tabs"><button class="tab on" id="tabMy">My PS5</button><button class="tab" id="tabFiles">My files</button><button class="tab" id="tabBrowse">Browse store</button><button class="tab" id="tabCompat">Compatibility</button></nav><div class="sp"></div>
+ <div class="brand" style="cursor:pointer" onclick="S.connected&&show(2)"><b>PS5 Recomp Helper</b><span>Your game, set up in one go &middot; v__VERSION__</span></div><div class="sp"></div>
  <button class="dockbtn" id="dockBtn" title="Transfers">Transfers <span class="badge" id="hCount">0</span></button>
  <div class="chip" id="chip" title="Change console"><i></i><span id="chipTxt">Not connected</span></div>
 </header>
+<div class="xmb" id="xmb" role="tablist">
+ <button class="tab on" id="tabMy"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5C13.5 9 11.5 20 13.5 43H20z"/><path d="M28 5c6.500 4 8.500 15 6.500 38H28z"/><path d="M24 5v38" opacity=".55"/></svg></span><em>My PS5</em></button>
+ <button class="tab" id="tabFiles"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13.5a3 3 0 013-3h10l4 4.5h18a3 3 0 013 3v17a3 3 0 01-3 3H8a3 3 0 01-3-3z"/><path d="M5 21h38" opacity=".5"/></svg></span><em>My files</em></button>
+ <button class="tab" id="tabBrowse"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15h28l2.2 25a2 2 0 01-2 2.2H9.8a2 2 0 01-2-2.2z"/><path d="M17 20v-4a7 7 0 0114 0v4"/></svg></span><em>Browse store</em></button>
+ <button class="tab" id="tabCompat"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M15.5 24.5l6 6 11-12.5"/></svg></span><em>Compatibility</em></button>
+</div>
 <div class="layout">
 <main>
  <div class="stepper" id="stepper"></div>
@@ -415,16 +502,17 @@ async function openFiles(again){
   leaveToFiles();if(!S.games)S.games=await api("/api/games");
   if(again||!S.filesDone){$("fList").innerHTML=skeleton(4,"Looking for your game files");$("fAll").classList.add("hide");$("fsub").textContent="Looking through Downloads, Documents, Desktop and your Steam library\u2026";
     await api("/api/scan",{});await new Promise(res=>{const t=setInterval(async()=>{const r=await api("/api/scan");if(r.running)return;clearInterval(t);res()},700)});S.filesDone=true}
-  const r=await api("/api/library",{});if(S.connected&&r.rows){const ids=[...new Set(r.rows.flatMap(x=>x.games.map(g=>g.id)))].filter(id=>S.installed&&S.installed[id]&&!S.status[id]);
+  const r=await api("/api/library",{});if(S.connected&&r.rows){const ids=[...new Set(r.rows.flatMap(x=>x.games.map(g=>g.id).concat(x.addon_id?[x.addon_id]:[])))].filter(id=>S.installed&&S.installed[id]&&!S.status[id]);
     $("fsub").textContent="Checking which of these are already on your PS5\u2026";for(const id of ids){await loadStatus(id,true)}}
   const rows=(r.rows||[]).filter(x=>x.disc.kind!=="unknown"||x.games.length);S.libRows=rows;rows.forEach(x=>{if(x.disc.id==="prod.keys"){x.keys=x.games.length;x.games=[]}});
   const isDone=(x,g)=>{const st=S.status&&S.status[g.id];if(!st||!st.items||!st.items.length)return false;const it=st.items[g.idx];return it?it.state==="installed":st.installed===st.total};
   rows.forEach(x=>x.games.forEach(g=>g.done=S.connected&&isDone(x,g)));
+  rows.forEach(x=>{if(x.addon_id&&S.connected){const st=S.status&&S.status[x.addon_id],it=st&&st.items&&st.items.find(i=>i.label===x.disc.display);x.addon_state=it?it.state:""}});
   const hit=rows.filter(x=>x.games.length),one=hit.filter(x=>x.games.length===1&&!x.games[0].done);
   $("fsub").textContent=rows.length?`Found ${rows.length} file${rows.length===1?"":"s"} on this computer. ${hit.length} ${hit.length===1?"fits":"fit"} a game with a recipe.`:"Nothing found yet. Put your game files in Downloads or Documents, then press Look again.";
   $("fAll").classList.toggle("hide",!(one.length&&S.connected));$("fAll").textContent=`Set up ${one.length} game${one.length===1?"":"s"} in one go`;
   const rowH=(x,i)=>{const d=x.disc;return `<div class="frow ${x.games.length||x.keys||x.addon_for?"":"dim"}"><span class="dk">${KIND[d.kind]||d.kind}</span><div class="fi"><b>${esc(x.games.length===1?x.games[0].name:x.addon_for?d.display:d.label||d.name)}</b><small>${x.addon_for?"Add-on package":esc(d.name||"")}${d.size?" · "+gb(d.size):""}</small></div>
-    <div class="fg">${x.games.length?(x.games.some(g=>g.done)?`<span class="tag ok">Already on your PS5</span>`:"")+x.games.map(g=>`<button class="${g.done?"ghost ":""}sm" data-fg="${i}" data-gid="${g.id}">${g.done?"Send again":x.games.length>1?esc(g.name):"Set up"}</button>`).join(""):x.addon_for?`<span class="mut">Episode for ${esc(x.addon_for)}</span><button class="ghost sm" data-addon="${x.addon_id}">Send with ${esc(x.addon_for)}</button>`:x.keys?`<span class="mut">sent with each Switch game that needs it (${x.keys} games)</span>`:x.loose?`<span class="mut">a ${esc(KIND[d.kind]||d.kind)} disc: open the game's page to use it</span>`:'<span class="mut">no recipe for this one yet</span>'}</div></div>`};
+    <div class="fg">${x.games.length?(x.games.some(g=>g.done)?`<span class="tag ok">Already on your PS5</span>`:"")+x.games.map(g=>`<button class="${g.done?"ghost ":""}sm" data-fg="${i}" data-gid="${g.id}">${g.done?"Send again":x.games.length>1?esc(g.name):"Set up"}</button>`).join(""):x.addon_for?(x.addon_state==="installed"?`<span class="tag ok">Already on your PS5</span><button class="ghost sm" data-addon="${x.addon_id}">Send again</button>`:x.addon_state==="ready"?`<span class="tag ok">On your PS5, install it from the app's Episodes page</span><button class="ghost sm" data-addon="${x.addon_id}">Send again</button>`:`<span class="mut">Episode for ${esc(x.addon_for)}</span><button class="ghost sm" data-addon="${x.addon_id}">Send with ${esc(x.addon_for)}</button>`):x.keys?`<span class="mut">sent with each Switch game that needs it (${x.keys} games)</span>`:x.loose?`<span class="mut">a ${esc(KIND[d.kind]||d.kind)} disc: open the game's page to use it</span>`:'<span class="mut">no recipe for this one yet</span>'}</div></div>`};
   const useful=rows.map((x,i)=>[x,i]).filter(([x])=>x.games.length||x.keys||x.loose||x.addon_for),other=rows.map((x,i)=>[x,i]).filter(([x])=>!(x.games.length||x.keys||x.loose||x.addon_for));
   $("fList").innerHTML=rows.length?`<div class="flist">`+useful.map(([x,i])=>rowH(x,i)).join("")+`</div>`+(other.length?`<details class="adv" style="margin-top:14px"><summary>${other.length} other file${other.length===1?"":"s"} I found but have no recipe for</summary><div class="flist">${other.map(([x,i])=>rowH(x,i)).join("")}</div></details>`:"")
     :`<div class="empty">No game files found.<br>I look in Downloads, Documents, Desktop, Games and your Steam library.</div>`;
@@ -445,6 +533,25 @@ $("fAll").onclick=async()=>{
   $("fAll").disabled=false;refreshJobs();
   $("fMsg").innerHTML=`<div class="${ok?"good":"note"}"><b>${ok} queued.</b> They send one after another, see Transfers.${skipped.length?`<br><br>Skipped:<br>${skipped.map(esc).join("<br>")}`:""}</div>`;
   toast(ok?`Queued ${ok} game${ok===1?"":"s"}`:"Nothing could be queued")};
+
+// ---- background: slow silky ribbons and drifting dust, tinted per tab (like the PS3's cross bar)
+(()=>{const cv=document.getElementById("wave"),cx=cv.getContext("2d"),root=document.documentElement;
+ let W=0,H=0,hue=222,target=222,t0=performance.now(),dust=[];const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ const HUES={my:222,files:176,browse:268,compat:28};window.setTheme=n=>{target=HUES[n]??222};
+ const Q=.6;function size(){W=cv.width=Math.round(innerWidth*Q);H=cv.height=Math.round(innerHeight*Q);dust=Array.from({length:Math.round(W*H/26000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.4,s:Math.random()*.25+.05,p:Math.random()*6}))}
+ addEventListener("resize",size);size();
+ function ribbon(t,k,n){const base=H*(.52+.07*Math.sin(k*1.3)),amp=H*(.07+.02*k),f=(.0011+.00035*k),sp=.00016*(1+k*.25),th=H*(.09+.035*k);
+  const top=x=>base+amp*Math.sin(x*f+t*sp+k*2.1)+amp*.55*Math.sin(x*f*2.3-t*sp*1.3+k)+amp*.25*Math.sin(x*f*4.1+t*sp*.7);
+  cx.beginPath();for(let x=-20;x<=W+20;x+=18)cx.lineTo(x,top(x));
+  for(let x=W+20;x>=-20;x-=14)cx.lineTo(x,top(x)+th*(.55+.45*Math.sin(x*f*1.7+k+t*sp*.8)));cx.closePath();
+  const g=cx.createLinearGradient(0,base-amp*1.6,0,base+amp*1.6+th);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.45,"rgba(210,230,255,"+(.10+.025*(n-k))+")");g.addColorStop(1,"rgba(255,255,255,0)");cx.fillStyle=g;cx.fill();
+  cx.beginPath();for(let x=-20;x<=W+20;x+=14)cx.lineTo(x,top(x));cx.strokeStyle="rgba(235,245,255,.3)";cx.lineWidth=1.2;cx.stroke()}
+ function frame(now){const t=now-t0;hue+=(target-hue)*.04;root.style.setProperty("--h",hue.toFixed(1));
+  cx.clearRect(0,0,W,H);cx.globalCompositeOperation="lighter";for(let k=0;k<5;k++)ribbon(reduce?4000:t,k,5);
+  for(const d of dust){const y=(d.y-t*.01*d.s*8*Q)%H,yy=y<0?y+H:y,a=.25+.35*Math.sin(t*.0012+d.p);cx.fillStyle="rgba(215,235,255,"+Math.max(.05,a)+")";cx.beginPath();cx.arc(d.x+Math.sin(t*.0004+d.p)*14,yy,d.r,0,6.3);cx.fill()}
+  cx.globalCompositeOperation="source-over"}
+ let last=0;(function loop(now){if(!document.hidden){last=now;frame(now)}if(!reduce)requestAnimationFrame(loop)})(performance.now());if(reduce)frame(performance.now());
+})();
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(+b.dataset.go));
 $("chgDisc").onclick=()=>{S.noauto=true;pickDisc()};
 
@@ -461,7 +568,7 @@ const PLAT={"":"Other",pc:"PC",x360:"Xbox 360",xbox:"Xbox",mobile:"Mobile",n64:"
 const CATS=[["games","Games"],["emulators","Emulators"],["apps","Apps"],["tools","Tools"]];
 const B={items:null,cat:"games",plat:"",q:"",sort:"featured",only:"",shown:48,cache:{}};
 const onPS5=id=>!!(S.apps&&S.apps[id]),hue=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;return h};
-function setTab(n){$("tabFiles").classList.toggle("on",n==="files");$("tabCompat").classList.toggle("on",n==="compat");$("tabMy").classList.toggle("on",n==="my");$("tabBrowse").classList.toggle("on",n==="browse")}
+function setTab(n){window.setTheme&&window.setTheme(n);document.body.classList.remove("settled");clearTimeout(window._st);window._st=setTimeout(()=>document.body.classList.add("settled"),1300);$("tabFiles").classList.toggle("on",n==="files");$("tabCompat").classList.toggle("on",n==="compat");$("tabMy").classList.toggle("on",n==="my");$("tabBrowse").classList.toggle("on",n==="browse")}
 async function loadApps(){const r=await api("/api/apps",creds());if(r.apps){S.apps=r.apps;renderGames();if(!$("browse").classList.contains("hide"))drawBrowse()}}
 async function openBrowse(q){
   $("compat").classList.add("hide");[1,2,3,4].forEach(i=>$("s"+i).classList.add("hide"));$("stepper").classList.add("hide");$("browse").classList.remove("hide");setTab("browse");
@@ -505,7 +612,7 @@ async function openCompat(){
   $("cmpList").innerHTML=ids.length?`<div class="cmp">`+ids.map(id=>{const g=(S.games||[]).find(x=>x.id===id),t=S.tested[id],f=(t.files||[])[0],c=com[id];
     return `<div class="cr" data-id="${id}"><div class="cn"><b>${esc(g?g.name:id)}</b><small>${t.how==="sent"?"Sent and verified":"Setup verified"} ${esc(t.last)}${t.fw?" · firmware "+esc(t.fw):""}${t.model?" · "+esc(t.model):""}</small><small>${fmt(f)}</small></div>
       <div class="cs"><select data-res="${id}"><option value="">Not tried yet</option><option value="plays"${t.result==="plays"?" selected":""}>Plays fine</option><option value="problems"${t.result==="problems"?" selected":""}>Has problems</option></select>
-      <input data-note="${id}" placeholder="Note (optional)" value="${esc(t.notes||"")}" maxlength="300"><button class="ghost" data-rep="${id}">Copy report</button><button class="ghost" data-share="${id}" title="Opens GitHub with the report filled in. You review it and send it as a pull request.">Share on GitHub</button></div>
+      <input data-note="${id}" placeholder="Note (optional)" value="${esc(t.notes||"")}" maxlength="300"><button class="ghost sm" data-rep="${id}">Copy report</button><button class="ghost sm" data-share="${id}" title="Opens GitHub with the report filled in. You review it and send it as a pull request.">Share on GitHub</button></div>
       <div class="cc">${c?`${c.count} community report${c.count===1?"":"s"}${c.firmware.length?" · fw "+c.firmware.map(esc).join(", "):""}`:"No community reports yet"}</div></div>`}).join("")+`</div>`
     :`<div class="empty">Nothing yet. Games show up here once the helper has seen them fully set up on your PS5.</div>`;
   document.querySelectorAll("[data-res],[data-note]").forEach(el=>el.onchange=async()=>{const id=el.dataset.res||el.dataset.note;const row=el.closest(".cr");await api("/api/compat/result",{game:id,result:row.querySelector("select").value,notes:row.querySelector("input").value});toast("Saved")});
