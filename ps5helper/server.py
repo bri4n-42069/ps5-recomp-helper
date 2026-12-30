@@ -148,8 +148,15 @@ class H(BaseHTTPRequestHandler):
                     found = list(State.scan["results"])
                 rows = []
                 for d in found:
-                    ms = [{"id": g["id"], "name": g["name"]} for g in GAMES if g["discs"] and match_disc(g, d)]
-                    rows.append({"disc": d, "games": ms})
+                    ms, loose = [], []
+                    for g in GAMES:
+                        m = g["discs"] and match_disc(g, d)
+                        if not m:
+                            continue
+                        pinned = any(m.get(k) for k in ("ids", "id_prefix", "md5s", "sha1s", "sha256s", "n64codes", "crc32s", "titles", "markers", "regions"))
+                        (ms if pinned else loose).append({"id": g["id"], "name": g["name"]})
+                    # a disc the recipe names exactly (by id or hash) is the game it is; recipes that take any disc of a console are not listed per file
+                    rows.append({"disc": d, "games": ms or (loose if len(loose) <= 3 else []), "loose": len(loose) if not ms and len(loose) > 3 else 0})
                 return self._send(200, {"rows": rows})
             if self.path == "/api/status":
                 g = BY_ID[body["game"]]

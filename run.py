@@ -15,6 +15,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "scan":
         from ps5helper.scan import main as scan_main
         raise SystemExit(scan_main(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] == "doctor":
+        from ps5helper.doctor import main as doctor_main
+        raise SystemExit(doctor_main(sys.argv[2:]))
     if len(sys.argv) > 1 and sys.argv[1] == "tested":
         from ps5helper import tested
         from ps5helper.games import BY_ID, GAMES
