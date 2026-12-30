@@ -354,6 +354,22 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
 .grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))!important}.bgrid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))!important}
 .bf button{top:auto!important;bottom:10px;right:10px}
 .dh .bart{aspect-ratio:auto}
+
+/* thin edge so dark covers do not sink into the background */
+.game .art,.bc .bart{box-shadow:0 10px 26px rgba(0,5,25,.55),0 0 0 1px rgba(255,255,255,.16)!important}
+.game:focus,.bc:focus{outline:none}.game:focus-visible .art,.bc:focus-visible .bart{transform:translateY(-6px) scale(1.04);box-shadow:0 18px 38px rgba(0,5,25,.6),0 0 0 2px #fff,0 0 30px rgba(170,210,255,.5)!important}
+.bc:focus-visible .bf button{opacity:1;transform:none}
+/* transfers */
+.job{display:flex;gap:14px;align-items:flex-start}.job .jb{flex:1;min-width:0}.job.slim .jt{width:34px;height:46px}
+.jt{width:58px;height:78px;object-fit:cover;border-radius:9px;box-shadow:0 6px 16px rgba(0,5,25,.5),0 0 0 1px rgba(255,255,255,.15);flex:0 0 auto}
+.bigpc{font-size:30px;font-weight:300;line-height:1;letter-spacing:-1px}.bigpc i{font-style:normal;font-size:14px;opacity:.6;margin-left:1px}
+.trail{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.trail span{font-size:11.5px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--mut)}.trail .now{background:rgba(160,205,255,.18);color:#fff}
+/* what's next */
+.nextup{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:4px 0 16px;padding:12px 16px;border-radius:14px;background:linear-gradient(90deg,rgba(52,211,153,.16),rgba(52,211,153,.03));box-shadow:inset 0 0 0 1px rgba(52,211,153,.28)}
+/* compatibility wall */
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px;margin:12px 0 26px}
+.wc img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;box-shadow:0 8px 20px rgba(0,5,25,.5),0 0 0 1px rgba(255,255,255,.16);display:block}
+.wc small{display:block;margin-top:7px;font-size:12px;line-height:1.25;color:var(--mut);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.xmb{gap:6px}.xmb .tab em{font-size:11px}.xmb .tab .ic{width:36px;height:36px}.top{padding:12px 14px 4px}}
 </style></head><body class="settled"><div id="bgart" aria-hidden="true"></div><canvas id="wave" aria-hidden="true"></canvas>
@@ -409,7 +425,7 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
   <h2>Compatibility</h2>
   <p class="mut">Games the helper has seen set up on your PS5, with the console firmware and the file you used. Community reports from the project's <code>compat/</code> folder are counted next to them. Reports you export contain no address, file name, folder or account.</p>
   <div style="display:flex;align-items:flex-end;gap:12px;margin:14px 0"><div style="width:170px"><label>Firmware</label><input type="text" id="fw" placeholder="detecting&hellip;"></div><div style="width:200px"><label>Console</label><select id="model"><option value="">Not set</option><option>PS5 (base)</option><option>PS5 Digital</option><option>PS5 Slim</option><option>PS5 Slim Digital</option><option>PS5 Pro</option></select></div><button class="ghost" id="fwSave" style="width:auto;padding:12px 22px">Save</button><span class="mut" id="fwMsg"></span></div>
-  <div id="cmpList"></div>
+  <div id="cmpWall"></div><div id="cmpList"></div>
 </section>
 <section id="browse" class="card hide">
   <div class="bhead"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="bq" placeholder="Search the whole RecompStore" autocomplete="off"></div>
@@ -494,9 +510,12 @@ function renderGames(){
   const nFull=onAll.filter(g=>stateOf(g)==="full").length,nNeed=onAll.filter(g=>["wait","part","none"].includes(stateOf(g))).length,F=S.filter||"all";
   const on=F==="full"?onAll.filter(g=>stateOf(g)==="full"):F==="need"?onAll.filter(g=>["wait","part","none"].includes(stateOf(g))):onAll;
   const hero=S.connected&&onAll.length&&!q?`<div class="hero"><div class="tile ${F==="all"?"on":""}" data-f="all"><b>${onAll.length}</b><span>games on your PS5</span></div><div class="tile ${F==="need"?"on":""}" style="--c:var(--warn)" data-f="need"><b>${nNeed}</b><span>need game files</span></div><div class="tile ${F==="full"?"on":""}" style="--c:var(--ok)" data-f="full"><b>${nFull}</b><span>fully set up</span></div></div>`:"";
+  const ready=S.connected&&!q&&S.libRows?S.libRows.filter(x=>x.games.length===1&&!x.games[0].done).length:0;
+  const nextup=ready?`<div class="nextup"><span>${ready} game${ready===1?"":"s"} ${ready===1?"has":"have"} files ready to send.</span><button class="sm" id="nextGo">Review in My files</button></div>`:"";
   const oth=(S.others||[]).filter(o=>!q||o.name.toLowerCase().includes(q));
-  $("games").innerHTML=hero+(on.length?`<div class="sec">${F==="need"?"Needs your attention":F==="full"?"Ready to play":"On your PS5"} · ${on.length}</div><div class="grid">${on.map(card).join("")}</div>`:"")+`<div class="promo"><div><b>${q&&!list.length?"Not in your games. Search the whole store?":"Looking for something else?"}</b><span>${q&&!list.length?"Look for “"+esc(q)+"” in all of RecompStore.":"The store has hundreds more games. Browse them, and install any of them from here."}</span></div><button data-browse="${q&&!list.length?esc(q):""}">Browse the store</button></div>`+(list.length||oth.length?"":`<div class="empty">No game matches "${esc(q)}".</div>`)+(!S.others&&S.connected&&!q?skeleton(4,"Also on your PS5"):"")+(oth.length?`<div class="sec">Also on your PS5 · ${oth.length}</div><p class="mut" style="margin:4px 0 0">These are installed too. Tap one for what it needs and how to set it up.</p><div class="grid">${oth.map(o=>`<div class="game oth" data-item="${o.id}" style="cursor:pointer"><div class="art" style="background:linear-gradient(135deg,#3b4a6b,#1f2a44)"><span>${esc(o.name[0]||"?")}</span><img src="/art/${o.id}.jpg" alt="" onload="this.classList.add('ok');this.parentNode.firstChild.style.display='none'" onerror="this.remove()"></div><div class="gi"><b>${esc(o.name)}</b><small>${o.bring?"Needs: "+esc(o.bring):"&nbsp;"}</small><span class="soon">${o.bring?"Tap for the steps":"Nothing else needed"}</span></div></div>`).join("")}</div>`:"");
+  $("games").innerHTML=nextup+hero+(on.length?`<div class="sec">${F==="need"?"Needs your attention":F==="full"?"Ready to play":"On your PS5"} · ${on.length}</div><div class="grid">${on.map(card).join("")}</div>`:"")+`<div class="promo"><div><b>${q&&!list.length?"Not in your games. Search the whole store?":"Looking for something else?"}</b><span>${q&&!list.length?"Look for “"+esc(q)+"” in all of RecompStore.":"The store has hundreds more games. Browse them, and install any of them from here."}</span></div><button data-browse="${q&&!list.length?esc(q):""}">Browse the store</button></div>`+(list.length||oth.length?"":`<div class="empty">No game matches "${esc(q)}".</div>`)+(!S.others&&S.connected&&!q?skeleton(4,"Also on your PS5"):"")+(oth.length?`<div class="sec">Also on your PS5 · ${oth.length}</div><p class="mut" style="margin:4px 0 0">These are installed too. Tap one for what it needs and how to set it up.</p><div class="grid">${oth.map(o=>`<div class="game oth" data-item="${o.id}" style="cursor:pointer"><div class="art" style="background:linear-gradient(135deg,#3b4a6b,#1f2a44)"><span>${esc(o.name[0]||"?")}</span><img src="/art/${o.id}.jpg" alt="" onload="this.classList.add('ok');this.parentNode.firstChild.style.display='none'" onerror="this.remove()"></div><div class="gi"><b>${esc(o.name)}</b><small>${o.bring?"Needs: "+esc(o.bring):"&nbsp;"}</small><span class="soon">${o.bring?"Tap for the steps":"Nothing else needed"}</span></div></div>`).join("")}</div>`:"");
   document.querySelectorAll(".game:not(.miss)").forEach(el=>el.onclick=()=>{const gg=S.games.find(g=>g.id===el.dataset.id);if(gg.method==="guide")return showDetails(gg.id);S.game=S.games.find(g=>g.id===el.dataset.id);S.noauto=false;pickDisc()});
+  if($("nextGo"))$("nextGo").onclick=()=>openFiles();
   document.querySelectorAll("[data-f]").forEach(el=>el.onclick=()=>{S.filter=S.filter===el.dataset.f?"all":el.dataset.f;renderGames()});
   document.querySelectorAll("[data-item]").forEach(el=>el.onclick=()=>showItem(el.dataset.item));
   document.querySelectorAll("[data-browse]").forEach(b=>b.onclick=()=>openBrowse(b.dataset.browse||undefined));
@@ -672,6 +691,19 @@ $("fAll").onclick=async()=>{
  document.addEventListener("mouseover",e=>{const c=e.target.closest&&e.target.closest(".game,.bc");if(!c)return;const im=c.querySelector("img.ok,img[src]");const u=im&&im.getAttribute("src");if(!u||u===cur)return;
   clearTimeout(tm);cur=u;const t=new Image();t.onload=()=>{if(cur===u){bg.style.backgroundImage="url('"+u+"')";bg.classList.add("on")}};t.src=u});
  document.addEventListener("mouseout",e=>{const c=e.target.closest&&e.target.closest(".game,.bc");if(c&&!(e.relatedTarget&&c.contains(e.relatedTarget))){clearTimeout(tm);tm=setTimeout(()=>{cur="";bg.classList.remove("on")},120)}})})();
+
+// ---- arrow keys move between covers, Enter opens
+(()=>{const sel=".game:not(.sk),.bc";
+ const tab=()=>document.querySelectorAll(sel).forEach(el=>{if(!el.hasAttribute("tabindex"))el.setAttribute("tabindex","0")});
+ new MutationObserver(tab).observe(document.body,{childList:true,subtree:true});tab();
+ document.addEventListener("keydown",e=>{const a=document.activeElement;if(!a||!a.matches||!a.matches(sel)){return}
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();a.click();return}
+  const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!k)return;
+  const all=[...document.querySelectorAll(sel)].filter(x=>x.offsetParent),r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
+  all.forEach(x=>{if(x===a)return;const q=x.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
+   if(k[0]&&(Math.sign(dx)!==k[0]||Math.abs(dy)>r.height*.6))return;if(k[1]&&(Math.sign(dy)!==k[1]||Math.abs(dx)>r.width*.6))return;
+   const d=Math.hypot(dx,dy);if(d<bd){bd=d;best=x}});
+  if(best){e.preventDefault();best.focus({preventScroll:true});best.scrollIntoView({block:"center",behavior:"smooth"})}})})();
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(+b.dataset.go));
 $("chgDisc").onclick=()=>{S.noauto=true;pickDisc()};
 
@@ -729,6 +761,8 @@ async function openCompat(){
   if(!S.games)S.games=await api("/api/games");const r=await api("/api/tested",{});S.tested=r.tested||{};$("fw").value=r.firmware||"";$("model").value=r.model||"";$("fwMsg").textContent=r.auto?"Firmware read from your console":(r.firmware?"Set by hand (clear the box and Save to detect again)":"");const com=r.community||{};
   const ids=Object.keys(S.tested).sort((a,b)=>S.tested[b].last.localeCompare(S.tested[a].last));
   const fmt=f=>f?esc((f.format||"file").toUpperCase())+(f.kind?" · "+esc(f.kind):"")+(f.size?" · "+(f.size/1e9).toFixed(1)+" GB":""):"seen already set up (no file sent by this helper)";
+  const okIds=ids.filter(id=>S.tested[id].result==="plays"||S.tested[id].result==="works");
+  $("cmpWall").innerHTML=okIds.length?`<div class="sec">Working on your PS5 · ${okIds.length}</div><div class="wall">${okIds.map(id=>{const g=(S.games||[]).find(x=>x.id===id);return g?`<div class="wc" title="${esc(g.name)}"><img src="/art/${g.title}.jpg" alt="" onerror="this.src='/art/${g.id}.jpg'"><small>${esc(g.name)}</small></div>`:""}).join("")}</div>`:"";
   $("cmpList").innerHTML=ids.length?`<div class="cmp">`+ids.map(id=>{const g=(S.games||[]).find(x=>x.id===id),t=S.tested[id],f=(t.files||[])[0],c=com[id];
     return `<div class="cr" data-id="${id}"><div class="cn"><b>${esc(g?g.name:id)}</b><small>${t.how==="sent"?"Sent and verified":"Setup verified"} ${esc(t.last)}${t.fw?" · firmware "+esc(t.fw):""}${t.model?" · "+esc(t.model):""}</small><small>${fmt(f)}</small></div>
       <div class="cs"><select data-res="${id}"><option value="">Not tried yet</option><option value="plays"${t.result==="plays"?" selected":""}>Plays fine</option><option value="problems"${t.result==="problems"?" selected":""}>Has problems</option></select>
@@ -801,8 +835,10 @@ async function refreshJobs(){
      :older?"":j.status==="done"?`<div class="good" style="margin:10px 0 0"><b>Now on your PS5:</b><ol class="after">${j.after.map(a=>`<li>${esc(a)}</li>`).join("")}</ol></div>`
      :j.status==="failed"?`<div class="err" style="margin:10px 0 0">${esc(j.error?j.error.message:"")}</div>`:"";
     const btn=(j.status==="queued"||j.status==="running")?`<button class="ghost sm" onclick="cancelJob(${j.id})">${j.status==="queued"?"Remove":"Cancel"}</button>`:(j.status==="failed"&&S.sub[j.id]?`<button class="sm" onclick="retry(${j.id})">Try again</button>`:"");
-    return `<div class="job${older?" slim":""}"><div class="jh"><div><b>${esc(j.name)}</b><small>${esc(j.disc)}</small></div><span class="pill ${j.status}">${LAB[j.status]}</span></div>${body}
-     <div class="actions" style="margin-top:10px">${btn}</div><details ${open.has(j.id)?"open":""} ontoggle="this.open?open.add(${j.id}):open.delete(${j.id})"><summary>Details</summary><pre>${esc(j.log.join("\n"))}</pre></details></div>`}).join("")}
+    const gm=(S.games||[]).find(x=>x.id===j.game),th=gm&&gm.title?`<img class="jt" src="/art/${gm.title}.jpg" alt="" onerror="this.remove()">`:"";
+    const trail=j.status==="running"&&j.steps.length>1?`<div class="trail">${j.steps.slice(-4).map((x,i,a)=>`<span class="${i===a.length-1?"now":"was"}">${i===a.length-1?"":"✓ "}${esc(x.label)}</span>`).join("")}</div>`:"";
+    return `<div class="job${older?" slim":""}">${th}<div class="jb"><div class="jh"><div><b>${esc(j.name)}</b><small>${esc(j.disc)}</small></div>${j.status==="running"?`<span class="bigpc">${pc}<i>%</i></span>`:`<span class="pill ${j.status}">${LAB[j.status]}</span>`}</div>${body}${trail}
+     <div class="actions" style="margin-top:10px">${btn}</div><details ${open.has(j.id)?"open":""} ontoggle="this.open?open.add(${j.id}):open.delete(${j.id})"><summary>Details</summary><pre>${esc(j.log.join("\n"))}</pre></details></div></div>`}).join("")}
 async function cancelJob(id){await api("/api/cancel",{id});refreshJobs()}
 async function retry(id){const r=await api("/api/start",S.sub[id]);if(r.ok){S.sub[r.id]=S.sub[id];toast("Added again")}else toast(r.error);refreshJobs()}
 $("clearBtn").onclick=async()=>{await api("/api/clear",{});refreshJobs()};
