@@ -598,7 +598,7 @@ function drawNeeds(n){
   $("s3hint").textContent=multi?`This app holds ${cs.length} games. Set up the ones you have the files for.`:"Here is what this game needs and what I found on this computer.";
   $("discs").innerHTML=cs.map(c=>{
     const d=c.discs[0],st=NS[c.state];
-    const li=[`<li class="${d||c.state==="installed"?"ok":"miss"}"><b>${NN(c.idx)}</b> ${d?"ready: "+esc(d.name)+" · "+gb(d.size):(c.state==="installed"?"already on your PS5":"missing. I could not find it on this computer.")}</li>`]
+    const li=[`<li class="${d||c.state==="installed"?"ok":"miss"}"><b>${NN(c.idx)}</b> ${c.state==="installed"?"already on your PS5"+(d?` <span class="mut">(your copy: ${esc(d.name)}, ${gb(d.size)})</span>`:""):d?"ready: "+esc(d.name)+" · "+gb(d.size):(c.state==="installed"?"already on your PS5":"missing. I could not find it on this computer.")}</li>`]
       .concat(c.extras.map(e=>`<li class="${e.on_console||e.found.length?"ok":"miss"}"><b>${esc(e.label)}</b>${e.on_console?"· already on your PS5":e.found.length?"· ready: "+esc(e.found[0].split("/").pop()):(e.required?"· missing. ":"· optional, skip if you do not have it. ")+esc(e.hint)}</li>`)).join("");
     if(c.state==="installed")return `<div class="ncard done"><div class="nh"><b>${esc(c.label)}</b><span class="tag ok">Installed</span></div><ul class="req">${li}</ul>${d?`<div class="actions" style="margin-top:8px"><button class="ghost sm" data-card="${c.idx}">Send it again</button></div>`:""}</div>`;
     return `<div class="ncard"><div class="nh"><b>${esc(c.label)}</b>${st?`<span class="tag ${st[0]}">${st[1]}</span>`:""}</div><ul class="req">${li}</ul>
