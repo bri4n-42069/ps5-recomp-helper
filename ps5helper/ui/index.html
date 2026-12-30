@@ -529,7 +529,8 @@ async function pickDisc(){
 const NS={sending:["wait","Sending now"],installed:["ok","Installed"],ready:["wait","Waiting to install"],missing:["no","Not installed yet"]};
 const NN=i=>{const k=((S.game&&S.game.disc_ids||[])[i]||{}).kind,w=NOUN[k]||"file";return w[0].toUpperCase()+w.slice(1)};
 function drawNeeds(n){
-  const cs=n.cards,multi=cs.length>1;
+  let cs=n.cards;if(cs.length>1&&cs.every(c=>c.state==="installed")&&((S.status[S.game.id]||{}).items||[]).length===1)cs=[{...cs[0],label:S.game.name}]; // regional variants of one installed game: show it once
+  const multi=cs.length>1;
   $("s3hint").textContent=multi?`This app holds ${cs.length} games. Set up the ones you have the files for.`:"Here is what this game needs and what I found on this computer.";
   $("discs").innerHTML=cs.map(c=>{
     const d=c.discs[0],st=NS[c.state];

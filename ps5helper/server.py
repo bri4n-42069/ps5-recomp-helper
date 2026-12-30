@@ -283,7 +283,7 @@ class H(BaseHTTPRequestHandler):
                 aligned = len(items) == len(g["discs"])
                 cards = []
                 for idx, d in enumerate(g["discs"]):
-                    state = ("sending" if any(j["game"] == g["id"] and j["disc"] == d["label"] and j["status"] in ("queued", "running") for j in State.queue.snapshot()) else None) or items[idx]["state"] if aligned else (("installed" if all(i["state"] == "installed" for i in items) else "ready" if any(i["state"] == "ready" for i in items) and not any(i["state"] == "missing" for i in items) else "missing") if items and len(g["discs"]) == 1 else "")
+                    state = ("sending" if any(j["game"] == g["id"] and j["disc"] == d["label"] and j["status"] in ("queued", "running") for j in State.queue.snapshot()) else None) or items[idx]["state"] if aligned else (("installed" if all(i["state"] == "installed" for i in items) else "ready" if any(i["state"] == "ready" for i in items) and not any(i["state"] == "missing" for i in items) else "missing") if items and len(g["discs"]) == 1 else items[0]["state"] if len(items) == 1 else "")
                     cands = [x for x in found if disc_matches(d, x)]
                     ex = []
                     for e in extras_of(g, d):
