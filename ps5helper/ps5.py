@@ -110,6 +110,15 @@ def discover(hints=(), progress=None):
 HOMEBREW_ROOTS = ["/data/homebrew", "/mnt/ext1/homebrew", "/mnt/ext0/homebrew"] + ["/mnt/usb%d/homebrew" % i for i in range(8)]  # the folders RecompStore scans
 
 
+def root_label(root):
+    if root.startswith("/data"):
+        return "Internal storage"
+    if "/ext" in root:
+        return "Extended storage (M.2)"
+    m = re.search(r"usb(\d+)", root)
+    return "USB drive %d" % (int(m.group(1)) + 1) if m else root
+
+
 class FTPError(Exception):
     pass
 
@@ -144,6 +153,19 @@ class Console:
             return True
         except ftplib.error_perm:
             return False
+
+    def storage_devices(self):
+        """The drives the store can install to: [{root, label, apps}], only the ones that are actually there."""
+        out = []
+        for root in HOMEBREW_ROOTS:
+            base = root.rsplit("/", 1)[0] if root.startswith("/mnt/") else root
+            if root.startswith("/mnt/") and not self.listdir(base):
+                continue  # nothing mounted there
+            apps = [n for n in self.listdir(root) if n.rstrip("/").rsplit("/", 1)[-1].startswith("PPSA")]
+            if root.startswith("/mnt/") and not self.exists(root):
+                continue
+            out.append({"root": root, "label": root_label(root), "apps": len(apps)})
+        return out
 
     def find_app(self, title):
         """The folder of an installed app (by title ID) on any drive the store installs to, or None."""

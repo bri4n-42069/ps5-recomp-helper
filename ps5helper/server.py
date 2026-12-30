@@ -9,7 +9,8 @@ from .engine import Queue
 from . import status as status_mod
 from . import tested
 from .games import GAMES, BY_ID, match_disc, format_problem, extras_for, disc_matches, extras_of
-from .ps5 import Console, FTPError, discover, load_config, probe, save_config
+from .ps5 import Console, FTPError, HOMEBREW_ROOTS, discover, load_config, probe, save_config
+from .appinstall import choose_root
 
 REPO = "bri4n-42069/ps5-recomp-helper"  # where community compatibility reports go
 UI = os.path.join(os.path.dirname(__file__), "ui", "index.html")
@@ -222,6 +223,25 @@ class H(BaseHTTPRequestHandler):
                     import urllib.parse
                     url = "https://github.com/%s/new/main/compat/reports?%s" % (REPO, urllib.parse.urlencode({"filename": fn, "value": json.dumps(r, indent=2) + "\n"}))
                 return self._send(200, {"ok": bool(r), "report": r, "filename": fn, "url": url})
+            if self.path == "/api/storage":
+                a = conn_args(body, cfg)
+                try:
+                    c = Console(a["ip"], a["port"], a["user"] or "anonymous", a["password"] or "anonymous@").connect()
+                    try:
+                        devs = c.storage_devices()
+                        auto = choose_root(c, [g["title"] for g in GAMES])
+                    finally:
+                        c.close()
+                except FTPError as e:
+                    return self._send(200, {"ok": False, "error": str(e)})
+                return self._send(200, {"ok": True, "devices": devs, "auto": auto, "pref": cfg.get("install_root", "")})
+            if self.path == "/api/storage/set":
+                root = str(body.get("root", ""))
+                if root and root not in HOMEBREW_ROOTS:
+                    return self._send(400, {"ok": False, "error": "Unknown location"})
+                cfg["install_root"] = root
+                save_config(cfg)
+                return self._send(200, {"ok": True})
             if self.path == "/api/firmware":
                 fw = re.sub(r"[^0-9A-Za-z. _-]", "", str(body.get("firmware", "")))[:20]
                 cfg["firmware"] = fw

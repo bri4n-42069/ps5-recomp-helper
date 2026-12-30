@@ -4,7 +4,7 @@ Safety: the download is checked against the SHA-256 GitHub publishes for the ass
 folder is never overwritten; nothing is deleted. Then the same two small files the store writes are added so the store lists
 the game as installed: <app>/recompstore-install.json and /data/recompstore/installed/<id>.txt (holds the version)."""
 import hashlib, io, json, os, re, urllib.error, urllib.request, zipfile
-from .ps5 import HOME, HOMEBREW_ROOTS, FTPError
+from .ps5 import HOME, HOMEBREW_ROOTS, FTPError, load_config
 
 UA = {"User-Agent": "ps5-recomp-helper", "Accept": "application/vnd.github+json"}
 CACHE = os.path.join(HOME, "downloads")
@@ -56,6 +56,9 @@ def download(rel, progress, cancel):
 
 def choose_root(con, titles):
     """The homebrew folder where your other apps already live (most known apps wins), else /data/homebrew."""
+    want = load_config().get("install_root", "")
+    if want in HOMEBREW_ROOTS and con.exists(want):  # the drive chosen in Preferences
+        return want
     best, best_n = "/data/homebrew", 0
     for root in HOMEBREW_ROOTS:
         n = sum(1 for t in titles if con.exists(root + "/" + t))

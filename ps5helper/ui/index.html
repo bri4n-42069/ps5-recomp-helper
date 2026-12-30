@@ -424,6 +424,10 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
 .nt summary{cursor:pointer;list-style:none;font-size:12.5px;color:var(--mut);text-align:right}.nt input{margin-top:6px;min-width:260px}
 .cr .ca{align-items:center}.ghost.quiet{background:none!important;border:0!important;box-shadow:none!important;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:4px;color:var(--mut)}
 .modal{background:rgba(3,6,18,.78)!important}.modal .box{background:linear-gradient(180deg,#121c3e,#0b1331)!important;box-shadow:0 30px 80px rgba(0,0,10,.7),inset 0 1px 0 rgba(255,255,255,.12)!important}
+
+.sopts{display:grid;gap:8px;margin:10px 0 14px}.sopt{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;cursor:pointer;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);transition:background .15s}
+.sopt:hover{background:rgba(255,255,255,.09)}.sopt.on{background:rgba(160,205,255,.14);box-shadow:inset 0 0 0 1px rgba(190,220,255,.55)}
+.sopt input{width:auto;flex:0 0 auto}.sopt b{display:block;font-size:15px}.sopt small{color:var(--mut)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.xmb{gap:6px}.xmb .tab em{font-size:11px}.xmb .tab .ic{width:36px;height:36px}.top{padding:12px 14px 4px}}
 </style></head><body class="settled"><div id="bgart" aria-hidden="true"></div><canvas id="wave" aria-hidden="true"></canvas>
@@ -438,7 +442,7 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
  <button class="tab" id="tabCompat"><span class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M15.5 24.5l6 6 11-12.5"/></svg></span><em>Compatibility</em></button>
 </div>
  <div class="sp"></div>
- <button class="dockbtn" id="sndBtn" title="Interface sounds" aria-label="Interface sounds">&#9834;</button> <button class="dockbtn" id="dockBtn" title="Transfers">Transfers <span class="badge" id="hCount">0</span></button>
+ <button class="dockbtn" id="prefBtn" title="Preferences" aria-label="Preferences">&#9881;</button> <button class="dockbtn" id="sndBtn" title="Interface sounds" aria-label="Interface sounds">&#9834;</button> <button class="dockbtn" id="dockBtn" title="Transfers">Transfers <span class="badge" id="hCount">0</span></button>
  <div class="chip" id="chip" title="Change console"><i></i><span id="chipTxt">Not connected</span></div>
 </header>
 <div class="layout">
@@ -800,6 +804,24 @@ document.addEventListener("click",e=>{if(e.target.closest(".tab"))SND.tab()});
 (()=>{let cur=null;const busy=()=>{const m=$("modal");return(document.querySelector(".job .bar.run")||(m&&!m.classList.contains("hide")))};
  const tick=async()=>{try{const r=await fetch("/api/build",{headers:{"X-Token":T}});if(r.status===403){if(!busy())location.reload();return}const b=(await r.json()).build;if(cur===null)cur=b;else if(b&&b!==cur&&!busy())location.reload()}catch(e){}};
  tick();setInterval(()=>{if(!document.hidden)tick()},15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()})})();
+
+// ---- preferences: where new apps are installed
+$("prefBtn").onclick=async()=>{
+  const mm=++MOD;$("mbox").className="card box";$("modal").classList.remove("hide");
+  if(!S.connected){$("mbox").innerHTML=`<h2>Preferences</h2><p class="mut">Connect your PS5 first, then I can show the drives it has.</p><div class="actions"><button class="ghost" onclick="MOD++;$('modal').classList.add('hide')">Close</button></div>`;return}
+  $("mbox").innerHTML='<h2>Preferences</h2><p class="mut">Looking at your PS5&rsquo;s drives&hellip;</p>';
+  const r=await api("/api/storage",{...creds()});if(mm!==MOD)return;
+  if(!r.ok){$("mbox").innerHTML=`<h2>Preferences</h2><div class="err">${esc(r.error)}</div><div class="actions"><button class="ghost" onclick="MOD++;$('modal').classList.add('hide')">Close</button></div>`;return}
+  const nm=root=>(r.devices.find(d=>d.root===root)||{}).label||root;
+  const opt=(val,title,sub,on)=>`<label class="sopt ${on?"on":""}"><input type="radio" name="sroot" value="${esc(val)}" ${on?"checked":""}><div><b>${esc(title)}</b><small>${esc(sub)}</small></div></label>`;
+  $("mbox").innerHTML=`<h2>Preferences</h2><label>Install new apps to</label><div class="sopts">`+
+   opt("","Automatic","Where most of your other apps already are. Right now: "+nm(r.auto),!r.pref)+
+   r.devices.map(d=>opt(d.root,d.label,d.apps+" app"+(d.apps===1?"":"s")+" installed here",r.pref===d.root)).join("")+
+   `</div><p class="mut">Games you have already installed keep sending their files to wherever they live. This only decides where a <i>new</i> app goes. I cannot read free space over FTP, so check there is room before sending a big game.</p>
+   <div class="actions"><button class="ghost" id="prefNo">Close</button><button id="prefOk">Save</button></div>`;
+  document.querySelectorAll("input[name=sroot]").forEach(i=>i.onchange=()=>document.querySelectorAll(".sopt").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked)));
+  $("prefNo").onclick=()=>{MOD++;$("modal").classList.add("hide")};
+  $("prefOk").onclick=async()=>{const v=document.querySelector("input[name=sroot]:checked").value;await api("/api/storage/set",{root:v});MOD++;$("modal").classList.add("hide");toast(v?"New apps will install to "+nm(v):"New apps will install where your other apps are")}};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(+b.dataset.go));
 $("chgDisc").onclick=()=>{S.noauto=true;pickDisc()};
 
