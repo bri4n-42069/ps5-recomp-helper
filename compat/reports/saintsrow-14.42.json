@@ -1,0 +1,15 @@
+{
+  "recipe": "saintsrow",
+  "title": "PPSA54107",
+  "result": "plays",
+  "firmware": "14.42",
+  "console": "PS5 (base)",
+  "helper": "0.1.0",
+  "date": "2026-12-30",
+  "file": {
+    "kind": "",
+    "format": "iso",
+    "id": "",
+    "size_gb": 0.0
+  }
+}

@@ -2,7 +2,7 @@
 
 A recipe is recorded when the helper reads the console and finds it really set up (every check passed), or when a send
 for it finishes and the files verify. Nothing here is sent anywhere. Entries keep the first and last time they were seen."""
-import json, os, threading, time
+import json, os, re, threading, time
 from .ps5 import HOME
 
 FILE = os.path.join(HOME, "tested.json")
@@ -101,6 +101,8 @@ def report(gid, title, version):
     f = (e.get("files") or [{}])[0]
     ext = os.path.splitext(f.get("name", ""))[1].lower().lstrip(".")
     kind = f.get("kind", "")
+    if not re.fullmatch(r"[a-z0-9]{1,6}", ext):  # names like "Game (v02.00)" have no real extension
+        ext = ""
     fmt = "folder" if f.get("name") and not ext else ext
     out = {"recipe": gid, "title": title, "result": e.get("result") or "setup-verified", "firmware": e.get("fw") or firmware(), "console": e.get("model") or model(), "helper": version,
            "date": e.get("last", "")[:10]}
@@ -132,6 +134,8 @@ def community(dirpath):
         res = r.get("result")
         c["plays"] += res == "plays"
         c["problems"] += res == "problems"
+        if res == "plays":
+            c.setdefault("plays_on", []).append([str(r.get("firmware", ""))[:20], str(r.get("console", ""))[:30]])
         fw = str(r.get("firmware", ""))[:20]
         if fw and fw not in c["firmware"]:
             c["firmware"].append(fw)

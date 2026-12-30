@@ -1,0 +1,15 @@
+{
+  "recipe": "infamous",
+  "title": "PPSA95463",
+  "result": "plays",
+  "firmware": "14.42",
+  "console": "PS5 (base)",
+  "helper": "0.1.0",
+  "date": "2026-12-30",
+  "file": {
+    "kind": "ps3",
+    "format": "folder",
+    "id": "BCUS98119",
+    "size_gb": 7.4
+  }
+}

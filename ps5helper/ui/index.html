@@ -403,6 +403,13 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
 .cr .cn{grid-area:n;grid-row:1/3}.cr .cs{grid-area:s;flex-wrap:nowrap}.cr .ca{grid-area:a;display:flex;gap:8px;justify-content:flex-end}
 .cr .cs select{flex:0 0 130px}
 @media(max-width:900px){.cr{grid-template-columns:54px 1fr!important;grid-template-areas:"t n" "s s" "a a"}.cr .ca{justify-content:flex-start}}
+
+.vd{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 11px;border-radius:99px;margin-bottom:5px;width:fit-content}
+.vd.ok{background:rgba(52,211,153,.16);color:#6ee7b7;box-shadow:inset 0 0 0 1px rgba(52,211,153,.35)}
+.vd.warn{background:rgba(251,191,36,.12);color:#fcd34d;box-shadow:inset 0 0 0 1px rgba(251,191,36,.28)}
+.vd.bad{background:rgba(255,107,129,.14);color:#ff9aab}
+.cr .cn{display:flex;flex-direction:column;align-items:flex-start}
+.vsum{margin:14px 0 4px;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.xmb{gap:6px}.xmb .tab em{font-size:11px}.xmb .tab .ic{width:36px;height:36px}.top{padding:12px 14px 4px}}
 </style></head><body class="settled"><div id="bgart" aria-hidden="true"></div><canvas id="wave" aria-hidden="true"></canvas>
@@ -829,11 +836,18 @@ async function openCompat(){
   $("files").classList.add("hide");[1,2,3,4].forEach(i=>$("s"+i).classList.add("hide"));$("stepper").classList.add("hide");$("browse").classList.add("hide");$("compat").classList.remove("hide");setTab("compat");
   if(!S.games)S.games=await api("/api/games");const r=await api("/api/tested",{});S.tested=r.tested||{};$("fw").value=r.firmware||"";$("model").value=r.model||"";$("fwMsg").textContent=r.auto?"Firmware read from your console":(r.firmware?"Set by hand (clear the box and Save to detect again)":"");const com=r.community||{};
   const ids=Object.keys(S.tested).sort((a,b)=>S.tested[b].last.localeCompare(S.tested[a].last));
+  const myFw=($("fw").value||"").trim(),myModel=$("model").value||"";
+  const verdict=(id,t,c)=>{const own=t.result==="plays"&&(!t.fw||!myFw||t.fw===myFw);
+    const same=c&&(c.plays_on||[]).some(([f,m])=>f===myFw&&(!m||!myModel||m===myModel));
+    if(own||same)return `<span class="vd ok" title="${own?"You played it on this setup":"Community reports say it plays on this setup"}">&#10003; Works on ${esc(myFw||"your firmware")}${myModel?" · "+esc(myModel):""}</span>`;
+    if(c&&c.plays)return `<span class="vd warn" title="Reported working, but not on your firmware yet">Works on fw ${c.firmware.map(esc).join(", ")}, not checked on ${esc(myFw||"yours")}</span>`;
+    if(t.result==="problems")return `<span class="vd bad">Has problems</span>`;return ""};
+  const nOk=ids.filter(id=>/vd ok/.test(verdict(id,S.tested[id],com[id]))).length;
   const fmt=f=>f?esc((f.format||"file").toUpperCase())+(f.kind?" · "+esc(f.kind):"")+(f.size?" · "+(f.size/1e9).toFixed(1)+" GB":""):"seen already set up (no file sent by this helper)";
   const okIds=ids.filter(id=>S.tested[id].result==="plays"||S.tested[id].result==="works");
-  $("cmpWall").innerHTML=""&&okIds.length?`<div class="sec">Working on your PS5 · ${okIds.length}</div><div class="wall">${okIds.map(id=>{const g=(S.games||[]).find(x=>x.id===id);return g?`<div class="wc" title="${esc(g.name)}"><img src="/art/${g.title}.jpg" alt="" onerror="this.src='/art/${g.id}.jpg'"><small>${esc(g.name)}</small></div>`:""}).join("")}</div>`:"";
+  $("cmpWall").innerHTML=ids.length?`<p class="vsum"><span class="vd ok">&#10003; ${nOk} of ${ids.length}</span> verified on ${esc(myFw||"your firmware")}${myModel?" · "+esc(myModel):""}</p>`:"";void 0&&okIds.length?`<div class="sec">Working on your PS5 · ${okIds.length}</div><div class="wall">${okIds.map(id=>{const g=(S.games||[]).find(x=>x.id===id);return g?`<div class="wc" title="${esc(g.name)}"><img src="/art/${g.title}.jpg" alt="" onerror="this.src='/art/${g.id}.jpg'"><small>${esc(g.name)}</small></div>`:""}).join("")}</div>`:"";
   $("cmpList").innerHTML=ids.length?`<div class="cmp">`+ids.map(id=>{const g=(S.games||[]).find(x=>x.id===id),t=S.tested[id],f=(t.files||[])[0],c=com[id];
-    return `<div class="cr" data-id="${id}"><img class="cth" src="/art/${g?g.title:id}.jpg" alt="" onerror="this.style.visibility='hidden'"><div class="cn"><b>${esc(g?g.name:id)}</b><small>${t.how==="sent"?"Sent":"Verified"} ${esc(t.last)}${t.fw?" · firmware "+esc(t.fw):""}${t.model?" · "+esc(t.model):""}${c?" · "+c.count+" community report"+(c.count===1?"":"s"):""}</small>${f?`<small>${fmt(f)}</small>`:""}</div>
+    return `<div class="cr" data-id="${id}"><img class="cth" src="/art/${g?g.title:id}.jpg" alt="" onerror="this.style.visibility='hidden'"><div class="cn"><b>${esc(g?g.name:id)}</b>${verdict(id,t,c)}<small>${t.how==="sent"?"Sent":"Verified"} ${esc(t.last)}${c?" · "+c.count+" community report"+(c.count===1?"":"s"):""}</small>${f?`<small>${fmt(f)}</small>`:""}</div>
       <div class="cs"><select data-res="${id}"><option value="">Not tried yet</option><option value="plays"${t.result==="plays"?" selected":""}>Plays fine</option><option value="problems"${t.result==="problems"?" selected":""}>Has problems</option></select>
       <input data-note="${id}" placeholder="Note (optional)" value="${esc(t.notes||"")}" maxlength="300"></div><div class="ca"><button class="ghost sm" data-rep="${id}">Copy report</button><button class="ghost sm" data-share="${id}" title="Opens GitHub with the report filled in. You review it and send it as a pull request.">Share on GitHub</button></div>
       </div>`}).join("")+`</div>`

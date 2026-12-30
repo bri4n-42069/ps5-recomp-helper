@@ -1,0 +1,15 @@
+{
+  "recipe": "speedbreaker",
+  "title": "PPSA90505",
+  "result": "plays",
+  "firmware": "14.42",
+  "console": "PS5 (base)",
+  "helper": "0.1.0",
+  "date": "2026-12-30",
+  "file": {
+    "kind": "xbox360",
+    "format": "iso",
+    "id": "454107D9",
+    "size_gb": 7.8
+  }
+}
