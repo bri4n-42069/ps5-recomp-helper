@@ -409,10 +409,11 @@ const api=(p,b)=>fetch(p,b===undefined?{headers:{"X-Token":T}}:{method:"POST",he
 const S={seen:{},game:null,disc:null,prep:null,installed:{},connected:false,sub:{},speed:{}};
 const COL={saintsrow:["#7c3aed","#ec4899","SR"],gta4:["#f59e0b","#dc2626","IV"],prototype:["#ef4444","#7f1d1d","P"],fable2:["#10b981","#0ea5e9","II"],mkdd:["#ef4444","#f59e0b","MK"],melee:["#a855f7","#ef4444","SSB"],gow2:["#b91c1c","#1f2937","GoW2"],oot:["#16a34a","#ca8a04","OoT"],windwaker:["#0ea5e9","#16a34a","WW"],sunshine:["#facc15","#0ea5e9","SMS"],smw:["#ef4444","#16a34a","SMW"],minecraft:["#16a34a","#78350f","MC"],sm64:["#ef4444","#3b82f6","64"],dusklight:["#2dd4bf","#6366f1","Z"],halo:["#4d7c0f","#14532d","H"],speedbreaker:["#f97316","#7c2d12","NFS"],sims2:["#22c55e","#0ea5e9","S2"],infamous:["#facc15","#1d4ed8","iF"],rdr2:["#b91c1c","#7c2d12","RD"],banjo:["#d97706","#facc15","BK"],jak:["#f59e0b","#14b8a6","J"]};
 const gb=b=>b>=1e9?(b/1e9).toFixed(1)+" GB":(b/1e6).toFixed(0)+" MB",esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let NAV=0; // bumped whenever the person leaves a game flow, so slow replies from the one they left are dropped
 const KIND={snes:"SNES",n64:"N64",xbox360:"XBOX 360",xbox:"XBOX",gamecube:"GAMECUBE",wii:"WII",ps2:"PS2",ps3:"PS3",ps1:"PS1",psp:"PSP",gba:"GBA","3ds":"3DS",xbox360pkg:"XBOX 360",folder:"FOLDER",file:"FILE",apk:"ANDROID",ipa:"IOS",jar:"JAVA",unknown:"?"};
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)}
 const NAMES=["Console","Game","Files","Finish"];
-function show(n){$("files").classList.add("hide");$("browse").classList.add("hide");$("compat").classList.add("hide");$("stepper").classList.toggle("hide",n<3);setTab("my");[1,2,3,4].forEach(i=>$("s"+i).classList.toggle("hide",i!==n));
+function show(n){if(n<3)NAV++;$("files").classList.add("hide");$("browse").classList.add("hide");$("compat").classList.add("hide");$("stepper").classList.toggle("hide",n<3);setTab("my");[1,2,3,4].forEach(i=>$("s"+i).classList.toggle("hide",i!==n));
  S.step=n;$("stepper").innerHTML=NAMES.map((x,i)=>`<div class="st ${i+1===n?"on":i+1<n?"done go":""}" ${i+1<n?`data-step="${i+1}"`:""}><b>${i+1<n?"✓":i+1}</b>${x}</div>`+(i<3?'<div class="ln"></div>':"")).join("")}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-step]");if(t){const n=+t.dataset.step;if(n===3&&S.game){S.noauto=true;pickDisc()}else show(n)}});
 function creds(){return{ip:$("ip").value.trim(),port:+$("port").value||2121,user:$("user").value,password:$("pw").value}}
@@ -504,15 +505,15 @@ function showDetails(id){
   const next=r&&r.waiting?`<div class="note"><b>Next:</b> ${esc(g.after[0])}</div>`:"";
   $("mbox").innerHTML=`<h2>${esc(g.name)}</h2><p class="mut">${r?`${r.installed} of ${r.total} installed`:""}${r&&r.asof?` · app log from ${esc(r.asof)}`:""}</p>${items}${stg}${next}<div class="actions"><button class="ghost" onclick="loadStatus('${id}').then(()=>showDetails('${id}'))">Refresh</button><button onclick="$('modal').classList.add('hide')">Close</button></div>`;
   $("modal").classList.remove("hide")}
-$("modal").onclick=e=>{if(e.target.id==="modal")$("modal").classList.add("hide")};
+$("modal").onclick=e=>{if(e.target.id==="modal"){MOD++;$("modal").classList.add("hide")}};
 
 async function pickDisc(){
-  show(3);$("s3t").textContent=S.game.name;$("s3hint").textContent="";$("s3msg").innerHTML="";$("discs").innerHTML="";$("s3status").innerHTML="";
+  const my=++NAV,G=S.game;show(3);$("s3t").textContent=S.game.name;$("s3hint").textContent="";$("s3msg").innerHTML="";$("discs").innerHTML="";$("s3status").innerHTML="";
   {
-    $("scanning").classList.remove("hide");await api("/api/scan",{});
-    await new Promise(res=>{const t=setInterval(async()=>{const r=await api("/api/scan");if(r.running)return;clearInterval(t);S.scanRes=r.results;res()},700)})}
-  $("scanning").classList.add("hide");
-  const n=await api("/api/needs",{...creds(),game:S.game.id});S.needs=n;if(!n.ok){$("s3msg").innerHTML=`<div class="err">${esc(n.error||"Could not read your PS5.")}</div>`;return}
+    $("scanning").classList.remove("hide");await api("/api/scan",{});if(my!==NAV)return;
+    await new Promise(res=>{const t=setInterval(async()=>{if(my!==NAV){clearInterval(t);return res()}const r=await api("/api/scan");if(r.running)return;clearInterval(t);S.scanRes=r.results;res()},700)})}
+  if(my!==NAV)return;$("scanning").classList.add("hide");
+  const n=await api("/api/needs",{...creds(),game:G.id});if(my!==NAV)return;S.needs=n;if(!n.ok){$("s3msg").innerHTML=`<div class="err">${esc(n.error||"Could not read your PS5.")}</div>`;return}
   const cs=n.cards,c0=cs[0];
   // a single game whose disc and updates are all in hand: go straight to the last step
   if(cs.length===1&&c0.state!=="installed"&&c0.discs.length===1&&c0.extras.every(e=>!e.required||e.on_console||e.found.length)&&!S.noauto)return choose(c0.discs[0]);
@@ -535,14 +536,14 @@ function drawNeeds(n){
 const STXT={installed:"installed",ready:"waiting to install",missing:"not installed yet",sending:"sending now"},SICO={installed:"✓",ready:"⏳",missing:"○",sending:"↑"};
 function drawStrip(){const st=S.status[S.game.id];$("s3status").innerHTML=st&&st.items.length>1?st.items.filter(i=>i.label!=="DLC packs").map(i=>`<span class="chipx ${i.state}"><i>${SICO[i.state]}</i>${esc(i.label)} · ${STXT[i.state]}</span>`).join(""):""}
 async function listDiscs(res){
-  const rows=[];for(const d of res){const p=await api("/api/prepare",{...creds(),game:S.game.id,disc:d});rows.push({d,ok:p.ok,idx:p.idx,fmt:p.format})}
+  const my=NAV,G=S.game;const rows=[];for(const d of res){const p=await api("/api/prepare",{...creds(),game:G.id,disc:d});if(my!==NAV)return;rows.push({d,ok:p.ok,idx:p.idx,fmt:p.format})}
   rows.sort((a,b)=>b.ok-a.ok);
   const fits=rows.filter(r=>r.ok);if(fits.length===1&&!S.noauto){return choose(fits[0].d)}
   $("discs").innerHTML=rows.length?rows.map((r,i)=>`<div class="disc ${r.ok?"":"dim"}" data-i="${i}"><span class="dk">${KIND[r.d.kind]||"?"}</span><div style="flex:1"><b>${esc(r.d.label)}</b> ${r.ok?(()=>{const it=(S.status[S.game.id]||{items:[]}).items[r.idx];return it&&it.state==="installed"?'<span class="tag no">already installed</span>':it&&it.state==="ready"?'<span class="tag no">already waiting</span>':'<span class="tag ok">not installed yet</span>'})():'<span class="tag no">'+(r.fmt?'wrong format: needs '+esc(r.fmt.join(" or ")):'other game')+'</span>'}<small>${esc(r.d.path)} · ${gb(r.d.size)}</small></div></div>`).join(""):'<div class="note">No disc images found automatically. Paste the path below.</div>';
   document.querySelectorAll(".disc").forEach(el=>el.onclick=()=>choose(rows[+el.dataset.i].d))}
 $("manualBtn").onclick=async()=>{const r=await api("/api/identify",{path:$("manual").value});if(r.error){$("s3msg").innerHTML=`<div class="err">${esc(r.error)}</div>`;return}choose(r)};
 async function choose(d){
-  const p=await api("/api/prepare",{game:S.game.id,disc:d});
+  const my=NAV,G=S.game,p=await api("/api/prepare",{game:S.game.id,disc:d});if(my!==NAV||S.game!==G)return;
   if(!p.ok){$("s3msg").innerHTML=`<div class="err">${esc(p.error)} That file looks like: ${esc(d.label)}.</div>`;return}
   S.disc=d;S.prep=p;S.force=false;show(4);const ex=p.extras;ex.forEach(e=>{e.multi=e.multi||e.found.length>1&&e.found.every(f=>f.split("/").pop().length>20)});$("s4msg").innerHTML="";$("goBtn").disabled=true;$("warn").innerHTML='<p class="mut">Checking what is already on your PS5&hellip;</p>';precheck();
   const row=(ok,t,sub)=>`<li class="${ok?"ok":"miss"}"><b>${t}</b>${sub?` <span>${sub}</span>`:""}</li>`;
@@ -561,7 +562,7 @@ $("goBtn").onclick=async()=>{
   S.sub[r.id]=body;toast(`Added ${S.game.name} to the queue`);show(2);refreshJobs()};
 const needApp=()=>!!(S.game&&S.apps&&S.game.title&&!S.apps[S.game.title]);
 async function precheck(){
-  const r=await api("/api/precheck",{...creds(),game:S.game.id,disc:S.disc});
+  const my=NAV,G=S.game,D=S.disc,r=await api("/api/precheck",{...creds(),game:S.game.id,disc:S.disc});if(my!==NAV||S.game!==G||S.disc!==D)return;
   if(r.unreachable){S.blocked=true;$("goBtn").disabled=true;$("warn").innerHTML=`<div class="err"><b>I cannot reach your PS5 right now.</b><br>The FTP payload may have stopped, or the console went to sleep. Start the FTP payload again on the PS5, then press Check again.<br><small class="mut">${esc(r.note)}</small></div><div class="actions"><button id="chkAgain">Check again</button></div>`;$("chkAgain").onclick=()=>{$("warn").innerHTML='<p class="mut">Checking&hellip;</p>';precheck()};chip(false,"PS5 not answering");return}
   if(S.connected&&$("ip").value)chip(true,"PS5 \u00b7 "+$("ip").value);const w=r.warnings||[];S.blocked=w.some(x=>x.level==="block");
   const cls={block:"err",installed:"note",waiting:"note",staged:"note"};
@@ -650,7 +651,7 @@ const PLAT={"":"Other",pc:"PC",x360:"Xbox 360",xbox:"Xbox",mobile:"Mobile",n64:"
 const CATS=[["games","Games"],["emulators","Emulators"],["apps","Apps"],["tools","Tools"]];
 const B={items:null,cat:"games",plat:"",q:"",sort:"featured",only:"",shown:48,cache:{}};
 const onPS5=id=>!!(S.apps&&S.apps[id]),hue=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;return h};
-function setTab(n){window.setTheme&&window.setTheme(n);["files","browse","compat"].forEach(v=>$(v).classList.toggle("hide",v!==n));document.body.classList.remove("settled");clearTimeout(window._st);window._st=setTimeout(()=>document.body.classList.add("settled"),1300);$("tabFiles").classList.toggle("on",n==="files");$("tabCompat").classList.toggle("on",n==="compat");$("tabMy").classList.toggle("on",n==="my");$("tabBrowse").classList.toggle("on",n==="browse")}
+function setTab(n){if(n!=="my")NAV++;window.setTheme&&window.setTheme(n);["files","browse","compat"].forEach(v=>$(v).classList.toggle("hide",v!==n));document.body.classList.remove("settled");clearTimeout(window._st);window._st=setTimeout(()=>document.body.classList.add("settled"),1300);$("tabFiles").classList.toggle("on",n==="files");$("tabCompat").classList.toggle("on",n==="compat");$("tabMy").classList.toggle("on",n==="my");$("tabBrowse").classList.toggle("on",n==="browse")}
 async function loadApps(){const r=await api("/api/apps",creds());if(r.apps){S.apps=r.apps;renderGames();if(!$("browse").classList.contains("hide"))drawBrowse()}}
 async function openBrowse(q){
   $("compat").classList.add("hide");[1,2,3,4].forEach(i=>$("s"+i).classList.add("hide"));$("stepper").classList.add("hide");$("browse").classList.remove("hide");setTab("browse");
@@ -706,9 +707,11 @@ function setupFlow(rid){
   $("modal").classList.add("hide");S.game=S.games.find(g=>g.id===rid);S.noauto=false;$("browse").classList.add("hide");$("stepper").classList.remove("hide");pickDisc()}
 const NOUN={switch:"Switch file",cdimage:"disc image",xbox360:"disc",xbox:"disc",gamecube:"disc",wii:"disc",ps1:"disc",ps2:"disc",ps3:"disc",psp:"disc",n64:"ROM",snes:"ROM",gba:"ROM","3ds":"game file",folder:"game folder",file:"file",apk:"file",ipa:"file",jar:"file",xbox360pkg:"game package"};
 async function itemData(id){return B.cache[id]||(B.cache[id]=await api("/api/store/item",{id}))}
+let MOD=0;
 async function showItem(id){
+  const mm=++MOD;
   $("mbox").className="card box wide";$("mbox").innerHTML=`<div class="dh"><div class="bart" style="--h:${hue(id)}"></div><div style="flex:1"><span class="skel" style="width:60%;height:22px"></span><br><br><span class="skel" style="width:90%;height:12px"></span></div></div>`;$("modal").classList.remove("hide");
-  const r=await itemData(id);if(r.error){$("mbox").innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
+  const r=await itemData(id);if(mm!==MOD||$("modal").classList.contains("hide"))return;if(r.error){$("mbox").innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
   const e=r.item,on=onPS5(id),v=on&&S.apps[id].version;
   const guide=r.recipe&&!r.recipe_kind;
   const act=guide?(on?`<button class="ghost" disabled>On your PS5${v?" · v"+esc(v.replace(/^v/,"")):""}</button>`:e.installable?`<button id="dGet">Install and show the steps</button>`:"")
@@ -729,7 +732,7 @@ async function showItem(id){
   if($("dSet"))$("dSet").onclick=()=>setupFlow(r.recipe)}
 async function getFlow(id){
   if(!S.connected){toast("Connect your PS5 first");$("modal").classList.add("hide");$("browse").classList.add("hide");$("stepper").classList.remove("hide");show(1);return}
-  const r=await itemData(id),e=r.item;if(r.recipe)return confirmInstall(r.recipe);
+  const mm=++MOD,r=await itemData(id),e=r.item;if(mm!==MOD)return;if(r.recipe)return confirmInstall(r.recipe);
   $("mbox").className="card box";
   $("mbox").innerHTML=`<h2>Install ${esc(e.name)} on your PS5?</h2><p>I download it from its developer's GitHub release (${esc(e.repo)}), check it against the checksum GitHub publishes, and copy it to your PS5 next to your other apps. Then I add the record RecompStore keeps, so the store lists it as installed and keeps it updated. I never overwrite an app that is already there.</p>
    ${e.needs?`<div class="need"><b>You will still need</b>${esc(e.needs)}</div>`:""}

@@ -371,7 +371,11 @@ class H(BaseHTTPRequestHandler):
                                 idx = g["discs"].index(d)
                                 done = len(its) == len(g["discs"]) and its[idx]["state"] == "installed"  # this very game is already installed: its updates were used up
                                 for e in ex:
-                                    if done:
+                                    if e.get("display"):  # an add-on is judged by its own state, not by the base game's
+                                        stt = items.get(e["display"])
+                                        if stt in ("installed", "ready"):
+                                            e["on_console"], e["reason"] = True, "already on your PS5" if stt == "installed" else "already on your PS5, install it from the app's Episodes page"
+                                    elif done:
                                         e["on_console"], e["reason"] = True, "this game is already installed"
                                     elif e.get("pattern") and sum(1 for n in names if n.startswith(e["pattern"].upper())) >= e.get("count", 1):
                                         e["on_console"], e["reason"] = True, "already in the install folder"
