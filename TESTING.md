@@ -158,3 +158,12 @@ Every installable *game* in the catalog now has a recipe (checked against the sa
 - New automatic: Half-Life 2 (only hl2 and platform folders, into game/), Doom 3 BFG base folder (marker _common.resources is a guess; the three _rbdoom pk4 files are still by hand), Pro Pinball: Fantastic Journey (game/FJ), Little Big Adventure 2 (TWINSEN.BIN + TWINSEN.CUE by name), Fatal Frame/MikuPan (IMG_HD.BIN and IMG_BD.BIN read straight out of the ISO, SLUS-20388 confirmed online; MOVIE folders still by hand).
 - Sonic Dream Team now automatic (Project Dream PC folder into game/, marker ProjectDream.exe). FL 27/PES 21 left as a guide on purpose: its folder must keep the name "SP Football Life 2027" or "eFootball PES 2021", and the helper copies a folder's contents, not the folder itself.
 - Pro Pinball: Timeshock! (WINBALL.EXE folder into game/TS) and James Pond 2 (any 901,120-byte .adf) are automatic. UT99 and Unreal Gold stay guides: both want the same System/Maps/Textures/Sounds/Music folders, so the helper cannot tell them apart.
+
+## Why the remaining guides are still guides (checked 2026-12-30)
+- Need a build or conversion on a PC first (project's own builder, Python script, RPCS3, keys): Switch / Switch 2 / 3DS ports, MotorStorm trio, LittleBigPlanet, Armored Core, Naruto, Commandos 1+2, Interstate 76, MDK, Moto Racer, Motorhead, Captain Claw, DiRT 2, Sims 1, Pandemonium, Drakengard 3, Lost Odyssey, Splinter Cell Blacklist, Waw builder, Forza Horizon, Playmuth, Unleashed Recompiled, Slay the Spire 2.
+- Blue Dragon: the README says not to overlay the three discs by hand (wrong default.xex), so the project's own extract tool must run.
+- UT99 and Unreal Gold: same five folders, so the helper cannot tell them apart; Unreal Gold also needs three files from UT.
+- FL 27 / PES 21: the folder must keep a specific name; the helper copies contents only.
+- Dreamcast, BIN/CUE-only, CHD and multi-file disc images (Ecco, Soul Calibur, Shining Force III, Moto Racer GOG): not identifiable without unpacking or a new image reader.
+- Open-ended or unknown data (Bedlam 2, Raptor, Reskate, Class of '09, Cyberworld, MUGEN, Homebrew Mania, Forgotten Warrior, Hotel Suite 3, A2 Racer, The Bigs 2, MCM2): the project does not name exact files.
+- Nothing to send (37): app install only.
