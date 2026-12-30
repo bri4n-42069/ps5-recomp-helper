@@ -423,6 +423,7 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
 .cr .cs{flex-direction:column;align-items:flex-end;gap:6px}
 .nt summary{cursor:pointer;list-style:none;font-size:12.5px;color:var(--mut);text-align:right}.nt input{margin-top:6px;min-width:260px}
 .cr .ca{align-items:center}.ghost.quiet{background:none!important;border:0!important;box-shadow:none!important;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:4px;color:var(--mut)}
+.modal{background:rgba(3,6,18,.78)!important}.modal .box{background:linear-gradient(180deg,#121c3e,#0b1331)!important;box-shadow:0 30px 80px rgba(0,0,10,.7),inset 0 1px 0 rgba(255,255,255,.12)!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.xmb{gap:6px}.xmb .tab em{font-size:11px}.xmb .tab .ic{width:36px;height:36px}.top{padding:12px 14px 4px}}
 </style></head><body class="settled"><div id="bgart" aria-hidden="true"></div><canvas id="wave" aria-hidden="true"></canvas>
@@ -510,7 +511,7 @@ const gb=b=>b>=1e9?(b/1e9).toFixed(1)+" GB":(b/1e6).toFixed(0)+" MB",esc=s=>Stri
 let NAV=0; // bumped whenever the person leaves a game flow, so slow replies from the one they left are dropped
 const KIND={snes:"SNES",n64:"N64",xbox360:"XBOX 360",xbox:"XBOX",gamecube:"GAMECUBE",wii:"WII",ps2:"PS2",ps3:"PS3",ps1:"PS1",psp:"PSP",gba:"GBA","3ds":"3DS",xbox360pkg:"XBOX 360",folder:"FOLDER",file:"FILE",apk:"ANDROID",ipa:"IOS",jar:"JAVA",unknown:"?"};
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)}
-try{if(!localStorage.getItem("welcomed"))setTimeout(()=>{if(localStorage.getItem("welcomed"))return;$("welcome").classList.remove("hide");$("wOk").onclick=()=>{localStorage.setItem("welcomed","1");$("welcome").classList.add("hide")}},500)}catch(e){}
+try{if(!localStorage.getItem("welcomed"))setTimeout(()=>{if(localStorage.getItem("welcomed")||/[?&]shot\b/.test(location.search))return;$("welcome").classList.remove("hide");$("wOk").onclick=()=>{localStorage.setItem("welcomed","1");$("welcome").classList.add("hide")}},500)}catch(e){}
 const NAMES=["Console","Game","Files","Finish"];
 function show(n){if(n<3)NAV++;if(n<3){const b=$("bgart");b&&b.classList.remove("on")}if(n>=3&&S.game&&S.game.title){const u="/art/"+S.game.title+".jpg",b=$("bgart");drawMeta();["s3art","s4art"].forEach(id=>{const im=$(id);im.classList.add("hide");im.onload=()=>im.classList.remove("hide");im.onerror=()=>im.classList.add("hide");im.src=u});
   const t=new Image();t.onload=()=>{b.style.backgroundImage="url('"+u+"')";b.classList.add("on")};t.src=u}$("files").classList.add("hide");$("browse").classList.add("hide");$("compat").classList.add("hide");$("stepper").classList.toggle("hide",n<3);setTab("my");[1,2,3,4].forEach(i=>$("s"+i).classList.toggle("hide",i!==n));

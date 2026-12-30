@@ -82,7 +82,7 @@ class H(BaseHTTPRequestHandler):
         return self.headers.get("X-Token") == State.token and self.headers.get("Host", "").split(":")[0] in ("127.0.0.1", "localhost")
 
     def do_GET(self):
-        if self.path in ("/", "/index.html"):
+        if self.path.split("?", 1)[0] in ("/", "/index.html"):
             html = open(UI, encoding="utf-8").read().replace("__TOKEN__", State.token).replace("__VERSION__", __version__)
             return self._send(200, html.encode(), "text/html; charset=utf-8")
         m = re.fullmatch(r"/art/([A-Za-z0-9_-]{3,24})\.jpg", self.path)
