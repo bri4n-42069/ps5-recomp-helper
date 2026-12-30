@@ -413,6 +413,16 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
 
 .rpts{margin-top:4px;font-size:12.5px;color:var(--mut)}.rpts summary{cursor:pointer;list-style:none;padding:2px 0}.rpts summary:before{content:"\25B8  "}.rpts[open] summary:before{content:"\25BE  "}
 .rp{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:5px 0;color:var(--txt)}.rp .vd{margin:0}.rp em{flex-basis:100%;color:var(--mut);font-style:normal}
+
+.setup{display:flex;align-items:center;gap:12px;margin:12px 0 4px}.setup b{color:var(--txt)}
+.setupf{display:flex;align-items:flex-end;gap:12px;margin:12px 0}
+.pick{display:inline-flex;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);overflow:hidden}
+.pick button{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:8px 16px!important;font-size:13px;color:var(--mut);width:auto}
+.pick button:hover{color:#fff;box-shadow:none!important}
+.pick button.on.ok{background:rgba(52,211,153,.25)!important;color:#b6f5da}.pick button.on.bad{background:rgba(255,107,129,.25)!important;color:#ffc2cc}
+.cr .cs{flex-direction:column;align-items:flex-end;gap:6px}
+.nt summary{cursor:pointer;list-style:none;font-size:12.5px;color:var(--mut);text-align:right}.nt input{margin-top:6px;min-width:260px}
+.cr .ca{align-items:center}.ghost.quiet{background:none!important;border:0!important;box-shadow:none!important;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:4px;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.xmb{gap:6px}.xmb .tab em{font-size:11px}.xmb .tab .ic{width:36px;height:36px}.top{padding:12px 14px 4px}}
 </style></head><body class="settled"><div id="bgart" aria-hidden="true"></div><canvas id="wave" aria-hidden="true"></canvas>
@@ -465,9 +475,10 @@ h2{text-shadow:0 2px 24px rgba(0,10,40,.6)}
   <div id="fList"></div><div id="fMsg"></div>
 </section>
 <section id="compat" class="card hide">
-  <h2>Compatibility</h2>
-  <p class="mut">Games the helper has seen set up on your PS5, with the console firmware and the file you used. Community reports from the project's <code>compat/</code> folder are counted next to them. Reports you export contain no address, file name, folder or account.</p>
-  <div style="display:flex;align-items:flex-end;gap:12px;margin:14px 0"><div style="width:170px"><label>Firmware</label><input type="text" id="fw" placeholder="detecting&hellip;"></div><div style="width:200px"><label>Console</label><select id="model"><option value="">Not set</option><option>PS5 (base)</option><option>PS5 Digital</option><option>PS5 Slim</option><option>PS5 Slim Digital</option><option>PS5 Pro</option></select></div><button class="ghost" id="fwSave" style="width:auto;padding:12px 22px">Save</button><span class="mut" id="fwMsg"></span></div>
+  <h2>Does it run?</h2>
+  <p class="mut">Every game you have set up, whether it plays on your console, and what other people reported.</p>
+  <div class="setup"><span id="setupTxt" class="mut"></span><button class="ghost sm" id="setupEdit">Change</button></div>
+  <div class="setupf hide" id="setupForm"><div style="width:150px"><label>Firmware</label><input type="text" id="fw" placeholder="detecting&hellip;"></div><div style="width:190px"><label>Console</label><select id="model"><option value="">Not set</option><option>PS5 (base)</option><option>PS5 Digital</option><option>PS5 Slim</option><option>PS5 Slim Digital</option><option>PS5 Pro</option></select></div><button class="ghost" id="fwSave" style="width:auto;padding:12px 22px">Save</button><span class="mut" id="fwMsg"></span></div>
   <div id="cmpWall"></div><div id="cmpList"></div>
 </section>
 <section id="browse" class="card hide">
@@ -839,7 +850,7 @@ async function openCompat(){
   $("files").classList.add("hide");[1,2,3,4].forEach(i=>$("s"+i).classList.add("hide"));$("stepper").classList.add("hide");$("browse").classList.add("hide");$("compat").classList.remove("hide");setTab("compat");
   if(!S.games)S.games=await api("/api/games");const r=await api("/api/tested",{});S.tested=r.tested||{};$("fw").value=r.firmware||"";$("model").value=r.model||"";$("fwMsg").textContent=r.auto?"Firmware read from your console":(r.firmware?"Set by hand (clear the box and Save to detect again)":"");const com=r.community||{};
   const ids=Object.keys(S.tested).sort((a,b)=>S.tested[b].last.localeCompare(S.tested[a].last));
-  const myFw=($("fw").value||"").trim(),myModel=$("model").value||"";
+  const myFw=($("fw").value||"").trim(),myModel=$("model").value||"";$("setupTxt").innerHTML="Your setup: <b>"+esc(myFw||"firmware not set")+(myModel?" · "+esc(myModel):"")+"</b>"+($("fwMsg").textContent&&r.auto?" (read from your console)":"");
   const verdict=(id,t,c)=>{const own=t.result==="plays"&&(!t.fw||!myFw||t.fw===myFw);
     const same=c&&(c.plays_on||[]).some(([f,m])=>f===myFw&&(!m||!myModel||m===myModel));
     if(own||same)return `<span class="vd ok" title="${own?"You played it on this setup":"Community reports say it plays on this setup"}">&#10003; Works on ${esc(myFw||"your firmware")}${myModel?" · "+esc(myModel):""}</span>`;
@@ -851,13 +862,16 @@ async function openCompat(){
   $("cmpWall").innerHTML=ids.length?`<p class="vsum"><span class="vd ok">&#10003; ${nOk} of ${ids.length}</span> verified on ${esc(myFw||"your firmware")}${myModel?" · "+esc(myModel):""}</p>`:"";void 0&&okIds.length?`<div class="sec">Working on your PS5 · ${okIds.length}</div><div class="wall">${okIds.map(id=>{const g=(S.games||[]).find(x=>x.id===id);return g?`<div class="wc" title="${esc(g.name)}"><img src="/art/${g.title}.jpg" alt="" onerror="this.src='/art/${g.id}.jpg'"><small>${esc(g.name)}</small></div>`:""}).join("")}</div>`:"";
   $("cmpList").innerHTML=ids.length?`<div class="cmp">`+ids.map(id=>{const g=(S.games||[]).find(x=>x.id===id),t=S.tested[id],f=(t.files||[])[0],c=com[id];
     return `<div class="cr" data-id="${id}"><img class="cth" src="/art/${g?g.title:id}.jpg" alt="" onerror="this.style.visibility='hidden'"><div class="cn"><b>${esc(g?g.name:id)}</b>${verdict(id,t,c)}<small>${t.how==="sent"?"Sent":"Verified"} ${esc(t.last)}</small>${f?`<small>${fmt(f)}</small>`:""}${c&&c.reports&&c.reports.length?`<details class="rpts"><summary>${c.count} community report${c.count===1?"":"s"}</summary>${c.reports.map(r=>`<div class="rp"><span class="${r.result==="plays"?"vd ok":r.result==="problems"?"vd bad":"vd"}">${r.result==="plays"?"&#10003; Plays":r.result==="problems"?"Problems":"Set up"}</span><span>fw ${esc(r.firmware||"?")}${r.console?" · "+esc(r.console):""}</span><span class="mut">${esc(r.date)}${r.format?" · "+esc(r.format):""}</span>${r.note?`<em>${esc(r.note)}</em>`:""}</div>`).join("")}</details>`:""}</div>
-      <div class="cs"><select data-res="${id}"><option value="">Not tried yet</option><option value="plays"${t.result==="plays"?" selected":""}>Plays fine</option><option value="problems"${t.result==="problems"?" selected":""}>Has problems</option></select>
-      <input data-note="${id}" placeholder="Note (optional)" value="${esc(t.notes||"")}" maxlength="300"></div><div class="ca"><button class="ghost sm" data-rep="${id}">Copy report</button><button class="ghost sm" data-share="${id}" title="Opens GitHub with the report filled in. You review it and send it as a pull request.">Share on GitHub</button></div>
-      </div>`}).join("")+`</div>`
+      <div class="cs"><div class="pick" data-pick="${id}"><button class="${t.result==="plays"?"on ok":""}" data-v="plays">Plays fine</button><button class="${t.result==="problems"?"on bad":""}" data-v="problems">Has problems</button></div>
+      <details class="nt" ${t.notes?"open":""}><summary>${t.notes?"Note":"Add a note"}</summary><input data-note="${id}" placeholder="What worked or did not" value="${esc(t.notes||"")}" maxlength="300"></details></div>
+      <div class="ca"><button class="ghost sm" data-share="${id}" title="Opens GitHub with the report filled in. You review it and send it as a pull request.">Share on GitHub</button><button class="ghost sm quiet" data-rep="${id}">Copy report</button></div></div>`}).join("")+`</div>`
     :`<div class="empty">Nothing yet. Games show up here once the helper has seen them fully set up on your PS5.</div>`;
-  document.querySelectorAll("[data-res],[data-note]").forEach(el=>el.onchange=async()=>{const id=el.dataset.res||el.dataset.note;const row=el.closest(".cr");await api("/api/compat/result",{game:id,result:row.querySelector("select").value,notes:row.querySelector("input").value});toast("Saved")});
+  const saveRes=async(row,id,v)=>{await api("/api/compat/result",{game:id,result:v,notes:row.querySelector("input").value});toast("Saved")};
+  document.querySelectorAll("[data-pick] button").forEach(b=>b.onclick=async()=>{const w=b.parentNode,id=w.dataset.pick,row=b.closest(".cr"),was=b.classList.contains("on"),v=was?"":b.dataset.v;w.querySelectorAll("button").forEach(x=>x.className="");if(v)b.className="on "+(v==="plays"?"ok":"bad");await saveRes(row,id,v)});
+  document.querySelectorAll("[data-note]").forEach(el=>el.onchange=()=>{const row=el.closest(".cr"),on=row.querySelector(".pick button.on");saveRes(row,el.dataset.note,on?on.dataset.v:"")});
   document.querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{const r=await api("/api/compat/report",{game:b.dataset.share});if(!r.ok)return toast("Nothing to report yet");window.open(r.url,"_blank","noopener");toast("GitHub opened with your report filled in. Check it, then press Propose new file")});
   document.querySelectorAll("[data-rep]").forEach(b=>b.onclick=async()=>{const r=await api("/api/compat/report",{game:b.dataset.rep});if(!r.ok)return toast("Nothing to report yet");const txt=JSON.stringify(r.report,null,2);try{await navigator.clipboard.writeText(txt);toast("Report copied. Save it as compat/reports/"+r.filename)}catch(e){prompt("Copy this report and save it as compat/reports/"+r.filename,txt)}})}
+$("setupEdit").onclick=()=>$("setupForm").classList.toggle("hide");
 $("fwSave").onclick=async()=>{const r=await api("/api/firmware",{firmware:$("fw").value,model:$("model").value});$("fwMsg").textContent=r.ok?"Saved":"Could not save"};$("tabMy").onclick=()=>show(S.connected?2:1);
 function setupFlow(rid){
   if(!S.connected){toast("Connect your PS5 first");$("browse").classList.add("hide");$("stepper").classList.remove("hide");show(1);return}
