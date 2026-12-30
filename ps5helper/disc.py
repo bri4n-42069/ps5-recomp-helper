@@ -187,7 +187,7 @@ def _wii_header(path):
 
 
 MARKERS = set()  # lower-case file names that mark a game folder; games.py fills this in from the folder recipes
-FILE_EXT = (".mpq", ".pak", ".pk3", ".wad", ".o2r")
+FILE_EXT = (".mpq", ".pak", ".pk3", ".wad", ".o2r", ".adf")
 FILE_NAMES = set()  # whole file names (lower case) that recipes know, such as twinsen.bin; games.py fills this in
 
 
