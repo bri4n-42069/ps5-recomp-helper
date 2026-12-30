@@ -269,6 +269,40 @@ def _copy(job, game, disc, extras, con):
     con.makedirs(game["target"])
     d = match_disc(game, disc)
     name = d.get("rename") or os.path.basename(disc["path"])
+    if d.get("unzip_all"):  # an arcade ROM set the app wants unzipped: every file in the zip goes into the folder
+        import zipfile
+        items = []
+        with zipfile.ZipFile(disc["path"]) as z:
+            for info in z.infolist():
+                if info.is_dir() or info.file_size > (512 << 20):
+                    continue
+                data, nm = z.read(info), os.path.basename(info.filename)
+                items.append((lambda b=data: io.BytesIO(b), game["target"] + "/" + nm, len(data), nm))
+        if not items:
+            raise FTPError("%s is empty." % os.path.basename(disc["path"]))
+        job.step("Sending the %d files of %s, unzipped" % (len(items), os.path.basename(disc["path"])))
+        _upload_files(job, con, items)
+        return
+    if d.get("unzip"):  # send one folder out of a zip (like the ui folder of a PC release) without unpacking it here
+        import zipfile
+        want = d["unzip"].lower()
+        items = []
+        with zipfile.ZipFile(disc["path"]) as z:
+            for info in z.infolist():
+                parts = info.filename.split("/")
+                low = [x.lower() for x in parts]
+                if info.is_dir() or want not in low[:3]:
+                    continue
+                rel = "/".join(parts[low.index(want):])
+                data = z.read(info)
+                items.append((lambda b=data: io.BytesIO(b), game["target"] + "/" + rel, len(data), rel))
+        if not items:
+            raise FTPError("There is no '%s' folder in %s, so it may be the wrong file." % (d["unzip"], os.path.basename(disc["path"])))
+        for rel in sorted({i[1].rsplit("/", 1)[0] for i in items}):
+            con.makedirs(rel)
+        job.step("Sending the %s folder from %s" % (d["unzip"], os.path.basename(disc["path"])))
+        _upload_files(job, con, items)
+        return
     if disc.get("format") in ("v64", "n64"):  # an N64 ROM in another byte order: convert it to .z64 first
         from .disc import to_z64
         job.step("Converting the ROM from .%s to .z64" % disc["format"])
