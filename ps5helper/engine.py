@@ -20,6 +20,7 @@ class Job:
         self.finished = False
         self.error = None
         self.after = []
+        self.sent_bytes = 0             # bytes really copied this run (0 = everything was already on the console)
         self.cancel = threading.Event()
         self.lock = threading.Lock()
         self.t0 = time.time()
@@ -48,7 +49,7 @@ class Job:
             return {"id": self.id, "game": self.game_id, "name": self.name, "disc": self.disc.get("label", ""),
                     "kind": self.kind, "status": self.status, "steps": list(self.steps), "log": self.log[-40:], "progress": dict(self.progress),
                     "finished": self.finished, "error": self.error, "after": self.after,
-                    "elapsed": int(time.time() - self.t0)}
+                    "elapsed": int(time.time() - self.t0), "already_there": self.status == "done" and self.kind == "send" and self.sent_bytes == 0}
 
 
 class Queue:
@@ -275,8 +276,10 @@ def _upload_files(job, con, items):
         finally:
             if hasattr(fp, "close"):
                 fp.close()
+        if how in ("sent", "resumed"):
+            job.sent_bytes += size
         if how != "sent":
-            job.say("%s: %s" % (label, "already on the console" if how == "skipped" else "continued where it stopped"))
+            job.say("%s: %s" % (label, "already on the console" if how in ("skipped", "finished") else "continued where it stopped"))
         base[0] += size
     job.set_progress(total, total, "")
 

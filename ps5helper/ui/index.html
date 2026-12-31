@@ -961,7 +961,7 @@ async function refreshJobs(){
     const newest=Math.max(...js.filter(x=>x.status==="done"&&x.game===j.game).map(x=>x.id)),older=j.status==="done"&&j.id!==newest;
     const body=j.status==="running"?`<div class="bar run"><i style="width:${pc}%"></i></div><div class="meta"><span>${pc}%${p.total?" · "+gb(p.done)+" of "+gb(p.total):""}</span><span>${sp&&sp.v>1e4?(sp.v/1e6).toFixed(1)+" MB/s":""}${eta}</span></div><div class="cur">${esc(cur)}${p.label?" · "+esc(p.label):""}</div>`
      :j.status==="queued"?'<div class="cur">Waiting for the earlier transfer to finish.</div>'
-     :older?"":j.status==="done"?`<div class="good" style="margin:10px 0 0"><b>Now on your PS5:</b><ol class="after">${j.after.map(a=>`<li>${esc(a)}</li>`).join("")}</ol></div>`
+     :older?"":j.status==="done"?`<div class="good" style="margin:10px 0 0"><b>${j.already_there?"Already on your PS5, so nothing had to be sent again. Next:":"Now on your PS5:"}</b><ol class="after">${j.after.map(a=>`<li>${esc(a)}</li>`).join("")}</ol></div>`
      :j.status==="failed"?`<div class="err" style="margin:10px 0 0">${esc(j.error?j.error.message:"")}</div>`:"";
     const btn=(j.status==="queued"||j.status==="running")?`<button class="ghost sm" onclick="cancelJob(${j.id})">${j.status==="queued"?"Remove":"Cancel"}</button>`:(j.status==="failed"&&S.sub[j.id]?`<button class="sm" onclick="retry(${j.id})">Try again</button>`:"");
     const gm=(S.games||[]).find(x=>x.id===j.game),th=gm&&gm.title?`<img class="jt" src="/art/${gm.title}.jpg" alt="" onerror="this.remove()">`:"";

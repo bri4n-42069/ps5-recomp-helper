@@ -286,4 +286,4 @@ class Console:
             except ftplib.all_errors:
                 pass
         self.ftp.rename(part, remote)
-        return "resumed" if start is None or start else "sent"
+        return "finished" if start is None else "resumed" if start else "sent"
