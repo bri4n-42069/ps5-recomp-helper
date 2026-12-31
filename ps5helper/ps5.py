@@ -253,8 +253,13 @@ class Console:
         start = have if 0 < have < size else 0
         if start and not self._prefix_matches(fp, part, have):
             start = 0  # a different or damaged partial file: send it all again, overwriting
-        fp.seek(start)
-        sent = [start]
+        if size and have == size:  # everything arrived earlier but was never renamed: just finish the job
+            if progress:
+                progress(size, size)
+            start = None
+        else:
+            fp.seek(start)
+        sent = [start or 0]
 
         def cb(chunk):
             sent[0] += len(chunk)
@@ -264,7 +269,8 @@ class Console:
                 raise FTPError("Cancelled")
 
         try:
-            self.ftp.storbinary("STOR " + part, fp, 1 << 20, cb, rest=start or None)
+            if start is not None:
+                self.ftp.storbinary("STOR " + part, fp, 1 << 20, cb, rest=start or None)
         except ftplib.error_perm as e:
             if start:  # the server may not support resuming: start the file over
                 fp.seek(0)
@@ -280,4 +286,4 @@ class Console:
             except ftplib.all_errors:
                 pass
         self.ftp.rename(part, remote)
-        return "resumed" if start else "sent"
+        return "resumed" if start is None or start else "sent"

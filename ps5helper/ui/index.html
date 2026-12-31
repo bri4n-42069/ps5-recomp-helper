@@ -954,7 +954,7 @@ async function refreshJobs(){
   if(!js.length){$("jobs").innerHTML='<div class="empty">Nothing yet.<br>Pick a game and its files to add a transfer.</div>';return}
   const now=Date.now();
   $("jobs").innerHTML=js.slice().reverse().map(j=>{
-    const p=j.progress,pc=p.total?Math.floor(100*p.done/p.total):0;let sp=S.speed[j.id];
+    const p=j.progress,pc=p.total?Math.min(100,Math.floor(100*p.done/p.total)):0;let sp=S.speed[j.id];
     if(j.status==="running"){if(!sp||p.done<sp.d)sp=S.speed[j.id]={t:now,d:p.done,v:0};else if(now-sp.t>1500){const v=(p.done-sp.d)/((now-sp.t)/1000);sp.v=sp.v?sp.v*.7+v*.3:v;sp.t=now;sp.d=p.done}}
     const eta=sp&&sp.v>1e4&&p.total?" · "+fmtT(Math.round((p.total-p.done)/sp.v))+" left":"";
     const cur=j.steps.length?j.steps[j.steps.length-1].label:"";

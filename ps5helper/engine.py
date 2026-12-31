@@ -39,7 +39,7 @@ class Job:
 
     def set_progress(self, done, total, label=None):
         with self.lock:
-            self.progress["done"], self.progress["total"] = done, total
+            self.progress["done"], self.progress["total"] = min(done, total) if total else done, total
             if label is not None:
                 self.progress["label"] = label
 
@@ -236,8 +236,31 @@ def _fail(job, msg, kind="error"):
     job.say("Stopped: " + msg)
 
 
+def _real_size(opener, declared):
+    """How many bytes opener() will really yield, when that can be found out cheaply; else the declared size."""
+    try:
+        fp = opener()
+    except Exception:
+        return declared
+    try:
+        if fp.seekable():
+            fp.seek(0, 2)
+            n = fp.tell()
+            return n if n > 0 else declared
+    except Exception:
+        pass
+    finally:
+        if hasattr(fp, "close"):
+            try:
+                fp.close()
+            except Exception:
+                pass
+    return declared
+
+
 def _upload_files(job, con, items):
     """items: [(opener, remote_path, size, label)], one combined progress bar over all bytes."""
+    items = [(o, r, _real_size(o, sz), lab) for o, r, sz, lab in items]  # trust the bytes we will really send, not an estimate
     total = sum(i[2] for i in items)
     base = [0]
     for opener, remote, size, label in items:
